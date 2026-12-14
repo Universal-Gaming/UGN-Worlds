@@ -1,0 +1,32 @@
+name: UGN Windows baseline
+on:
+  workflow_dispatch:
+  push:
+    branches: ['development/preview-1']
+    paths: ['.github/workflows/ugn-preview-baseline.yml', 'crates/**', 'Cargo.toml', 'Cargo.lock']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+      - name: Compile native game and tools
+        run: cargo build --locked --profile fast -p horizon-game -p horizon-prepare -p horizon-server
+      - name: Verify binaries
+        shell: pwsh
+        run: |
+          foreach ($name in @('horizon-client','horizon-prepare','horizon-server')) {
+            $path = "target/fast/$name.exe"
+            if (!(Test-Path $path)) { throw "Missing $path" }
+            Get-FileHash $path -Algorithm SHA256
+          }
