@@ -22,11 +22,23 @@ jobs:
           rustc --version
       - name: Compile native game and tools
         run: cargo build --locked --profile fast -p horizon-game -p horizon-prepare -p horizon-server
-      - name: Verify binaries
+      - name: Verify and stage binaries
         shell: pwsh
         run: |
+          New-Item -ItemType Directory -Path dist -Force
           foreach ($name in @('horizon-client','horizon-prepare','horizon-server')) {
             $path = "target/fast/$name.exe"
             if (!(Test-Path $path)) { throw "Missing $path" }
-            Get-FileHash $path -Algorithm SHA256
+            Copy-Item $path dist/
           }
+          Copy-Item LICENSE,THIRD_PARTY_NOTICES.md dist/
+          Copy-Item LICENSES dist/ -Recurse
+          Copy-Item README.md,UGN-PREVIEW.md dist/
+          Copy-Item docs/native-client.md dist/
+          $env:GITHUB_SHA | Set-Content dist/SOURCE-REVISION.txt
+          Get-ChildItem dist/*.exe | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash)  $($_.Name)" } | Set-Content dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UGN-Worlds-Windows-baseline
+          path: dist/
+          if-no-files-found: error
