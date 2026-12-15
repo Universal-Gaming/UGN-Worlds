@@ -6,9 +6,14 @@ pub fn request_back() {
     horizon_client::android::request_back();
 }
 
-/// Runs the local preview in its private game activity process. The explicit
-/// existing developer-single-player policy prevents session loading, external
-/// connections and LAN hosting. Resource discovery never grants ownership.
+pub fn stage_online_session(bytes: &[u8], server: Option<String>) -> bool {
+    horizon_client::android::stage_online_session(bytes, server)
+}
+
+/// Runs the selected mode in its private game activity process. Online mode
+/// requires the launcher's fresh verified in-memory session. Explicit local
+/// preview retains the existing developer-single-player network restriction.
+/// Resource discovery never grants ownership.
 pub fn run(app: AndroidApp) -> Result<(), String> {
     let root = app
         .internal_data_path()
@@ -35,8 +40,8 @@ pub fn run(app: AndroidApp) -> Result<(), String> {
             return Err("Android game folders must stay in app storage".into());
         }
     }
-    let args = [
-        "--developer-single-player".to_owned(),
+    let mode = horizon_client::android::configure_launch(&root)?;
+    let mut args = vec![
         "--resources".into(),
         resources.to_string_lossy().into_owned(),
         "--game-dir".into(),
@@ -47,6 +52,16 @@ pub fn run(app: AndroidApp) -> Result<(), String> {
         "4".into(),
         "--fullscreen".into(),
     ];
+    match mode {
+        horizon_client::android::LaunchMode::LocalPreview => {
+            args.push("--developer-single-player".into())
+        }
+        horizon_client::android::LaunchMode::Online { server } => {
+            if let Some(server) = server {
+                args.extend(["--quickPlayMultiplayer".into(), server]);
+            }
+        }
+    }
     let launch = LaunchArguments::parse(args.into_iter(), &root, &home, None)
         .map_err(|error| error.to_string())?;
     horizon_client::android::initialize(app)?;

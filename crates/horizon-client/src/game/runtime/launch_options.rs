@@ -117,8 +117,14 @@ impl Options {
         }
         // The launcher's account: online-mode servers need it. A bad file
         // only leaves the game offline.
+        #[cfg(target_os = "android")]
+        let memory_session = crate::android::take_session();
+        #[cfg(not(target_os = "android"))]
+        let memory_session: Option<horizon_client::auth::AuthSession> = None;
         let session = if o.developer_single_player {
             Ok(None)
+        } else if let Some(session) = memory_session {
+            Ok(Some(session))
         } else if o.session_stdin {
             let mut text = String::new();
             std::io::Read::read_to_string(&mut std::io::stdin(), &mut text)

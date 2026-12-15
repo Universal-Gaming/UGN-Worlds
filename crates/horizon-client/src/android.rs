@@ -1,10 +1,143 @@
 //! Native activity state for the existing game's winit startup paths.
 use horizon_client_render::{android_runtime, touch};
 use std::cell::RefCell;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 use winit::event_loop::EventLoop;
 use winit::platform::android::EventLoopBuilderExtAndroid;
 static BACK_REQUESTED: AtomicBool = AtomicBool::new(false);
+static STARTED: AtomicBool = AtomicBool::new(false);
+static PENDING_SESSION: Mutex<Option<PendingSession>> = Mutex::new(None);
+
+struct PendingSession {
+    session: crate::auth::AuthSession,
+    server: Option<String>,
+    at: Instant,
+}
+
+pub enum LaunchMode {
+    LocalPreview,
+    Online { server: Option<String> },
+}
+
+/// Java calls this only after its Keystore-protected one-use ticket has been
+/// validated. Parsing does not establish ownership: the launcher must complete
+/// the real Minecraft Services ownership/profile checks before making a ticket.
+pub fn stage_online_session(bytes: &[u8], server: Option<String>) -> bool {
+    if STARTED.load(Ordering::Acquire) || bytes.is_empty() || bytes.len() > 24 * 1024 {
+        return false;
+    }
+    if server.as_deref().is_some_and(|value| !valid_server(value)) {
+        return false;
+    }
+    let Some(session) = std::str::from_utf8(bytes).ok().and_then(|text| {
+        let value: serde_json::Value = serde_json::from_str(text).ok()?;
+        if value.get("user_type")?.as_str()? != "msa" {
+            return None;
+        }
+        crate::auth::AuthSession::parse(text).ok()
+    }) else {
+        return false;
+    };
+    if session.uuid == 0
+        || session.expired()
+        || !session
+            .name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+        || session
+            .access_token()
+            .bytes()
+            .any(|byte| byte.is_ascii_whitespace() || byte.is_ascii_control())
+        || session.xuid.as_deref().is_some_and(|value| {
+            value.len() > 32 || !value.bytes().all(|byte| byte.is_ascii_digit())
+        })
+    {
+        return false;
+    }
+    let Ok(mut pending) = PENDING_SESSION.lock() else {
+        return false;
+    };
+    if STARTED.load(Ordering::Acquire) || pending.is_some() {
+        return false;
+    }
+    *pending = Some(PendingSession {
+        session,
+        server,
+        at: Instant::now(),
+    });
+    true
+}
+
+fn valid_server(value: &str) -> bool {
+    if value.is_empty()
+        || value.len() > 255
+        || !value.is_ascii()
+        || value
+            .bytes()
+            .any(|byte| byte.is_ascii_whitespace() || byte.is_ascii_control())
+        || value.contains("://")
+        || value.starts_with('-')
+    {
+        return false;
+    }
+    if let Ok(address) = value.parse::<std::net::SocketAddr>() {
+        return address.port() != 0;
+    }
+    let (host, port) = value
+        .split_once(':')
+        .map_or((value, None), |(host, port)| (host, Some(port)));
+    if port.is_some_and(|port| port.parse::<u16>().ok().is_none_or(|port| port == 0)) {
+        return false;
+    }
+    host.split('.').all(|label| {
+        !label.is_empty()
+            && label.len() <= 63
+            && !label.starts_with('-')
+            && !label.ends_with('-')
+            && label
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+    })
+}
+
+/// Consume the protected activity's launch choice and a fresh in-memory session
+/// exactly once. An online choice without the validated handoff fails closed.
+pub fn configure_launch(root: &std::path::Path) -> Result<LaunchMode, String> {
+    use std::io::Read;
+    if STARTED.swap(true, Ordering::AcqRel) {
+        return Err("The Android game already started".into());
+    }
+    let mut bytes = Vec::new();
+    std::fs::File::open(root.join("launch.json"))
+        .and_then(|file| file.take(4097).read_to_end(&mut bytes))
+        .map_err(|_| "The Android launch request is unavailable")?;
+    if bytes.len() > 4096 {
+        return Err("The Android launch request is invalid".into());
+    }
+    let value: serde_json::Value =
+        serde_json::from_slice(&bytes).map_err(|_| "The Android launch request is invalid")?;
+    if value.get("schema").and_then(|value| value.as_u64()) != Some(1) {
+        return Err("The Android launch request is invalid".into());
+    }
+    let pending = PENDING_SESSION
+        .lock()
+        .map_err(|_| "The Android session is unavailable")?
+        .take();
+    match (value.get("mode").and_then(|value| value.as_str()), pending) {
+        (Some("local_preview"), None) => Ok(LaunchMode::LocalPreview),
+        (Some("online"), Some(pending)) if pending.at.elapsed() <= Duration::from_secs(120) && !pending.session.expired() => {
+            SESSION.with(|session| *session.borrow_mut() = Some(pending.session));
+            Ok(LaunchMode::Online { server: pending.server })
+        }
+        _ => Err("The Android game session is missing or expired. Return to the launcher and sign in again.".into()),
+    }
+}
+
+pub(crate) fn take_session() -> Option<crate::auth::AuthSession> {
+    SESSION.with(|session| session.borrow_mut().take())
+}
 
 pub fn request_back() {
     BACK_REQUESTED.store(true, Ordering::Release);
@@ -28,6 +161,7 @@ thread_local! {
     static ACTIVITY: RefCell<Option<AndroidApp>> = const { RefCell::new(None) };
     static TOUCH: RefCell<touch::TouchControls> = RefCell::new(default_touch());
     static MENU_FINGER: RefCell<Option<u64>> = const { RefCell::new(None) };
+    static SESSION: RefCell<Option<crate::auth::AuthSession>> = const { RefCell::new(None) };
 }
 
 fn default_touch() -> touch::TouchControls {

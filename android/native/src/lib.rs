@@ -1,6 +1,55 @@
 //! Android's native activity entry into the existing UGN Worlds game.
 #![deny(unsafe_op_in_unsafe_fn)]
 
+/// Receives only a one-use session already validated and decrypted by the
+/// app-owned prelaunch activity. No credential crosses an Intent or file here.
+#[cfg(target_os = "android")]
+#[unsafe(no_mangle)]
+pub extern "C" fn Java_com_ugnstudios_worlds_GameActivity_nativeSetOnlineSession(
+    mut env: jni::JNIEnv<'_>,
+    _: jni::objects::JClass<'_>,
+    payload: jni::objects::JByteArray<'_>,
+    server: jni::objects::JString<'_>,
+) -> jni::sys::jboolean {
+    let result = (|| {
+        let size = env.get_array_length(&payload).ok()?;
+        if !(1..=24 * 1024).contains(&size) {
+            return None;
+        }
+        let target = if server.is_null() {
+            None
+        } else {
+            let size = env
+                .call_method(&server, "length", "()I", &[])
+                .ok()?
+                .i()
+                .ok()?;
+            if !(1..=255).contains(&size) {
+                return None;
+            }
+            Some(env.get_string(&server).ok()?.to_str().ok()?.to_owned())
+        };
+        let mut bytes = env.convert_byte_array(&payload).ok()?;
+        let accepted = horizon_game::android::stage_online_session(&bytes, target);
+        for byte in &mut bytes {
+            // SAFETY: each pointer belongs to this live, uniquely borrowed
+            // Vec. Volatile stores prevent eliding the transient-buffer wipe.
+            unsafe { std::ptr::write_volatile(byte, 0) };
+        }
+        Some(accepted)
+    })()
+    .unwrap_or(false);
+    if env.exception_check().unwrap_or(true) {
+        let _ = env.exception_clear();
+        return jni::sys::JNI_FALSE;
+    }
+    if result {
+        jni::sys::JNI_TRUE
+    } else {
+        jni::sys::JNI_FALSE
+    }
+}
+
 #[cfg(target_os = "android")]
 #[unsafe(no_mangle)]
 pub extern "C" fn Java_com_ugnstudios_worlds_GameActivity_nativeBack(
