@@ -224,7 +224,7 @@ impl Launcher {
                 "Imported builds",
                 &build_import::is_imported,
                 Some(tr(
-                    "Unsigned: you picked these programs yourself, and Horizon can't \
+                    "Unsigned: you picked these programs yourself, and UGN Worlds can't \
                     check where they came from. Updates never replace them.",
                 )),
                 on_disk,
@@ -245,7 +245,7 @@ impl Launcher {
                         && !listed.contains(&tag)
                 },
                 Some(tr(
-                    "Not in Horizon's version list right now. You can still play or remove them.",
+                    "Not in UGN Worlds' version list right now. You can still play or remove them.",
                 )),
                 on_disk,
                 cx,
@@ -277,7 +277,10 @@ impl Launcher {
                 // A lost connection in plain words; anything else after what failed.
                 let said = match e.starts_with("No connection") {
                     true => download_error(e),
-                    false => trf("Couldn't load Horizon's versions. {error}", &[("error", e)]),
+                    false => trf(
+                        "Couldn't load UGN Worlds' versions. {error}",
+                        &[("error", e)],
+                    ),
                 };
                 return page.child(state_card(said, true, cx));
             }

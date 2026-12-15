@@ -358,7 +358,7 @@ impl Launcher {
                                 .child(tr("Import an unsigned build?")),
                         )
                         .child(div().font_weight(FontWeight::BOLD).child(file))
-                        .child(tr("Nothing signed this program: Horizon can't check where it came from. It runs with your rights, so it can read and change your files. Import it only if you trust who built it."))
+                        .child(tr("Nothing signed this program: UGN Worlds can't check where it came from. It runs with your rights, so it can read and change your files. Import it only if you trust who built it."))
                         .child(
                             div()
                                 .flex()
@@ -726,7 +726,7 @@ impl Launcher {
             return false;
         }
         self.settings_save_error.get_or_insert_with(|| {
-            tr("Retry saving the instance settings before playing Horizon.").into()
+            tr("Retry saving the instance settings before playing UGN Worlds.").into()
         });
         true
     }

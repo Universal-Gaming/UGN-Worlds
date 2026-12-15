@@ -110,7 +110,6 @@ The following also remain pending at this recording:
 - Dedicated-server process lifecycle and native client connection; LAN results do not cover the supervisor.
 - Fullscreen and widescreen menu review, graphics preset changes, sound, extended gameplay, hardcore, weather, swimming, dimensions, and long-session stability.
 - Human physical-input gameplay verification on the computer.
-- Final portable ZIP inventory, checksum and clean extraction verification; installer verification if an installer is produced.
 - GitHub workflow execution and published artifacts; no workflow-run pass is asserted here.
 
 Preview 1 is not fully verified until the remaining required gates pass. No production-readiness or complete gameplay-parity claim is made.
@@ -203,13 +202,23 @@ Evidence, stdout/stderr, exit codes, timings, source revision and executable has
 
 ## Final launcher verification
 
-The final release launcher is 84,342,784 bytes, SHA-256 `472aa46079677abebe09c9b79abcc6df6c4fc2581b4cc87954faa1e9fa5ce608`. Windows metadata names UGN Worlds Launcher, UGN Studios and Preview 1, file version 0.1.0.0. Its final release build completed without warnings or errors.
+The final release launcher is 84,342,784 bytes, SHA-256 `f1ce92b278ec53c162d79d6b7c1ee9558869c986aa71c222104ce957acc95b4c`. Windows metadata names UGN Worlds Launcher, UGN Studios and Preview 1, file version 0.1.0.0. Its final release build completed without warnings or errors.
 
-All six preview regressions and seven existing theme tests passed on the final source. These cover local binary selection, required installation metadata, relative path handling, refusal of upstream game downloads, Windows runtime payload staging, refusal of the incomplete inherited installer, palette contrast, and saved appearance behavior. Address placement and whitespace checks passed.
+All six preview regressions and seven existing theme tests passed on the implementation before the last wording-only review. These cover local binary selection, required installation metadata, relative path handling, refusal of upstream game downloads, Windows runtime payload staging, refusal of the incomplete inherited installer, palette contrast, and saved appearance behavior. Address placement and whitespace checks passed. Actual window capture then found two old product-name sentences in both sign-in renderers. Those and adjacent product descriptions were corrected, with no behavioral changes; the final normal release was rebuilt and its window was visually checked again. No full unit recompilation was claimed for that final text-only correction.
 
 Actual CLI checks recognized and selected local `v0.1.0-preview.1`, printed version 0.1.0, found Java 25.0.4.1 while PATH selected Java 21, and refused Play with exit code 1 because no legitimate Microsoft owner was signed in. No browser or game was launched by that refusal. This verifies the ownership gate, not Microsoft authentication or authenticated end-to-end Play. Evidence: `.local/ugn-launcher-qa/final-binary.json`, `preview-tests.log`, `theme-tests.log` and `cli/`.
 
 The Windows workflow retains diagnostic development packages even when a test fails, then explicitly fails its review gate. Uploading a development artifact does not represent a passing test suite or release approval.
+
+## Portable package and actual local launch
+
+The public portable ZIP is `UGN-Worlds-0.1.0-Preview-1-Windows-x64.zip`, with a companion SHA-256 file and per-file inventory. A clean extraction verified all 460 packaged file checksums, Windows x64 binaries, required license texts (including font licenses), matching tested game/launcher hashes, local version selection, and ownership refusal. The public preparer correctly reports no prepared resources: Minecraft assets, JARs, accounts, credentials and worlds are excluded. After the final wording-only launcher rebuild, the public archive is refreshed and its final inventory is recorded in `.local/ugn-package-qa/verification.json`.
+
+A separate private local installation was created under `%LOCALAPPDATA%/Programs/UGN Worlds Preview 1`. Its privately prepared Minecraft cache passed the installed preparer's completeness check. Desktop and Start-menu shortcuts point to the Rust launcher. Worlds and settings use `%APPDATA%/ugn-worlds`; launcher information uses `%APPDATA%/ugn-worlds-launcher`. The public ZIP contains none of those private installed resources or profiles. No UGN installer executable is produced.
+
+The installed native client was visibly launched into a fresh **UGN Preview World** in survival, at 1280 x 720 and render distance 8. The game reported `playing`, a real player at `[4.5, 65, 5.5]`, and a responding UGN Worlds window. Its own rendered screenshot shows generated terrain, the player hand, health, hunger and hotbar. Logs identify NVIDIA RTX 4060 Laptop/Vulkan, hardware autotuning, and Realtek stereo audio initialization at 48 kHz. This establishes audio-device initialization, not a human audible-sound check. The game is left open for the user.
+
+The corrected installed launcher also opened and was captured independently through its own window, without desktop capture. Its UGN title and sign-in product text were visually inspected; its missing application-registration error remains explicit. Evidence: `.local/ugn-live-session/launcher-final.png`, `first-world.png`, `installation.json`, `game-launch.json` and `world-ready.json`. Human physical-control feedback was requested; it is not inferred from automated input or from an unanswered question.
 
 ## Dedicated initialization and EULA refusal check
 

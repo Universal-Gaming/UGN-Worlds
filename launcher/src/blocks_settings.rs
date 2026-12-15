@@ -68,7 +68,7 @@ impl Launcher {
                 backend::VERSION,
                 if horizon_launcher::update_handoff::installs_on_close() {
                     trf(
-                        "{version} installs when you close Horizon",
+                        "{version} installs when you close UGN Worlds",
                         &[("version", v)],
                     )
                 } else {

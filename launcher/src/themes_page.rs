@@ -328,7 +328,7 @@ impl Launcher {
             Some(
                 div()
                     .child(tr(
-                        "Horizon's violet by default. Every colour keeps text as easy to read.",
+                        "UGN cosmic purple by default. Every colour keeps text as easy to read.",
                     ))
                     .into_any_element(),
             ),
@@ -678,7 +678,7 @@ impl Launcher {
             Some(
                 div()
                     .child(tr(
-                        "Theme, accent colour, glass, blur and Home's background go back to how Horizon ships.",
+                        "Theme, accent colour, glass, blur and Home's background go back to how UGN Worlds ships.",
                     ))
                     .into_any_element(),
             ),
@@ -700,7 +700,7 @@ impl Launcher {
                     // A failed write keeps the save notice and its retry; the toast must not
                     // claim the old look is gone for good.
                     crate::glass_toast::say(if saved {
-                        tr("The launcher's look is back to how Horizon ships")
+                        tr("The launcher's look is back to how UGN Worlds ships")
                     } else {
                         tr("The launcher's look is reset for now, but it could not be saved")
                     });
@@ -903,7 +903,7 @@ impl Launcher {
         let said = if custom {
             tr("Your picture, behind Home, cropped to fill it.")
         } else {
-            tr("Horizon's landscape. Pick a PNG, JPEG or WebP picture of your own.")
+            tr("UGN Worlds' cosmic sky. Pick a PNG, JPEG or WebP picture of your own.")
         };
         let detail = div().flex().flex_col().child(said.to_string()).children(
             self.background_error
