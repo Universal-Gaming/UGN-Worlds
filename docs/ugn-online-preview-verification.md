@@ -5,6 +5,12 @@ Verified on Windows x64 on 2026-12-15. The existing UGN launcher now has an expl
 provider. The native game has the UGN cosmic title, responsive controls and preserved
 credits. This remains an unsigned development preview.
 
+The launcher-only ZIP listed below needs an existing complete runtime. The
+subsequent [complete private bundle verification](ugn-complete-bundle-verification.md)
+documents the packaging fix for the missing-client error, the complete local ZIP
+and testing through its bundled provider. That private PC artifact includes
+licensed resources and is excluded from public distribution and Git.
+
 ## Corresponding source and delivered files
 
 - Production source: [`9baefb5aecdc54175063ed35007d05df8f38a7e2`](https://github.com/Universal-Gaming/UGN-Worlds/tree/9baefb5aecdc54175063ed35007d05df8f38a7e2).
