@@ -39,3 +39,45 @@ Android preparation and actual cross-compilation evidence are documented in
 [Android port status](ugn-android-port-status.md). No tested APK exists. A Windows
 installer or its Java resources cannot replace the missing Android runtime,
 secure account integration and device testing.
+
+## Installer delivery
+
+The actual complete Preview 4 installer was installed over the existing per-user
+installation after confirming the launcher/game were closed. All 1,771 installed
+file hashes matched the public payload inventory. The installed CLI and public
+version file reported `0.1.0-preview.4`; native game/preparer API discovery and
+existing game-file detection passed. The real HTTPS update check reported
+`up_to_date`. The existing public online-profile metadata remained byte-identical;
+no credential store or world was copied. A damaged installer was refused before
+any installation directory was created. The prior Preview 3 Downloads installer
+was retained as a backup and the current Downloads installer was updated.
+
+- Runtime/packaging source: `bc71cb6d40a50dfc771f8c91b190cedaab5922f6`.
+- Installer size: 329,130,266 bytes.
+- Installer SHA-256: `ed930a7d4cf8bb983596a696be1e81b251f40c7c69e26985844b597648628f22`.
+- Source ZIP: `UGN-Worlds-Source-bc71cb6d40.zip`, 81,346,532 bytes.
+- Source ZIP SHA-256: `5d43d322bdf2f64e02d7bba9958b480674720081a237190869efc67e4b84e6f3`.
+
+Actual installed-update evidence remains in the ignored
+`.local/ugn-auth/updates-installer-verification.json`. Public-source credential
+pattern checks found no matches in the 20 changed source files. The code-health
+comparison against the previous source checkpoint passed. The full legacy
+baseline still reports pre-existing drift in untouched files; it was not raised
+or weakened. Existing workflow definitions remain unchanged.
+
+## Public release and website
+
+[Preview 4](https://github.com/Universal-Gaming/UGN-Launcher/releases/tag/ugn-worlds-preview-4-20261215)
+was published with all four public artifacts. GitHub's uploaded SHA-256 digests
+and sizes matched the local installer, source ZIP, checksums and Windows metadata.
+The direct installer download returned HTTP 200 with the expected byte count.
+
+The live website is commit `fd3fe7394758b9929090fdfbcb78322242bb9670` in
+`Universal-Gaming/UGN-Launcher`. New logo/social metadata commits through
+`93af80e` were merged and preserved before publication. GitHub Pages reported
+the exact final commit built successfully. Live desktop/mobile browser checks
+passed with no console/page errors, failed asset requests or layout overflow.
+The live metadata matched Preview 4, its source revision and exact artifact
+details. The Android card explicitly has no APK download and links the real
+port status. Browser evidence remains in the parent workspace's ignored
+`artifacts/ugn-launcher-site-v4-live-evidence/report.json`.
