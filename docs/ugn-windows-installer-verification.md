@@ -72,6 +72,11 @@ The release is
 [Windows Preview 2](https://github.com/Universal-Gaming/UGN-Launcher/releases/tag/ugn-worlds-preview-2-20261215).
 The site keeps the original branding, interactive background and visitor counter.
 Its confirmed missing favicon was fixed with a small original UGN-themed SVG.
+GitHub Pages completed that exact website commit successfully. The public
+installer URL returned HTTP 200 and the expected 328,709,144-byte length; GitHub's
+uploaded installer/source digests matched the local SHA-256 values. The live
+website served matching release metadata and passed the same desktop/mobile
+functional browser checks with no page, console, request or HTTP errors.
 
 Fresh-player interactive Microsoft sign-in, UAC approval when the Microsoft
 runtime is absent, and a complete new-PC resource download still require the
