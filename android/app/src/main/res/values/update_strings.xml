@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_installed">UGN Worlds %1$s</string>
+    <string name="update_checking">Checking for launcher updates…</string>
+    <string name="update_current">Up to date · %1$s</string>
+    <string name="update_available">Launcher update available · %1$s</string>
+    <string name="update_network_error">Unable to check for updates. Check your connection and try again. You can continue playing.</string>
+    <string name="update_invalid">The update information is invalid or unsupported. Try again later. You can continue playing.</string>
+</resources>

@@ -24,6 +24,20 @@ ORIGINAL_JDK_TOOLS = {
     # Keep its old path allowed so --history/--pre-push accept its legitimate historical addition.
     "tools/refactors/api-pr3/JsonNbtOracle.java",
 }
+# Original Android framework glue for this game's mobile port. Keep this exact:
+# it does not permit recovered game Java, compiled classes or game archives.
+ORIGINAL_ANDROID_SOURCES = {
+    "android/app/src/main/java/com/ugnstudios/worlds/MainActivity.java",
+    "android/app/src/main/java/com/ugnstudios/worlds/GameActivity.java",
+    "android/app/src/main/java/com/ugnstudios/worlds/ResourceArchive.java",
+    "android/app/src/main/java/com/ugnstudios/worlds/AndroidIdentity.java",
+    "android/app/src/main/java/com/ugnstudios/worlds/AndroidUpdates.java",
+    "android/app/src/main/java/com/ugnstudios/worlds/AndroidGameIdentity.java",
+    "android/app/src/main/java/com/ugnstudios/worlds/OnlineGameLaunchActivity.java",
+    "android/app/src/test/java/com/ugnstudios/worlds/AndroidUpdatesTest.java",
+    "android/app/src/test/java/com/ugnstudios/worlds/ResourceArchiveTest.java",
+    "android/app/src/test/java/com/ugnstudios/worlds/GameIdentityTest.java",
+}
 # The prepared folder's files in one file (crates/horizon-core/src/prepared_files.rs): Mojang's data.
 PRIVATE_NAMES = {"horizon-data.bin"}
 # Vanilla's 1.13 data fixer tables, copied from its code until 2026-11; horizon-prepare now exports them from the
@@ -40,7 +54,7 @@ FINGERPRINT_RES = [re.compile(pattern) for pattern in TABLE_FINGERPRINTS]
 def prohibited(path):
     parsed = PurePosixPath(path)
     # Original JDK-only tools are an exact allowlist; recovered game Java stays private.
-    if path in ORIGINAL_JDK_TOOLS:
+    if path in ORIGINAL_JDK_TOOLS or path in ORIGINAL_ANDROID_SOURCES:
         return False
     # Original Horizon mod sources may also be tracked.
     if parsed.suffix == ".java" and path.startswith(("mods/horizon/src/", "mods/horizon-lab/src/")):

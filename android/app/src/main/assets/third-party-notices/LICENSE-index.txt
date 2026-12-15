@@ -1,0 +1,1899 @@
+UGN Worlds Android dependency notices
+
+Existing UGN/Horizon notices: ../LICENSES.txt
+Microsoft SDK notice: ../MSAL-NOTICE.txt
+
+Cargo dependencies
+
+ab_glyph@0.2.33 — Apache-2.0
+https://github.com/alexheretic/ab-glyph
+LICENSE-a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt
+
+ab_glyph_rasterizer@0.1.10 — Apache-2.0
+https://github.com/alexheretic/ab-glyph
+LICENSE-a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt
+
+adler2@2.0.1 — 0BSD OR MIT OR Apache-2.0
+https://github.com/oyvindln/adler2
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-861399f8c21c042b110517e76dc6b63a2b334276c8cf17412fc3c8908ca8dc17.txt
+LICENSE-8ada45cd9f843acf64e4722ae262c622a2b3b3007c7310ef36ac1061a30f6adb.txt
+
+aes@0.8.4 — MIT OR Apache-2.0
+https://github.com/RustCrypto/block-ciphers
+LICENSE-a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5.txt
+LICENSE-f7e8ab639afef15573680c97f796166835cbeb3865175882fea41c60d106b733.txt
+
+allocator-api2@0.2.22 — MIT OR Apache-2.0
+https://github.com/zakarumych/allocator-api2
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+ambient-authority@0.0.2 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+https://github.com/sunfishcode/ambient-authority
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-d00d6d48df2db6f91e4ca9c656e5e30782d5becf52bb3e5bfd0aff467bd37781.txt
+
+android-activity@0.6.1 — MIT OR Apache-2.0
+https://github.com/rust-mobile/android-activity
+LICENSE-508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1.txt
+LICENSE-9885fa029a2925a4cb30a3f9d7cd2d7b7e627ddc8d3ffaafd4583332d026a5b4.txt
+LICENSE-a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt
+
+android-properties@0.2.2 — MIT
+https://github.com/miklelappo/android-properties
+LICENSE-e6cf2125132847ba7e2f46d64e64869873d0c097493329e2b4af3db04793151f.txt
+
+android_system_properties@0.1.7 — MIT OR Apache-2.0
+https://github.com/nical/android_system_properties
+LICENSE-216486f29671a4262efe32af6d84a75bef398127f8c5f369b5c8305983887a06.txt
+LICENSE-80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e.txt
+
+anyhow@1.0.105 — MIT OR Apache-2.0
+https://github.com/dtolnay/anyhow
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+arbitrary@1.5.0 — MIT OR Apache-2.0
+https://github.com/rust-fuzz/arbitrary/
+LICENSE-15656cc11a8331f28c0986b8ab97220d3e76f98e60ed388b5ffad37dfac4710c.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+arrayvec@0.7.9 — MIT OR Apache-2.0
+https://github.com/bluss/arrayvec
+LICENSE-4da95ec4ecb65b738d470b7d762894ad9c97da93e6cbfb18b570fc2c96f4b871.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+ash@0.38.0+1.3.281 — MIT OR Apache-2.0
+https://github.com/ash-rs/ash
+LICENSE-0e8a410375e1ee5c75c6198b08b534fec6e5edef766cf971bab4a404542636ab.txt
+LICENSE-c733ccf8ab25df175a63d9d844677b98e3a5ab8f8de1c1616087e6868a7f948e.txt
+
+async-trait@0.1.92 — MIT OR Apache-2.0
+https://github.com/dtolnay/async-trait
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+base64@0.22.1 — MIT OR Apache-2.0
+https://github.com/marshallpierce/rust-base64
+LICENSE-0dd882e53de11566d50f8e8e2d5a651bcf3fabee4987d70f306233cf39094ba7.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+bit-set@0.10.0 — Apache-2.0 OR MIT
+https://github.com/contain-rs/bit-set
+LICENSE-6b56ddc7cd80419e5e22e075f2252d720f6cbe17e3e2c17383095ee2712bcffa.txt
+LICENSE-8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90.txt
+
+bit-vec@0.9.1 — Apache-2.0 OR MIT
+https://github.com/contain-rs/bit-vec
+LICENSE-8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90.txt
+LICENSE-f51ac2c59a222f7476ce507ca879960e2b64ea64bb2786eefdbeb7b0b538d1b7.txt
+
+bitflags@1.3.2 — MIT/Apache-2.0
+https://github.com/bitflags/bitflags
+LICENSE-6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+bitflags@2.13.2 — MIT OR Apache-2.0
+https://github.com/bitflags/bitflags
+LICENSE-6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+block-buffer@0.10.4 — MIT OR Apache-2.0
+https://github.com/RustCrypto/utils
+LICENSE-a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5.txt
+LICENSE-d5c22aa3118d240e877ad41c5d9fa232f9c77d757d4aac0c2f943afc0a95e0ef.txt
+
+bumpalo@3.20.4 — MIT OR Apache-2.0
+https://github.com/fitzgen/bumpalo
+LICENSE-65f94e99ddaf4f5d1782a6dae23f35d4293a9a01444a13135a6887017d353cee.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+bytemuck@1.25.2 — Zlib OR Apache-2.0 OR MIT
+https://github.com/Lokathor/bytemuck
+LICENSE-84b34dd7608f7fb9b17bd588a6bf392bf7de504e2716f024a77d89f1b145a151.txt
+LICENSE-9df9ba60a11af705f2e451b53762686e615d86f76b169cf075c3237730dbd7e2.txt
+LICENSE-e3ba223bb1423f0aad8c3dfce0fe3148db48926d41e6fbc3afbbf5ff9e1c89cb.txt
+
+bytemuck_derive@1.12.1 — Zlib OR Apache-2.0 OR MIT
+https://github.com/Lokathor/bytemuck
+LICENSE-84b34dd7608f7fb9b17bd588a6bf392bf7de504e2716f024a77d89f1b145a151.txt
+LICENSE-9df9ba60a11af705f2e451b53762686e615d86f76b169cf075c3237730dbd7e2.txt
+LICENSE-e3ba223bb1423f0aad8c3dfce0fe3148db48926d41e6fbc3afbbf5ff9e1c89cb.txt
+
+byteorder-lite@0.1.0 — Unlicense OR MIT
+https://github.com/image-rs/byteorder-lite
+LICENSE-0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f.txt
+
+bytes@1.12.2 — MIT
+https://github.com/tokio-rs/bytes
+LICENSE-45f522cacecb1023856e46df79ca625dfc550c94910078bd8aec6e02880b3d42.txt
+
+cap-fs-ext@3.4.6 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+https://github.com/bytecodealliance/cap-std
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+LICENSE-5b3d8a674979e158328c57f5c4cc12150df79d0bdf12c86eafc2e9c6006a2d4e.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+cap-primitives@3.4.6 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+https://github.com/bytecodealliance/cap-std
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-a8799c2a07dabcb8d52481f885c5ab7000acb8a4d3cd9503fbcb97c84d350e65.txt
+
+cap-std@3.4.6 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+https://github.com/bytecodealliance/cap-std
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+LICENSE-6b1691fdee3b03c3946696a7be125fcf50eff310b9486fac850c1b8aea91478b.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+cesu8@1.1.0 — Apache-2.0/MIT
+https://github.com/emk/cesu8-rs
+LICENSE-5ca77347e58205d3b543c04a9c5bdd11d20a9f3108a7b246640edffa999b5f35.txt
+
+cfg-if@1.0.5 — MIT OR Apache-2.0
+https://github.com/rust-lang/cfg-if
+LICENSE-378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+chrono@0.4.46 — MIT OR Apache-2.0
+https://github.com/chronotope/chrono
+LICENSE-946c9835d8034d24404f8cfec5f4654cee5dad17e944afc3d06d742cf2882831.txt
+
+cipher@0.4.4 — MIT OR Apache-2.0
+https://github.com/RustCrypto/traits
+LICENSE-5c7bd92d1f096f12203dc1b601e3cb17484fa1b023e30b6b8edcc80e416237ec.txt
+LICENSE-a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5.txt
+
+cobs@0.3.0 — MIT OR Apache-2.0
+https://github.com/jamesmunns/cobs.rs
+LICENSE-c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt
+LICENSE-e0cfa1006a64520633de6bfbf563f5b1bea04ef0c5b73f049681931fa297dda3.txt
+
+codespan-reporting@0.13.1 — Apache-2.0
+https://github.com/brendanzab/codespan
+LICENSE-c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt
+
+combine@4.6.10 — MIT
+https://github.com/Marwes/combine
+LICENSE-9bbc1b3dc4674a9ebb12c2a62f54fe3c08672539717f8d05828f684b6cc419a3.txt
+
+constant_time_eq@0.6.2 — CC0-1.0 OR MIT-0 OR Apache-2.0
+https://codeberg.org/cesarb/constant_time_eq
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+LICENSE-9a3aeb3f63659c4c6302d315e1d98784d1e8559858a47ff9562e091bb922d28d.txt
+LICENSE-a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499.txt
+
+cpal@0.16.0 — Apache-2.0
+https://github.com/rustaudio/cpal
+LICENSE-c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt
+
+cpufeatures@0.2.17 — MIT OR Apache-2.0
+https://github.com/RustCrypto/utils
+LICENSE-a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5.txt
+LICENSE-ae9baa7beea910273c2f384c2a6b721fb7bd02bda3436074a1072e4ee689f985.txt
+
+cranelift-assembler-x64@0.137.4 — Apache-2.0 WITH LLVM-exception
+https://crates.io/crates/cranelift-assembler-x64/0.137.4
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+cranelift-bforest@0.137.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+cranelift-bitset@0.137.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+cranelift-codegen@0.137.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+cranelift-codegen-shared@0.137.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+cranelift-control@0.137.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+cranelift-entity@0.137.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+cranelift-frontend@0.137.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+cranelift-native@0.137.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+crc32fast@1.5.6 — MIT OR Apache-2.0
+https://github.com/srijs/rust-crc32fast
+LICENSE-61d383b05b87d78f94d2937e2580cce47226d17823c0430fbcad09596537efcf.txt
+LICENSE-c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt
+
+crossbeam-deque@0.8.8 — MIT OR Apache-2.0
+https://github.com/crossbeam-rs/crossbeam
+LICENSE-5734ed989dfca1f625b40281ee9f4530f91b2411ec01cb748223e7eb87e201ab.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+crossbeam-epoch@0.9.21 — MIT OR Apache-2.0
+https://github.com/crossbeam-rs/crossbeam
+LICENSE-5734ed989dfca1f625b40281ee9f4530f91b2411ec01cb748223e7eb87e201ab.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+crossbeam-utils@0.8.23 — MIT OR Apache-2.0
+https://github.com/crossbeam-rs/crossbeam
+LICENSE-5734ed989dfca1f625b40281ee9f4530f91b2411ec01cb748223e7eb87e201ab.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+crypto-common@0.1.7 — MIT OR Apache-2.0
+https://github.com/RustCrypto/traits
+LICENSE-3521672491a3479422d5fe1aca6645dd2984090f85da6e5205abfb18fb7a6897.txt
+LICENSE-a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5.txt
+
+cty@0.2.2 — MIT OR Apache-2.0
+https://github.com/japaric/cty
+LICENSE-035e70219855119df4273b3c5b97543ae82e0dd60c520416e759107c602f651b.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+cursor-icon@1.2.0 — MIT OR Apache-2.0 OR Zlib
+https://github.com/rust-windowing/cursor-icon
+LICENSE-01e533bd94e8f1c32b2c2531e2c398de7d35d7804add3d574b4e1fe581d53537.txt
+LICENSE-b59affd015e517ed998dd735757f9a3693643cd389609947ed54074234a10784.txt
+LICENSE-c138726a726ac37bae09d0f8a48e74e8e3aa8a8952fcd10fae0fb224cc1c05f1.txt
+
+dasp_sample@0.11.0 — MIT OR Apache-2.0
+https://github.com/rustaudio/sample
+LICENSE-756c8d2ab2dc24f256e1455b5f03937f4933d83d7bc9f2d55009fc962377d512.txt
+LICENSE-b1d6df41ed3aa96806e74c729444d7c121d90e6660a6aed01d298e03fde475a0.txt
+
+digest@0.10.7 — MIT OR Apache-2.0
+https://github.com/RustCrypto/traits
+LICENSE-9e0dfd2dd4173a530e238cb6adb37aa78c34c6bc7444e0e10c1ab5d8881f63ba.txt
+LICENSE-a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5.txt
+
+displaydoc@0.2.7 — MIT OR Apache-2.0
+https://github.com/yaahc/displaydoc
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+dlib@0.5.3 — MIT
+https://github.com/elinorbgr/dlib
+LICENSE-10e5daea68c3ab7da6468ea51860e9d4ac87ea6a9a2d34127beff17b7193b618.txt
+
+document-features@0.2.12 — MIT OR Apache-2.0
+https://github.com/slint-ui/document-features
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+LICENSE-aa893340d14b9844625be6a50ac644169a01b52f0211cbf81b09e1874c8cd81d.txt
+
+dpi@0.1.2 — Apache-2.0 AND MIT
+https://github.com/rust-windowing/winit
+LICENSE-6dc0e068dcf3a5bc8e054205b85b7720e1d49265bbc64bf515d2cf79197df69a.txt
+LICENSE-9eff396a99bafd208e7126602420d6864f6066c08b84485a5b032320a9c01997.txt
+
+either@1.19.0 — MIT OR Apache-2.0
+https://github.com/rayon-rs/either
+LICENSE-7576269ea71f767b99297934c0b2367532690f8c4badc695edf8e04ab6a1e545.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+encoding_rs@0.8.44 — (Apache-2.0 OR MIT) AND BSD-3-Clause
+https://github.com/hsivonen/encoding_rs
+LICENSE-11789f45bb180841cd362a5eee6789c68ddb573a11105e30768c308a6add0190.txt
+LICENSE-3fa4ca83dcc9237839b1bdeb2e6d16bdfb5ec0c5ce42b24694d8bbf0dcbef72c.txt
+LICENSE-838118388fe5c2e7f1dbbaeed13e1c7f3ebf88be91319c7c1d77c18e987d1a50.txt
+LICENSE-cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt
+
+equivalent@1.0.3 — Apache-2.0 OR MIT
+https://github.com/indexmap-rs/equivalent
+LICENSE-7365cc8878a1d7ce155a58c4ca09c3d7a6be413efa5334a80ea842912b669349.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+errno@0.3.15 — MIT OR Apache-2.0
+https://github.com/lambda-fairy/rust-errno
+LICENSE-8764a597675778ddfd4e25f81b08a05dbcf089ac05662df7613fe67f150e3aa2.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+fdeflate@0.3.7 — MIT OR Apache-2.0
+https://github.com/image-rs/fdeflate
+LICENSE-0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt
+LICENSE-c77a4cf9da729987d0fe7ccd811e3bd27393914ddf3d23467c18cc22954513b3.txt
+
+flate2@1.1.11 — MIT OR Apache-2.0
+https://github.com/rust-lang/flate2-rs
+LICENSE-025436edff4cfcdde17a5811fdea78892d8482efd1abdec5a17872d07a4f2112.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+fnv@1.0.7 — Apache-2.0 / MIT
+https://github.com/servo/rust-fnv
+LICENSE-65fdb6c76cd61612070c066eec9ecdb30ee74fb27859d0d9af58b9f499fd0c3e.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+foldhash@0.2.0 — Zlib
+https://github.com/orlp/foldhash
+LICENSE-b1181a40b2a7b25cf66fd01481713bc1005df082c53ef73e851e55071b102744.txt
+
+form_urlencoded@1.2.3 — MIT OR Apache-2.0
+https://github.com/servo/rust-url
+LICENSE-20c7855c364d57ea4c97889a5e8d98470a9952dade37bd9248b9a54431670e5e.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+fs-set-times@0.20.4 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+https://github.com/bytecodealliance/fs-set-times
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-e196ffeb5ab101e9ec8bbe395c9f367c5380ee2d28c47e5c03371523798a9af7.txt
+
+fs4@1.1.1 — MIT OR Apache-2.0
+https://github.com/al8n/fs4
+LICENSE-7b63ecd5f1902af1b63729947373683c32745c16a10e8e6292e2e2dcd7e90ae0.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+generic-array@0.14.7 — MIT
+https://github.com/fizyk20/generic-array
+LICENSE-ad4fcfaf8d5b12b97409c137a03d4a4e4b21024c65c54f976cc3b609c1bd5b0f.txt
+
+getrandom@0.2.17 — MIT OR Apache-2.0
+https://github.com/rust-random/getrandom
+LICENSE-42fa16951ce7f24b5a467a40e5b449a1d41e662f97ca779864f053f39e097737.txt
+LICENSE-aaff376532ea30a0cd5330b9502ad4a4c8bf769c539c87ffe78819d188a18ebf.txt
+
+getrandom@0.3.4 — MIT OR Apache-2.0
+https://github.com/rust-random/getrandom
+LICENSE-29e9fe5074bd27e0e5d5d110394fbbcd841baee2651a3c4b4560a632702cede4.txt
+LICENSE-aaff376532ea30a0cd5330b9502ad4a4c8bf769c539c87ffe78819d188a18ebf.txt
+
+getrandom@0.4.4 — MIT OR Apache-2.0
+https://github.com/rust-random/getrandom
+LICENSE-523a42c25d245dde9c015f882cec7f4555aad883382a6cf19b4b7d9b2cd5419b.txt
+LICENSE-aaff376532ea30a0cd5330b9502ad4a4c8bf769c539c87ffe78819d188a18ebf.txt
+
+gimli@0.33.0 — MIT OR Apache-2.0
+https://github.com/gimli-rs/gimli
+LICENSE-7b63ecd5f1902af1b63729947373683c32745c16a10e8e6292e2e2dcd7e90ae0.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+glam@0.30.10 — MIT OR Apache-2.0
+https://github.com/bitshifter/glam-rs
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-be33ddb87a30fd321ab100e2d922cba512e50ec7a63d8e62e5bfc0798dd4b585.txt
+
+glow@0.17.0 — MIT OR Apache-2.0 OR Zlib
+https://github.com/grovesNL/glow
+LICENSE-30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652.txt
+LICENSE-769f80b5bcb42ed0af4e4d2fd74e1ac9bf843cb80c5a29219d1ef3544428a6bb.txt
+LICENSE-b3ec01ad0869c5c50937bc68780cd0bb44e235ad858dfa54a7a381dced9b115a.txt
+
+gpu-allocator@0.28.0 — MIT OR Apache-2.0
+https://github.com/Traverse-Research/gpu-allocator
+LICENSE-0178e21322b0e88aa3aeb3146f6a9611bc1f8df6d98bdfb34be28b9dd56a8107.txt
+LICENSE-ad41be6cc6538b29b9346648f41432b5e460bad6be073b5eeaa41320ea2921dc.txt
+
+half@2.7.1 — MIT OR Apache-2.0
+https://github.com/VoidStarKat/half-rs
+LICENSE-508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1.txt
+LICENSE-a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt
+
+hashbrown@0.16.1 — MIT OR Apache-2.0
+https://github.com/rust-lang/hashbrown
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-ff8f68cb076caf8cefe7a6430d4ac086ce6af2ca8ce2c4e5a2004d4552ef52a2.txt
+
+hashbrown@0.17.2 — MIT OR Apache-2.0
+https://github.com/rust-lang/hashbrown
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-ff8f68cb076caf8cefe7a6430d4ac086ce6af2ca8ce2c4e5a2004d4552ef52a2.txt
+
+horizon-addresses@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-anticheat@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-antidupe@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-assets@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-bench@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-chat-filter@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-client@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-client-core@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-client-gameplay@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-client-input@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-client-lib@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-client-render@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-command@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-core@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-cosmetics@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-engine-slots@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-game@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-gameplay@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-guest-stack@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-hdr@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-hooks@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-items@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-java-properties@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-mcp@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-mod-api@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-mod-api-macros@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-mod-host@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-mod-package@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-mod-points@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-mod-render@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-mod-runtime@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-mod-surface@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-mod-vocab@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-mod-wasm@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-narrator@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-optifine@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-perf-format@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-platform@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-polytone@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-protocol@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-server-files@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-shader-api@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-shaders@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-simd@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-system@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-telemetry@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-theme@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-threads@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+horizon-world@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+iana-time-zone@0.1.65 — MIT OR Apache-2.0
+https://github.com/strawlab/iana-time-zone
+LICENSE-696759d65dfe558ff7d9f031c76db19ec5c0767470fb67c4e8d990820d1e99c9.txt
+LICENSE-da28ccc6b158fc2d8cccc74e99794b1cff1d29bd7bbeb019442fcf0c04c6cad9.txt
+
+icu_collections@2.4.0 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+icu_locale_core@2.4.0 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+icu_normalizer@2.4.0 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+icu_normalizer_data@2.4.0 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+icu_properties@2.4.0 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+icu_properties_data@2.4.0 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+icu_provider@2.4.0 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+idna@1.1.0 — MIT OR Apache-2.0
+https://github.com/servo/rust-url/
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-b38f11f6096706e6de553dabe2a7ed142d59b6fa8c97e290c67496154745cdd5.txt
+
+idna_adapter@1.2.2 — Apache-2.0 OR MIT
+https://github.com/hsivonen/idna_adapter
+LICENSE-8b43ce8accd61e9d370b5ca9e9c4f953279b5c239926c62315b40e24df51b726.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+image-webp@0.2.5 — MIT OR Apache-2.0
+https://github.com/image-rs/image-webp
+LICENSE-0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt
+LICENSE-c77a4cf9da729987d0fe7ccd811e3bd27393914ddf3d23467c18cc22954513b3.txt
+
+indexmap@2.14.2 — Apache-2.0 OR MIT
+https://github.com/indexmap-rs/indexmap
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-ecc269ef87fd38a1d98e30bfac9ba964a9dbd9315c3770fed98d4d7cb5882055.txt
+
+inout@0.1.4 — MIT OR Apache-2.0
+https://github.com/RustCrypto/utils
+LICENSE-304b898acad7f02e03d6d8832d682a3b43ee729ab5d3a069af5a36979083b6b4.txt
+LICENSE-a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5.txt
+
+io-extras@0.18.4 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+https://github.com/sunfishcode/io-extras
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-f0c1d22de8bd3b776a40f2691f08b84e91c7bafc78b72a51150e231002b88db3.txt
+
+io-lifetimes@2.0.4 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+https://github.com/sunfishcode/io-lifetimes
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+LICENSE-495c30b45120f8af07cfa26eb9cb1ebfe8324560dca2b3b1e76cad1b9b6b489a.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+ipnet@2.12.3 — MIT OR Apache-2.0
+https://github.com/krisprice/ipnet
+LICENSE-47dc9ff29128ddfb4d6a0435383c9f89120bc374dbcc1dd00b933a0b28aa7865.txt
+LICENSE-87d9feb9238c6bd8e0024fc4733b06cff036f89f36d93b7df1c8a0549bbb7a5b.txt
+
+itertools@0.14.0 — MIT OR Apache-2.0
+https://github.com/rust-itertools/itertools
+LICENSE-7576269ea71f767b99297934c0b2367532690f8c4badc695edf8e04ab6a1e545.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+itertools@0.15.0 — MIT OR Apache-2.0
+https://github.com/rust-itertools/itertools
+LICENSE-7576269ea71f767b99297934c0b2367532690f8c4badc695edf8e04ab6a1e545.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+itoa@1.0.19 — MIT OR Apache-2.0
+https://github.com/dtolnay/itoa
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+jni@0.21.1 — MIT/Apache-2.0
+https://github.com/jni-rs/jni-rs
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-fea1d5bf3dd71605ce5d7d2ff695c1837e914c77195e523a86b5391716477960.txt
+
+jni@0.22.4 — MIT OR Apache-2.0
+https://github.com/jni-rs/jni-rs
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-fea1d5bf3dd71605ce5d7d2ff695c1837e914c77195e523a86b5391716477960.txt
+
+jni-macros@0.22.4 — MIT OR Apache-2.0
+https://github.com/jni-rs/jni-rs
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-fea1d5bf3dd71605ce5d7d2ff695c1837e914c77195e523a86b5391716477960.txt
+
+jni-sys@0.3.1 — MIT OR Apache-2.0
+https://github.com/jni-rs/jni-sys
+LICENSE-1d85bd754b04ceec93e98e890edd1fa3c6a22e81bcb32135806beeccefa51cd1.txt
+LICENSE-c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt
+
+jni-sys@0.4.1 — MIT OR Apache-2.0
+https://github.com/jni-rs/jni-sys
+LICENSE-1d85bd754b04ceec93e98e890edd1fa3c6a22e81bcb32135806beeccefa51cd1.txt
+LICENSE-c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt
+
+jni-sys-macros@0.4.1 — MIT OR Apache-2.0
+https://github.com/jni-rs/jni-sys
+LICENSE-1d85bd754b04ceec93e98e890edd1fa3c6a22e81bcb32135806beeccefa51cd1.txt
+LICENSE-c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt
+
+khronos-egl@6.0.0 — MIT/Apache-2.0
+https://github.com/timothee-haudebourg/khronos-egl
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+lazy_static@1.5.1 — MIT OR Apache-2.0
+https://github.com/rust-lang-nursery/lazy-static.rs
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+leb128fmt@0.1.0 — MIT OR Apache-2.0
+https://github.com/bluk/leb128fmt
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+libc@0.2.191 — MIT OR Apache-2.0
+https://github.com/rust-lang/libc
+LICENSE-123a331b5dbf04c30097fa43b8f858bc85df671fe776de498d01f3d6b7c1f69e.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+libloading@0.8.9 — ISC
+https://github.com/nagisa/rust_libloading/
+LICENSE-b29f8b01452350c20dd1af16ef83b598fea3053578ccc1c7a0ef40e57be2620f.txt
+
+libm@0.2.16 — MIT
+https://github.com/rust-lang/compiler-builtins
+LICENSE-3823dda7cf046602f4b4e77ec8e227863dc4736037cc85bb33d9f19febe16bb7.txt
+
+libmimalloc-sys@0.1.49 — MIT
+https://github.com/purpleprotocol/mimalloc_rust/tree/master/libmimalloc-sys
+LICENSE-a08554fab028af3af047e8588d32d019662c1b1bf07959a195a2f75fe340726b.txt
+
+linux-raw-sys@0.12.1 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+https://github.com/sunfishcode/linux-raw-sys
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+LICENSE-3290ae0fbc9ddb77d2239121d710f0bb9d31b3b4744e6d97fe01e652b4c1870b.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+litemap@0.8.3 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+litrs@1.1.0 — MIT OR Apache-2.0
+https://github.com/LukasKalbertodt/litrs
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+LICENSE-7dc1552e88f49132cb358b1b962fc5e79fa42d70bcbb88c526d33e45b8e98036.txt
+
+lock_api@0.4.14 — MIT OR Apache-2.0
+https://github.com/Amanieu/parking_lot
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-c9a75f18b9ab2927829a208fc6aa2cf4e63b8420887ba29cdb265d6619ae82d5.txt
+
+log@0.4.35 — MIT OR Apache-2.0
+https://github.com/rust-lang/log
+LICENSE-6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+lz4_flex@0.14.2 — MIT
+https://github.com/pseitz/lz4_flex
+LICENSE-0982c33390159842ecce8e9d6ce2e5e39961fe0e0ffbb2eec39c9ba46db6db10.txt
+
+maybe-owned@0.3.4 — MIT OR Apache-2.0
+https://github.com/rustonaut/maybe-owned
+LICENSE-aecc100d0547aa3bcbe04bcf5cb87c7db0be11004602adfa5056edf8bb847b35.txt
+LICENSE-ef2b3bbd7b718a7881253226313f103e89b379e1279681a3c1ebcb65a27d209d.txt
+
+memchr@2.8.4 — Unlicense OR MIT
+https://github.com/BurntSushi/memchr
+LICENSE-01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f.txt
+LICENSE-0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f.txt
+
+mimalloc@0.1.52 — MIT
+https://github.com/purpleprotocol/mimalloc_rust
+LICENSE-a08554fab028af3af047e8588d32d019662c1b1bf07959a195a2f75fe340726b.txt
+
+minisign-verify@0.3.2 — MIT
+https://github.com/jedisct1/rust-minisign-verify
+LICENSE-132c29abfda6983b0e0754478b00b29b2653d8fc39e5a0092cfc67075f692f44.txt
+
+miniz_oxide@0.8.9 — MIT OR Zlib OR Apache-2.0
+https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
+LICENSE-0a54e647fe54104658b5e563c04c6f9edf251710e47bce692e0bd990a4ddaa39.txt
+LICENSE-0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt
+LICENSE-4108245a1f2df9d4e94df8abed5b4ba0759bb2f9b40a6b939f1be141077ae50b.txt
+LICENSE-799e9ca9d179295ef372f25d3769cdda7d25bb2668add6a6a1e22d1e4c678b8d.txt
+
+miniz_oxide@0.9.1 — MIT OR Zlib OR Apache-2.0
+https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
+LICENSE-0a54e647fe54104658b5e563c04c6f9edf251710e47bce692e0bd990a4ddaa39.txt
+LICENSE-0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt
+LICENSE-4108245a1f2df9d4e94df8abed5b4ba0759bb2f9b40a6b939f1be141077ae50b.txt
+LICENSE-799e9ca9d179295ef372f25d3769cdda7d25bb2668add6a6a1e22d1e4c678b8d.txt
+
+mio@1.2.6 — MIT
+https://github.com/tokio-rs/mio
+LICENSE-07919255c7e04793d8ea760d6c2ce32d19f9ff02bdbdde3ce90b1e1880929a9b.txt
+
+multiversion_no_op@1.0.0 — Apache-2.0 OR MIT
+https://github.com/hsivonen/multiversion_no_op
+LICENSE-3fa4ca83dcc9237839b1bdeb2e6d16bdfb5ec0c5ce42b24694d8bbf0dcbef72c.txt
+LICENSE-cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt
+LICENSE-d2a809eafabba137f508bea16a1b93d8ff24df7da6f38129d830db9bc118bdfe.txt
+
+naga@30.0.1 — MIT OR Apache-2.0
+https://github.com/gfx-rs/wgpu
+LICENSE-a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt
+LICENSE-dc0d97139e8205818c703741c7be7cb3b96888bd5917b8d6fc6133731e403c21.txt
+
+naga-types@30.0.2 — MIT OR Apache-2.0
+https://github.com/gfx-rs/wgpu
+LICENSE-a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt
+LICENSE-dc0d97139e8205818c703741c7be7cb3b96888bd5917b8d6fc6133731e403c21.txt
+
+ndk@0.9.0 — MIT OR Apache-2.0
+https://github.com/rust-mobile/ndk
+LICENSE-508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1.txt
+LICENSE-c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt
+
+ndk-context@0.1.1 — MIT OR Apache-2.0
+https://github.com/rust-windowing/android-ndk-rs
+LICENSE-508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1.txt
+LICENSE-c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt
+
+ndk-sys@0.6.0+11769913 — MIT OR Apache-2.0
+https://github.com/rust-mobile/ndk
+LICENSE-508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1.txt
+LICENSE-c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt
+
+num-derive@0.4.2 — MIT OR Apache-2.0
+https://github.com/rust-num/num-derive
+LICENSE-6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+num-traits@0.2.19 — MIT OR Apache-2.0
+https://github.com/rust-num/num-traits
+LICENSE-6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+num_enum@0.7.6 — BSD-3-Clause OR MIT OR Apache-2.0
+https://github.com/illicitonion/num_enum
+LICENSE-0be96d891d00e0ae0df75d7f3289b12871c000a1f5ac744f3b570768d4bb277c.txt
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+num_enum_derive@0.7.6 — BSD-3-Clause OR MIT OR Apache-2.0
+https://github.com/illicitonion/num_enum
+LICENSE-0be96d891d00e0ae0df75d7f3289b12871c000a1f5ac744f3b570768d4bb277c.txt
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+object@0.40.0 — Apache-2.0 OR MIT
+https://github.com/gimli-rs/object
+LICENSE-0b74dfa0bcee5c420c6b7f67b4b2658f9ab8388c97b8e733975f2cecbdd668a6.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+once_cell@1.21.4 — MIT OR Apache-2.0
+https://github.com/matklad/once_cell
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+ordered-float@5.5.1 — MIT
+https://github.com/reem/rust-ordered-float
+LICENSE-f7715d38a3fa1b4ac97c5729740752505a39cb92ee83ab5b102aeb5eaa7cdea4.txt
+
+os_pipe@1.2.4 — MIT
+https://github.com/oconnor663/os_pipe.rs
+LICENSE-8f71659370c5268d9a1dc962a46232540e8fca63462586d8efaa95aab492a208.txt
+
+owned_ttf_parser@0.25.3 — Apache-2.0
+https://github.com/alexheretic/owned-ttf-parser
+LICENSE-a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt
+
+parking_lot@0.12.5 — MIT OR Apache-2.0
+https://github.com/Amanieu/parking_lot
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-c9a75f18b9ab2927829a208fc6aa2cf4e63b8420887ba29cdb265d6619ae82d5.txt
+
+parking_lot_core@0.9.12 — MIT OR Apache-2.0
+https://github.com/Amanieu/parking_lot
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-c9a75f18b9ab2927829a208fc6aa2cf4e63b8420887ba29cdb265d6619ae82d5.txt
+
+percent-encoding@2.3.2 — MIT OR Apache-2.0
+https://github.com/servo/rust-url/
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-b38f11f6096706e6de553dabe2a7ed142d59b6fa8c97e290c67496154745cdd5.txt
+
+phf@0.11.3 — MIT
+https://github.com/rust-phf/rust-phf
+LICENSE-0ab4d106b6faac07fb6a051815fd1b4d862d730895e2d7d7358c2f13565e7a38.txt
+
+phf_shared@0.11.3 — MIT
+https://github.com/rust-phf/rust-phf
+LICENSE-0ab4d106b6faac07fb6a051815fd1b4d862d730895e2d7d7358c2f13565e7a38.txt
+
+pin-project-lite@0.2.19 — Apache-2.0 OR MIT
+https://github.com/taiki-e/pin-project-lite
+LICENSE-0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+
+png@0.18.1 — MIT OR Apache-2.0
+https://github.com/image-rs/image-png
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-eaf40297c75da471f7cda1f3458e8d91b4b2ec866e609527a13acfa93b638652.txt
+
+pollster@0.4.0 — Apache-2.0/MIT
+https://github.com/zesterer/pollster
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-cc02a53316678ca2575cc69d12daa7b1833935d4b7742c31fbab7bd74a481077.txt
+
+postcard@1.1.3 — MIT OR Apache-2.0
+https://github.com/jamesmunns/postcard
+LICENSE-177540cad091a40e8071db310bc3b6115c4e329a92a234609b60c154b008a888.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+potential_utf@0.1.6 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+pp-rs@0.2.1 — BSD-3-Clause
+https://github.com/Kangz/glslpp-rs
+LICENSE-f1f86507901c4e35cdf3454a62ef96bc998f9ae9602e47975268655f3510fe29.txt
+
+presser@0.3.1 — MIT OR Apache-2.0
+https://github.com/EmbarkStudios/presser
+LICENSE-090a294a492ab2f41388252312a65cf2f0e423330b721a68c6665ac64766753b.txt
+LICENSE-8173d5c29b4f956d532781d2b86e4e30f83e6b7878dce18c919451d6ba707c90.txt
+
+proc-macro-crate@3.5.0 — MIT OR Apache-2.0
+https://github.com/bkchr/proc-macro-crate
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-8ada45cd9f843acf64e4722ae262c622a2b3b3007c7310ef36ac1061a30f6adb.txt
+
+proc-macro2@1.0.107 — MIT OR Apache-2.0
+https://github.com/dtolnay/proc-macro2
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+profiling@1.0.18 — MIT OR Apache-2.0
+https://github.com/aclysma/profiling
+LICENSE-10d30a673cd5e9349bdc02aeb48f14b3386d27d0da32df8f0a555d4aa16aa551.txt
+LICENSE-c8167fdeeed46d3f244d3f85c5bf998ce889343691c32be2c61a8bc4b5c08333.txt
+
+prost@0.14.6 — Apache-2.0
+https://github.com/tokio-rs/prost
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+prost-derive@0.14.6 — Apache-2.0
+https://github.com/tokio-rs/prost
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+pulley-interpreter@50.0.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime/tree/main/pulley
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+pulley-macros@50.0.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime/tree/main/pulley/macros
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+quick-error@2.0.1 — MIT/Apache-2.0
+https://github.com/tailhook/quick-error
+LICENSE-058f01fe181608d027fcde7e528fc03ea3cf90f30903c407644b0a9bbc54f500.txt
+LICENSE-c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08.txt
+
+quote@1.0.47 — MIT OR Apache-2.0
+https://github.com/dtolnay/quote
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+raw-window-handle@0.6.2 — MIT OR Apache-2.0 OR Zlib
+https://github.com/rust-windowing/raw-window-handle
+LICENSE-0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594.txt
+LICENSE-9c5a80639a57c1c945570e7ebbca0706305849ce3c098021325cca9db2f7acc4.txt
+LICENSE-ae895c8576e682f310fb70d93d9f99b1dd82872094c54a8f6cdfe2ca5c2d6ecb.txt
+
+rayon@1.12.0 — MIT OR Apache-2.0
+https://github.com/rayon-rs/rayon
+LICENSE-0621878e61f0d0fda054bcbe02df75192c28bde1ecc8289cbd86aeba2dd72720.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+rayon-core@1.13.0 — MIT OR Apache-2.0
+https://github.com/rayon-rs/rayon
+LICENSE-0621878e61f0d0fda054bcbe02df75192c28bde1ecc8289cbd86aeba2dd72720.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+regalloc2@0.15.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/regalloc2
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+regex@1.13.2 — MIT OR Apache-2.0
+https://github.com/rust-lang/regex
+LICENSE-6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+regex-automata@0.4.19 — MIT OR Apache-2.0
+https://github.com/rust-lang/regex
+LICENSE-6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+regex-syntax@0.8.12 — MIT OR Apache-2.0
+https://github.com/rust-lang/regex
+LICENSE-6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+renderdoc-sys@1.1.0 — MIT OR Apache-2.0
+https://github.com/ebkalderon/renderdoc-rs
+LICENSE-24b2f2eff5a7622e87162823e260f00c6dfbce0e26d585d3d28c785f1edc80ed.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+ring@0.17.14 — Apache-2.0 AND ISC
+https://github.com/briansmith/ring
+LICENSE-005fc765ddc5115da796cca915baa9557abae13ff35e0a47c47affc56f6c414d.txt
+LICENSE-b3d734001a94efff3579978d953391aa7115f877657d25eb54037a43875d078a.txt
+LICENSE-f025ccfb7dfb6bdfedc75ca0f67acc69e6fb4998143d834f7c2f38a29989680f.txt
+
+rustc-hash@1.1.0 — Apache-2.0/MIT
+https://github.com/rust-lang-nursery/rustc-hash
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+rustc-hash@2.1.4 — Apache-2.0 OR MIT
+https://github.com/rust-lang/rustc-hash
+LICENSE-30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652.txt
+LICENSE-95bd3988beee069fa2848f648dab43cc6e0b2add2ad6bcb17360caf749802bcc.txt
+
+rustix@1.1.6 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+https://github.com/bytecodealliance/rustix
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+LICENSE-377c2e7c53250cc5905c0b0532d35973392af16ffb9596a41d99d202cf3617c9.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+rustix-linux-procfs@0.1.1 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+https://github.com/sunfishcode/rustix-linux-procfs
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-d415a86ccfd794129666247cbbadebee7a6d0ac3ff701c76c07b0f9424f0307d.txt
+
+rustls@0.23.49 — Apache-2.0 OR ISC OR MIT
+https://github.com/rustls/rustls
+LICENSE-709e3175b4212f7b13aa93971c9f62ff8c69ec45ad8c6532a7e0c41d7a7d6f8c.txt
+LICENSE-7cfafc877eccc46c0e346ccbaa5c51bb6b894d2b818e617d970211e232785ad4.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+rustls-pki-types@1.16.0 — MIT OR Apache-2.0
+https://github.com/rustls/pki-types
+LICENSE-45fd05c4865e7c350b98ad7ac50e1b15462d49af4a91e9b0c9dd933dc9a69742.txt
+LICENSE-9117d922e667125508dde62b02c1f57ed22f5ad21eb536aa2e2d99e1c796e639.txt
+
+rustls-webpki@0.103.17 — ISC
+https://github.com/rustls/webpki
+LICENSE-5b698ca13897be3afdb7174256fa1574f8c6892b8bea1a66dd6469d3fe27885a.txt
+
+rustversion@1.0.23 — MIT OR Apache-2.0
+https://github.com/dtolnay/rustversion
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+ruzstd@0.9.1 — MIT
+https://github.com/KillingSpark/zstd-rs
+LICENSE-d715eb0d9cfe1cc0cc22577e387436aa568b31ca272a7c837004dc0cdde925b5.txt
+
+same-file@1.0.6 — Unlicense/MIT
+https://github.com/BurntSushi/same-file
+LICENSE-01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f.txt
+LICENSE-cb3c929a05e6cbc9de9ab06a4c57eeb60ca8c724bef6c138c87d3a577e27aa14.txt
+
+scopeguard@1.2.0 — MIT OR Apache-2.0
+https://github.com/bluss/scopeguard
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-fb77f0a9c53e473abe5103c8632ef9f0f2874d4fb3f17cb2d8c661aab9cee9d7.txt
+
+semver@1.0.28 — MIT OR Apache-2.0
+https://github.com/dtolnay/semver
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+serde@1.0.230 — MIT OR Apache-2.0
+https://github.com/serde-rs/serde
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+serde_core@1.0.230 — MIT OR Apache-2.0
+https://github.com/serde-rs/serde
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+serde_derive@1.0.230 — MIT OR Apache-2.0
+https://github.com/serde-rs/serde
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+serde_json@1.0.157 — MIT OR Apache-2.0
+https://github.com/serde-rs/json
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+serde_spanned@1.1.3 — MIT OR Apache-2.0
+https://github.com/toml-rs/toml
+LICENSE-249fdb6694467dd615b259f7ddde07be3f8ae5a72cecebb0e24f6629af4215fe.txt
+LICENSE-6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6.txt
+
+sha1@0.10.7 — MIT OR Apache-2.0
+https://github.com/RustCrypto/hashes
+LICENSE-a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5.txt
+LICENSE-b4eb00df6e2a4d22518fcaa6a2b4646f249b3a3c9814509b22bd2091f1392ff1.txt
+
+sha2@0.10.9 — MIT OR Apache-2.0
+https://github.com/RustCrypto/hashes
+LICENSE-a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5.txt
+LICENSE-b4eb00df6e2a4d22518fcaa6a2b4646f249b3a3c9814509b22bd2091f1392ff1.txt
+
+shlex@2.0.1 — MIT OR Apache-2.0
+https://github.com/comex/rust-shlex
+LICENSE-4455bf75a91154108304cb283e0fea9948c14f13e20d60887cf2552449dea3b1.txt
+LICENSE-553fffcd9b1cb158bc3e9edc35da85ca5c3b3d7d2e61c883ebcfa8a65814b583.txt
+
+simd-adler32@0.3.10 — MIT
+https://github.com/mcountryman/simd-adler32
+LICENSE-42a35170233e83e18856792e748de4c1ce4a63b2afce9a370c89ef3fe23f9f2d.txt
+
+simd_cesu8@1.2.1 — Apache-2.0 OR MIT
+https://github.com/seancroach/simd_cesu8
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+simdutf8@0.1.5 — MIT OR Apache-2.0
+https://github.com/rusticstuff/simdutf8
+LICENSE-0cec06e0e55fbc3dc5cee4fca9b607f66cb8f4e4dbcf3b3c013594dd156732e9.txt
+LICENSE-1847e0e0698142ed4347c1441a9fa81c8fbddd44b1d8bbcd5e3647f991759d7f.txt
+
+siphasher@1.0.5 — MIT OR Apache-2.0
+https://github.com/jedisct1/rust-siphash
+LICENSE-c962ee4d1d05ddc138b202b2540219ebc57893fcf97b364852094a9a94ce1365.txt
+LICENSE-cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt
+LICENSE-f9c4c77baa3828004ee54b8a4f2db2e88ed44a6237a493965bf551fac0fcb62d.txt
+
+smallvec@1.16.6 — MIT OR Apache-2.0
+https://github.com/smallvec/smallvec
+LICENSE-0b28172679e0009b655da42797c03fd163a3379d5cfa67ba1f1655e974a2a1a9.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+smol_str@0.2.2 — MIT OR Apache-2.0
+https://github.com/rust-analyzer/smol_str
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+socket2@0.5.10 — MIT OR Apache-2.0
+https://github.com/rust-lang/socket2
+LICENSE-378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+socket2@0.6.7 — MIT OR Apache-2.0
+https://github.com/rust-lang/socket2
+LICENSE-378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+spirv@0.4.0+sdk-1.4.341.0 — Apache-2.0
+https://github.com/gfx-rs/rspirv
+LICENSE-cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt
+
+stable_deref_trait@1.2.1 — MIT OR Apache-2.0
+https://github.com/storyyeller/stable_deref_trait
+LICENSE-5e05b024f653a5ce199e77cbbbd42fb5553562ec714b819421ed0c3e552a75d7.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+static_assertions@1.1.0 — MIT OR Apache-2.0
+https://github.com/nvzqz/static-assertions-rs
+LICENSE-cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt
+LICENSE-ea084a2373ebc1f0902c09266e7bf25a05ab3814c1805bb017ffa7308f90c061.txt
+
+subtle@2.6.1 — BSD-3-Clause
+https://github.com/dalek-cryptography/subtle
+LICENSE-d1fc1bc0d155df60b2e7705b6b2ae02a05c96f948e1cec6e2fb86360b09f346b.txt
+
+symphonia@0.5.5 — MPL-2.0
+https://github.com/pdeljanov/Symphonia
+LICENSE-c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30.txt
+
+symphonia-codec-vorbis@0.5.5 — MPL-2.0
+https://github.com/pdeljanov/Symphonia
+LICENSE-c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30.txt
+
+symphonia-core@0.5.5 — MPL-2.0
+https://github.com/pdeljanov/Symphonia
+LICENSE-c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30.txt
+
+symphonia-format-ogg@0.5.5 — MPL-2.0
+https://github.com/pdeljanov/Symphonia
+LICENSE-c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30.txt
+
+symphonia-metadata@0.5.5 — MPL-2.0
+https://github.com/pdeljanov/Symphonia
+LICENSE-c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30.txt
+
+symphonia-utils-xiph@0.5.5 — MPL-2.0
+https://github.com/pdeljanov/Symphonia
+LICENSE-c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30.txt
+
+syn@2.0.119 — MIT OR Apache-2.0
+https://github.com/dtolnay/syn
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+syn@3.0.10 — MIT OR Apache-2.0
+https://github.com/dtolnay/syn
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+synstructure@0.14.0 — MIT
+https://github.com/mystor/synstructure
+LICENSE-219920e865eee70b7dcfc948a86b099e7f4fe2de01bcca2ca9a20c0a033f2b59.txt
+
+target-lexicon@0.13.6 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/target-lexicon
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+termcolor@1.4.1 — Unlicense OR MIT
+https://github.com/BurntSushi/termcolor
+LICENSE-01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f.txt
+LICENSE-0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f.txt
+
+thiserror@1.0.69 — MIT OR Apache-2.0
+https://github.com/dtolnay/thiserror
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+thiserror@2.0.21 — MIT OR Apache-2.0
+https://github.com/dtolnay/thiserror
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+thiserror-impl@1.0.69 — MIT OR Apache-2.0
+https://github.com/dtolnay/thiserror
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+thiserror-impl@2.0.21 — MIT OR Apache-2.0
+https://github.com/dtolnay/thiserror
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+tinystr@0.8.5 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+toml@1.2.3+spec-1.1.0 — MIT OR Apache-2.0
+https://github.com/toml-rs/toml
+LICENSE-249fdb6694467dd615b259f7ddde07be3f8ae5a72cecebb0e24f6629af4215fe.txt
+LICENSE-6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6.txt
+
+toml_datetime@1.1.3+spec-1.1.0 — MIT OR Apache-2.0
+https://github.com/toml-rs/toml
+LICENSE-249fdb6694467dd615b259f7ddde07be3f8ae5a72cecebb0e24f6629af4215fe.txt
+LICENSE-6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6.txt
+
+toml_edit@0.25.21+spec-1.1.0 — MIT OR Apache-2.0
+https://github.com/toml-rs/toml
+LICENSE-249fdb6694467dd615b259f7ddde07be3f8ae5a72cecebb0e24f6629af4215fe.txt
+LICENSE-6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6.txt
+
+toml_parser@1.1.7+spec-1.1.0 — MIT OR Apache-2.0
+https://github.com/toml-rs/toml
+LICENSE-249fdb6694467dd615b259f7ddde07be3f8ae5a72cecebb0e24f6629af4215fe.txt
+LICENSE-6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6.txt
+
+toml_writer@1.2.0+spec-1.1.0 — MIT OR Apache-2.0
+https://github.com/toml-rs/toml
+LICENSE-249fdb6694467dd615b259f7ddde07be3f8ae5a72cecebb0e24f6629af4215fe.txt
+LICENSE-6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6.txt
+
+tracing@0.1.44 — MIT
+https://github.com/tokio-rs/tracing
+LICENSE-898b1ae9821e98daf8964c8d6c7f61641f5f5aa78ad500020771c0939ee0dea1.txt
+
+tracing-core@0.1.37 — MIT
+https://github.com/tokio-rs/tracing
+LICENSE-898b1ae9821e98daf8964c8d6c7f61641f5f5aa78ad500020771c0939ee0dea1.txt
+
+ttf-parser@0.25.1 — MIT OR Apache-2.0
+https://github.com/harfbuzz/ttf-parser
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-f3c9fe731c701ed77fd5fbaac573872af04dc5869385eb9bd5e3c73c42713814.txt
+
+twox-hash@2.1.5 — MIT
+https://github.com/shepmaster/twox-hash
+LICENSE-f59bcb1c02654665f78a5f290bae76b6358137675f6459f51e6d474a4623d8ea.txt
+
+typed-path@0.13.0 — MIT OR Apache-2.0
+https://github.com/chipsenkbeil/typed-path
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+
+typenum@1.20.1 — MIT OR Apache-2.0
+https://github.com/paholg/typenum
+LICENSE-516b24e051bf5630880ebbd55c40a25ce9552ebaf8970a53e8976eb70e522406.txt
+LICENSE-a825bd853ab71619a4923d7b4311221427848070ff44d990da39b0b274c1683f.txt
+LICENSE-db11fec9946737df39ca3898d9cd8c10ec6f6c3a884a6802b0ad0b81b4e8f23a.txt
+
+ugn-worlds-android@0.1.0 — LGPL-3.0-or-later
+
+../LICENSES.txt
+
+unicode-bidi@0.3.18 — MIT OR Apache-2.0
+https://github.com/servo/unicode-bidi
+LICENSE-7b63ecd5f1902af1b63729947373683c32745c16a10e8e6292e2e2dcd7e90ae0.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-edb20b474f6cbd4f4db066b54a9e0f687d0009d309412a63431189b59b8e2a07.txt
+
+unicode-ident@1.0.27 — (MIT OR Apache-2.0) AND Unicode-3.0
+https://github.com/dtolnay/unicode-ident
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a.txt
+LICENSE-f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1.txt
+
+unicode-width@0.2.3 — MIT OR Apache-2.0
+https://github.com/unicode-rs/unicode-width
+LICENSE-23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d.txt
+LICENSE-7b63ecd5f1902af1b63729947373683c32745c16a10e8e6292e2e2dcd7e90ae0.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+unicode-xid@0.2.6 — MIT OR Apache-2.0
+https://github.com/unicode-rs/unicode-xid
+LICENSE-23860c2a7b5d96b21569afedf033469bab9fe14a1b24a35068b8641c578ce24d.txt
+LICENSE-7b63ecd5f1902af1b63729947373683c32745c16a10e8e6292e2e2dcd7e90ae0.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+unicode_names2@2.0.0 — (MIT OR Apache-2.0) AND Unicode-DFS-2016
+https://github.com/progval/unicode_names2
+LICENSE-6d3a9431e65e69c73a8923e6517b889d17549b23db406b9ec027710d16af701f.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+untrusted@0.9.0 — ISC
+https://github.com/briansmith/untrusted
+LICENSE-7abd9b6960dcf7d4d0a48606a5b71bfe37d472db68d70637f3a58a56785f1621.txt
+
+ureq@2.12.1 — MIT OR Apache-2.0
+https://github.com/algesten/ureq
+LICENSE-7e5886959f67f8c75063a9d55cd3cb08c5a8cbea9a944fa1df2d4ae038f53721.txt
+LICENSE-c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4.txt
+
+url@2.5.9 — MIT OR Apache-2.0
+https://github.com/servo/rust-url
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+LICENSE-b38f11f6096706e6de553dabe2a7ed142d59b6fa8c97e290c67496154745cdd5.txt
+
+utf8_iter@1.1.0 — Apache-2.0 OR MIT
+https://github.com/hsivonen/utf8_iter
+LICENSE-3fa4ca83dcc9237839b1bdeb2e6d16bdfb5ec0c5ce42b24694d8bbf0dcbef72c.txt
+LICENSE-c30152c94a6d75e021adbc52b3a52470366a46edb917e17deae3259251af244c.txt
+LICENSE-cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt
+
+utf_types@1.0.0 — Apache-2.0 OR MIT
+https://github.com/hsivonen/utf_types
+LICENSE-3210be7332b5bdf48eb24a945258b9f38616a2cceb0dfc06e3c3c7e9740475a0.txt
+LICENSE-3fa4ca83dcc9237839b1bdeb2e6d16bdfb5ec0c5ce42b24694d8bbf0dcbef72c.txt
+LICENSE-cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt
+
+wasm-encoder@0.261.0 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasm-encoder
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+wasmparser@0.261.0 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmparser
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+wasmprinter@0.261.0 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
+https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmprinter
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+LICENSE-a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2.txt
+
+wasmtime@50.0.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+wasmtime-environ@50.0.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+wasmtime-internal-component-util@50.0.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+wasmtime-internal-core@50.0.4 — Apache-2.0 WITH LLVM-exception
+https://crates.io/crates/wasmtime-internal-core/50.0.4
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+wasmtime-internal-cranelift@50.0.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+wasmtime-internal-jit-icache-coherence@50.0.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+wasmtime-internal-unwinder@50.0.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+wasmtime-internal-versioned-export-macros@50.0.4 — Apache-2.0 WITH LLVM-exception
+https://github.com/bytecodealliance/wasmtime
+LICENSE-268872b9816f90fd8e85db5a28d33f8150ebb8dd016653fb39ef1f94f2686bc5.txt
+
+wayland-sys@0.31.11 — MIT
+https://github.com/smithay/wayland-rs
+LICENSE-1cb6f4dee8c649f175736380495f0af0c753c87f22d50931692968bb24bf2161.txt
+
+webpki-roots@0.26.11 — CDLA-Permissive-2.0
+https://github.com/rustls/webpki-roots
+LICENSE-e271993808fec50ab29350b39539cdec611a9103f827e0aa26d61da70e2d33f8.txt
+
+webpki-roots@1.0.12 — CDLA-Permissive-2.0
+https://github.com/rustls/webpki-roots
+LICENSE-e271993808fec50ab29350b39539cdec611a9103f827e0aa26d61da70e2d33f8.txt
+
+wgpu@30.0.2 — MIT OR Apache-2.0
+https://github.com/gfx-rs/wgpu
+LICENSE-a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt
+LICENSE-dc0d97139e8205818c703741c7be7cb3b96888bd5917b8d6fc6133731e403c21.txt
+
+wgpu-core@30.0.2 — MIT OR Apache-2.0
+https://github.com/gfx-rs/wgpu
+LICENSE-a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt
+LICENSE-dc0d97139e8205818c703741c7be7cb3b96888bd5917b8d6fc6133731e403c21.txt
+
+wgpu-core-deps-windows-linux-android@30.0.2 — MIT OR Apache-2.0
+https://github.com/gfx-rs/wgpu
+LICENSE-a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt
+LICENSE-dc0d97139e8205818c703741c7be7cb3b96888bd5917b8d6fc6133731e403c21.txt
+
+wgpu-hal@30.0.1 — MIT OR Apache-2.0
+https://github.com/gfx-rs/wgpu
+LICENSE-a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt
+LICENSE-dc0d97139e8205818c703741c7be7cb3b96888bd5917b8d6fc6133731e403c21.txt
+
+wgpu-naga-bridge@30.0.2 — MIT OR Apache-2.0
+https://github.com/gfx-rs/wgpu
+LICENSE-a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt
+LICENSE-dc0d97139e8205818c703741c7be7cb3b96888bd5917b8d6fc6133731e403c21.txt
+
+wgpu-types@30.0.2 — MIT OR Apache-2.0
+https://github.com/gfx-rs/wgpu
+LICENSE-a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9.txt
+LICENSE-dc0d97139e8205818c703741c7be7cb3b96888bd5917b8d6fc6133731e403c21.txt
+
+winit@0.30.13 — Apache-2.0
+https://github.com/rust-windowing/winit
+LICENSE-6dc0e068dcf3a5bc8e054205b85b7720e1d49265bbc64bf515d2cf79197df69a.txt
+
+winnow@1.0.5 — MIT
+https://github.com/winnow-rs/winnow
+LICENSE-cb5aedb296c5246d1f22e9099f925a65146f9f0d6b4eebba97fd27a6cdbbab2d.txt
+
+writeable@0.6.4 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+xxhash-rust@0.8.21 — BSL-1.0
+https://github.com/DoumanAsh/xxhash-rust
+LICENSE-c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566.txt
+
+yoke@0.8.4 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+yoke-derive@0.8.4 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+zerocopy@0.8.66 — BSD-2-Clause OR Apache-2.0 OR MIT
+https://github.com/google/zerocopy
+LICENSE-1a2f5c12ddc934d58956aa5dbdd3255fe55fd957633ab7d0d39e4f0daa73f7df.txt
+LICENSE-83c1763356e822adde0a2cae748d938a73fdc263849ccff6b27776dff213bd32.txt
+LICENSE-9d185ac6703c4b0453974c0d85e9eee43e6941009296bb1f5eb0b54e2329e9f3.txt
+
+zerocopy-derive@0.8.66 — BSD-2-Clause OR Apache-2.0 OR MIT
+https://github.com/google/zerocopy
+LICENSE-1a2f5c12ddc934d58956aa5dbdd3255fe55fd957633ab7d0d39e4f0daa73f7df.txt
+LICENSE-83c1763356e822adde0a2cae748d938a73fdc263849ccff6b27776dff213bd32.txt
+LICENSE-9d185ac6703c4b0453974c0d85e9eee43e6941009296bb1f5eb0b54e2329e9f3.txt
+
+zerofrom@0.1.8 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+zerofrom-derive@0.1.8 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+zeroize@1.9.2 — Apache-2.0 OR MIT
+https://github.com/RustCrypto/utils
+LICENSE-8c7516d4b27b1e495be5e38b612298b63de48d05f49cdac94f70f3cd70f8864b.txt
+LICENSE-cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt
+
+zeroize_derive@1.5.0 — Apache-2.0 OR MIT
+https://github.com/RustCrypto/utils
+LICENSE-b8c6939380a400f53e11923d50fcc4dd2fa1ba8339fd9d04cda38a0251b6c9b0.txt
+LICENSE-cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt
+
+zerotrie@0.2.5 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+zerovec@0.11.9 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+zerovec-derive@0.11.7 — Unicode-3.0
+https://github.com/unicode-org/icu4x
+LICENSE-f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2.txt
+
+zip@9.9.0 — MIT
+https://github.com/zip-rs/zip2
+LICENSE-58545fed1565e42d687aecec6897d35c6d37ccb71479a137c0deb2203e125c79.txt
+
+zlib-rs@0.6.9 — Zlib
+https://github.com/trifectatechfoundation/zlib-rs
+LICENSE-e72111c52b7d96ebe25348dee19f0744f444d3c95ae6b1ecb6ccaecc5bce05ba.txt
+
+zmij@1.0.23 — MIT
+https://github.com/dtolnay/zmij
+LICENSE-23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3.txt
+
+zopfli@0.8.4 — Apache-2.0
+https://github.com/zopfli-rs/zopfli
+LICENSE-018b1cb87efdf7a04c2fcc13d57ed63f62149113fb207b27ea13430d64f13513.txt
+
+zune-core@0.4.12 — MIT OR Apache-2.0 OR Zlib
+https://crates.io/crates/zune-core/0.4.12
+LICENSE-7fa429541e55b1509909e058f2d21a37467e4958ec713b357f6e0cf9dc4ee352.txt
+LICENSE-c6dff146a9f31848ac296faa5a08a4253caf2c384c86f906dc99e7fc0a39cc8c.txt
+
+zune-jpeg@0.4.21 — MIT OR Apache-2.0 OR Zlib
+https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg
+LICENSE-7fa429541e55b1509909e058f2d21a37467e4958ec713b357f6e0cf9dc4ee352.txt
+LICENSE-c6dff146a9f31848ac296faa5a08a4253caf2c384c86f906dc99e7fc0a39cc8c.txt
+
+Maven dependencies
+
+androidx.activity:activity:1.8.2 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.annotation:annotation-experimental:1.4.1 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.annotation:annotation-jvm:1.8.1 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.appcompat:appcompat-resources:1.1.0 — The Apache Software License, Version 2.0
+https://source.android.com
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.appcompat:appcompat:1.1.0 — The Apache Software License, Version 2.0
+https://source.android.com
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.arch.core:core-common:2.2.0 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.arch.core:core-runtime:2.2.0 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.browser:browser:1.7.0 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.collection:collection:1.1.0 — The Apache Software License, Version 2.0
+https://source.android.com
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.concurrent:concurrent-futures:1.1.0 — The Apache Software License, Version 2.0
+https://source.android.com
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.constraintlayout:constraintlayout-solver:1.1.3 — The Apache Software License, Version 2.0
+https://android.googlesource.com/platform/tools/sherpa
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.constraintlayout:constraintlayout:1.1.3 — The Apache Software License, Version 2.0
+https://android.googlesource.com/platform/tools/sherpa
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.core:core-ktx:1.2.0 — The Apache Software License, Version 2.0
+https://source.android.com
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.core:core:1.8.0 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.core:core:1.8.0 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.credentials:credentials-play-services-auth:1.2.2 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.credentials:credentials:1.2.2 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.credentials:credentials:1.2.2 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.cursoradapter:cursoradapter:1.0.0 — The Apache Software License, Version 2.0
+https://source.android.com
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.customview:customview:1.0.0 — The Apache Software License, Version 2.0
+https://source.android.com
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.datastore:datastore-core:1.0.0 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.datastore:datastore-preferences-core:1.0.0 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.datastore:datastore-preferences:1.0.0 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.datastore:datastore:1.0.0 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.drawerlayout:drawerlayout:1.0.0 — The Apache Software License, Version 2.0
+https://source.android.com
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.fragment:fragment:1.3.2 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.fragment:fragment:1.3.2 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.interpolator:interpolator:1.0.0 — The Apache Software License, Version 2.0
+https://source.android.com
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.lifecycle:lifecycle-common:2.6.1 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.lifecycle:lifecycle-livedata-core:2.6.1 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.lifecycle:lifecycle-livedata:2.6.1 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.lifecycle:lifecycle-runtime-ktx:2.6.1 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.lifecycle:lifecycle-runtime:2.6.1 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.1 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.lifecycle:lifecycle-viewmodel:2.6.1 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.lifecycle:lifecycle-viewmodel:2.6.1 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.loader:loader:1.0.0 — The Apache Software License, Version 2.0
+https://source.android.com
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.profileinstaller:profileinstaller:1.3.0 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.savedstate:savedstate:1.2.1 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.startup:startup-runtime:1.1.1 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.tracing:tracing:1.0.0 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.vectordrawable:vectordrawable-animated:1.1.0 — The Apache Software License, Version 2.0
+https://source.android.com
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.vectordrawable:vectordrawable:1.1.0 — The Apache Software License, Version 2.0
+https://source.android.com
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.versionedparcelable:versionedparcelable:1.1.1 — The Apache Software License, Version 2.0
+https://source.android.com
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.viewpager:viewpager:1.0.0 — The Apache Software License, Version 2.0
+https://source.android.com
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+androidx.webkit:webkit:1.14.0 — The Apache Software License, Version 2.0
+https://cs.android.com/androidx/platform/frameworks/support
+LICENSE-809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0.txt
+
+com.github.stephenc.jcip:jcip-annotations:1.0-1 — Apache License, Version 2.0
+https://github.com/stephenc/jcip-annotations/tree/master/
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+com.google.android.gms:play-services-auth-api-phone:18.0.1 — Android Software Development Kit License
+
+LICENSE-1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16.txt
+
+com.google.android.gms:play-services-auth-base:18.0.4 — Android Software Development Kit License
+
+LICENSE-1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16.txt
+
+com.google.android.gms:play-services-auth:20.7.0 — Android Software Development Kit License
+
+LICENSE-1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16.txt
+
+com.google.android.gms:play-services-base:18.0.1 — Android Software Development Kit License
+
+LICENSE-1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16.txt
+
+com.google.android.gms:play-services-basement:18.2.0 — Android Software Development Kit License
+
+LICENSE-1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16.txt
+
+com.google.android.gms:play-services-fido:20.1.0 — Android Software Development Kit License
+
+LICENSE-1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16.txt
+
+com.google.android.gms:play-services-tasks:18.0.1 — Android Software Development Kit License
+
+LICENSE-1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16.txt
+
+com.google.android.libraries.identity.googleid:googleid:1.1.0 — Android Software Development Kit License
+
+LICENSE-1f8729233617b193fd619213792ae16a41b95d2bbbf525dfe66998252ba68b16.txt
+
+com.google.code.gson:gson:2.8.9 — Apache-2.0
+
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+com.google.guava:listenablefuture:1.0 — The Apache Software License, Version 2.0
+https://github.com/google/guava
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+com.microsoft.identity.client:msal:8.7.1 — MIT License
+https://github.com/AzureAD/microsoft-authentication-library-for-android/tree/master
+LICENSE-2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c.txt
+
+com.microsoft.identity:common4j:25.1.1 — MIT License
+https://github.com/AzureAD/microsoft-authentication-library-common-for-android/tree/master
+LICENSE-27ebda9d51f0a56b7e281ccd8230a27236dcb51c05f64b07869ecf6e965d68b0.txt
+
+com.microsoft.identity:common:25.1.1 — MIT License
+https://github.com/AzureAD/microsoft-authentication-library-common-for-android/tree/master
+LICENSE-27ebda9d51f0a56b7e281ccd8230a27236dcb51c05f64b07869ecf6e965d68b0.txt
+
+com.nimbusds:nimbus-jose-jwt:10.0.2 — The Apache Software License, Version 2.0
+https://bitbucket.org/connect2id/nimbus-jose-jwt
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+com.squareup.moshi:moshi-adapters:1.15.2 — The Apache Software License, Version 2.0
+https://github.com/square/moshi/
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+com.squareup.moshi:moshi:1.15.2 — The Apache Software License, Version 2.0
+https://github.com/square/moshi/
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+com.squareup.okio:okio-jvm:3.7.0 — The Apache Software License, Version 2.0
+https://github.com/square/okio/
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+com.yubico.yubikit:android:2.5.0 — The Apache License, Version 2.0
+https://github.com/Yubico/yubikit-android
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+com.yubico.yubikit:core:2.5.0 — The Apache License, Version 2.0
+https://github.com/Yubico/yubikit-android
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+com.yubico.yubikit:piv:2.5.0 — The Apache License, Version 2.0
+https://github.com/Yubico/yubikit-android
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+io.opentelemetry:opentelemetry-api:1.62.0 — The Apache License, Version 2.0
+
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+io.opentelemetry:opentelemetry-common:1.62.0 — The Apache License, Version 2.0
+
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+io.opentelemetry:opentelemetry-context:1.62.0 — The Apache License, Version 2.0
+
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+io.opentelemetry:opentelemetry-extension-kotlin:1.18.0 — The Apache License, Version 2.0
+
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+org.apache.httpcomponents.core5:httpcore5:5.4.3 — Apache License, Version 2.0
+https://github.com/apache/httpcomponents-core/tree/${project.scm.tag}
+LICENSE-94a71d64ef74b0ca85db2d5e538118a4265ff8eed2f978eda58d2cfa5d88a310.txt
+LICENSE-cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30.txt
+
+org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.21 — The Apache License, Version 2.0
+https://github.com/JetBrains/kotlin
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.21 — The Apache License, Version 2.0
+https://github.com/JetBrains/kotlin
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+org.jetbrains.kotlin:kotlin-stdlib:2.0.21 — The Apache License, Version 2.0
+https://github.com/JetBrains/kotlin
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.1 — The Apache Software License, Version 2.0
+https://github.com/Kotlin/kotlinx.coroutines
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.7.1 — The Apache Software License, Version 2.0
+https://github.com/Kotlin/kotlinx.coroutines
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+org.jetbrains:annotations:23.0.0 — The Apache Software License, Version 2.0
+https://github.com/JetBrains/java-annotations
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+org.jspecify:jspecify:1.0.0 — The Apache License, Version 2.0
+https://github.com/jspecify/jspecify/
+LICENSE-074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff.txt
+
+org.slf4j:slf4j-api:2.0.9 — MIT License
+https://github.com/qos-ch/slf4j
+LICENSE-6fbe2eaf44b193b8a40eed9208f52848572224ad8d7672dd09418aa174847e73.txt
+

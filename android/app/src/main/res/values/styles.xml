@@ -1,0 +1,17 @@
+<resources>
+    <style name="UgnTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#59E6FF</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#090D1B</item>
+        <item name="android:navigationBarColor">#090D1B</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">#090D1B</item>
+    </style>
+    <style name="UgnGameTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">#090D1B</item>
+        <item name="android:colorAccent">#59E6FF</item>
+    </style>
+</resources>

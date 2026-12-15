@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="identity_starting">Preparing Microsoft sign-in…</string>
+    <string name="identity_signed_out">Sign in to your UGN Microsoft profile.</string>
+    <string name="identity_checking">Checking your Microsoft session…</string>
+    <string name="identity_opening_browser">Complete Microsoft sign-in in your browser. You can return here to cancel.</string>
+    <string name="identity_signed_in">Signed in as %1$s</string>
+    <string name="identity_account">Microsoft account</string>
+    <string name="identity_cancelled">Sign-in was canceled. You can try again.</string>
+    <string name="identity_network_error">Microsoft sign-in could not connect. Check your network and try again.</string>
+    <string name="identity_configuration_error">Microsoft sign-in configuration needs attention. Ask the app administrator to verify the Android package and signing-certificate redirect in Microsoft Entra. You can continue using local preview.</string>
+    <string name="identity_sign_in_error">Microsoft sign-in could not finish. Please try again.</string>
+    <string name="identity_browser_error">A supported browser is needed for Microsoft sign-in. Install or enable a browser, then try again.</string>
+    <string name="identity_service_error">Microsoft sign-in is temporarily unavailable. Please try again later.</string>
+    <string name="identity_secure_storage_error">Secure Microsoft credential storage is unavailable. Sign-in was stopped; try again after restarting your device.</string>
+    <string name="identity_session_expired">Your Microsoft session needs sign-in again.</string>
+    <string name="identity_invalid_response">Microsoft sign-in returned an incomplete profile. Please try again.</string>
+    <string name="identity_signing_out">Signing out of this app…</string>
+    <string name="identity_sign_out_error">The app could not clear Microsoft sign-in. Try Sign out again.</string>
+    <string name="identity_separate_access">Your UGN Microsoft profile does not verify game ownership or grant multiplayer access.</string>
+</resources>

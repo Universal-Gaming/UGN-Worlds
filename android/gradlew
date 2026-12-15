@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+task_cache="${XDG_CACHE_HOME:-$HOME/.cache}/ugn-worlds/gradle"
+task_zip="$task_cache/gradle-8.13-bin.zip"
+task_gradle="$task_cache/gradle-8.13/bin/gradle"
+if [ ! -f "$task_gradle" ]; then
+    mkdir -p "$task_cache"
+    if [ ! -f "$task_zip" ]; then
+        curl --fail --location --proto '=https' --tlsv1.2 'https://services.gradle.org/distributions/gradle-8.13-bin.zip' --output "$task_zip"
+    fi
+    printf '%s  %s\n' '20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78' "$task_zip" | sha256sum --check --status
+    unzip -q "$task_zip" -d "$task_cache"
+fi
+task_project=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec "$task_gradle" --project-dir "$task_project" "$@"

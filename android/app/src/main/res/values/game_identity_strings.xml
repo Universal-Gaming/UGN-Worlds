@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_signed_out">Sign in separately to verify compatible game ownership and enable multiplayer.</string>
+    <string name="game_checking">Checking game sign-in and ownership…</string>
+    <string name="game_browser">Complete the separate Xbox gaming consent in your browser.</string>
+    <string name="game_xbox">Signing in to Xbox Live…</string>
+    <string name="game_minecraft">Requesting a compatible game session…</string>
+    <string name="game_ownership">Checking Minecraft: Java Edition ownership and profile…</string>
+    <string name="game_ready">Online game account ready · %1$s</string>
+    <string name="game_network_error">Could not verify game sign-in. Check your connection and try again; online access remains unavailable.</string>
+    <string name="game_cancelled">Game sign-in was canceled. No online access was enabled.</string>
+    <string name="game_approval_required">Minecraft Services refused this UGN app or account. Confirm that the UGN application has Minecraft Services approval. No online access was enabled.</string>
+    <string name="game_ownership_required">This account does not own Minecraft: Java Edition. Choose an account that owns it.</string>
+    <string name="game_profile_required">This account needs a Minecraft: Java Edition profile at minecraft.net before it can play online.</string>
+    <string name="game_sign_in_again">Your game session needs sign-in again.</string>
+    <string name="game_xbox_profile">Create an Xbox profile at xbox.com, then try game sign-in again.</string>
+    <string name="game_xbox_region">Xbox Live is unavailable for this account’s region.</string>
+    <string name="game_xbox_adult">This account needs adult verification at xbox.com.</string>
+    <string name="game_xbox_child">A parent or guardian must configure this child account’s Microsoft family and multiplayer permissions.</string>
+    <string name="game_invalid_response">Game sign-in returned an invalid response. Please sign in again.</string>
+    <string name="game_storage_error">Secure game credential storage is unavailable. No online access was enabled.</string>
+    <string name="game_signing_out">Clearing game credentials and Microsoft sign-in…</string>
+    <string name="game_sign_out_error">Sign-out could not finish clearing credentials. Try Sign out again.</string>
+    <string name="game_configuration_error">Microsoft rejected this game sign-in configuration. The UGN app administrator needs to review its public client, redirect and Xbox consent settings.</string>
+    <string name="game_browser_error">Game sign-in could not use a supported browser. Check that your default browser is installed and enabled, then try again.</string>
+</resources>

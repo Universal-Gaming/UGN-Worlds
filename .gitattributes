@@ -24,3 +24,6 @@ docs/paper-ledger.md merge=union
 # Verbatim upstream notices are SHA-256 checked by the Windows launcher packager.
 # Preserve their original bytes and whitespace on every checkout.
 packaging/ugn-auth-licenses/** -text -whitespace
+# Preserve original vendored Android activity sources and hashed notice bytes.
+third_party/android-activity/** -text -whitespace
+android/app/src/main/assets/third-party-notices/LICENSE-*.txt -text -whitespace
