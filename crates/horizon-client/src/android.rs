@@ -26,8 +26,16 @@ pub use winit::platform::android::activity::AndroidApp;
 
 thread_local! {
     static ACTIVITY: RefCell<Option<AndroidApp>> = const { RefCell::new(None) };
-    static TOUCH: RefCell<touch::TouchControls> = RefCell::new(touch::TouchControls::default());
+    static TOUCH: RefCell<touch::TouchControls> = RefCell::new(default_touch());
     static MENU_FINGER: RefCell<Option<u64>> = const { RefCell::new(None) };
+}
+
+fn default_touch() -> touch::TouchControls {
+    let mut controls = touch::TouchControls::default();
+    // The desktop options remain available through Pause. A custom touch-layout
+    // editor has not been connected to this Android preview, so do not offer it.
+    controls.settings.button_visibility[touch::Control::Settings as usize] = touch::layout::HIDDEN;
+    controls
 }
 
 /// Called on android_main before starting any window. Event polling remains on

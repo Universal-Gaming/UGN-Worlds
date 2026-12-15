@@ -713,7 +713,8 @@ impl ApplicationHandler for Game<'_> {
                     self.open_options(false);
                 }
                 if actions.debug {
-                    self.toggle_debug_options();
+                    self.debug_key(KeyCode::F3, horizon_client::debug_keys::KeyAction::Press);
+                    self.debug_key(KeyCode::F3, horizon_client::debug_keys::KeyAction::Release);
                 }
                 if actions.perspective {
                     let _ = self.key_pressed(KeyCode::F5, KeyCode::F5);
