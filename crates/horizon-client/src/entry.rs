@@ -291,7 +291,7 @@ pub fn start<G>(
         }
         logging::flush();
         // The report's path is the last line on stderr (crash::SAVED_LINE).
-        if !usage {
+        if !usage && (!cfg!(target_os = "android") || !horizon_client::crash::server_crashed()) {
             crash::report_error(&home, side, &*error);
         }
         // Started from Explorer, the console window closes with the game:

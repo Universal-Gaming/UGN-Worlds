@@ -462,7 +462,11 @@ impl Game<'_> {
         }
         self.poll_export();
         // Also runs without a redraw, so a hidden window still handles a server crash.
-        self.exit_after_server_crash();
+        if self.exit_after_server_crash() {
+            self.error = Some(horizon_client::lang::get("horizon.proxy.stopped").into());
+            event_loop.exit();
+            return;
+        }
         if self.pending_save.is_some() {
             self.pending_dropped_files.clear();
             if self

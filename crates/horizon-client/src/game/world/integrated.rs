@@ -1678,19 +1678,21 @@ impl Game<'_> {
     /// The server thread has already delivered its report: written to disk, or printed
     /// when it couldn't be written. The flag is set either way, since a dead server must
     /// not keep the game open. Join through the normal halt path, so a tick-loop crash
-    /// finishes the server's own stop and save first, then exit without returning an
-    /// error that would create another report. A panic inside a posted task happens
+    /// finishes the server's own stop and save first. Desktop exits directly;
+    /// Android returns true so its caller ends the Activity's event loop normally.
+    /// The existing server report is retained without creating another one.
+    /// A panic inside a posted task happens
     /// outside the tick loop's catch, so the join doesn't promise a save there.
-    pub(super) fn exit_after_server_crash(&mut self) {
+    pub(super) fn exit_after_server_crash(&mut self) -> bool {
         // Only the owner ends the process, as in `idle`: a splitscreen guest owns no
         // server, and exiting from its pass would skip the owner's halt.
         if self.options.split_guest || !horizon_client::crash::server_crashed() {
-            return;
+            return false;
         }
         if self.pending_mod_export() {
             self.abort_export(Some("the integrated server crashed during export".into()));
             if self.pending_mod_export() {
-                return;
+                return false;
             }
         }
         // A crash while the world is still loading leaves the server in `integrated_starting`.
@@ -1703,6 +1705,9 @@ impl Game<'_> {
                 log::error!("Horizon: crashed integrated server: {error}");
             }
         }
+        #[cfg(target_os = "android")]
+        return true;
+        #[cfg(not(target_os = "android"))]
         std::process::exit(101);
     }
 }

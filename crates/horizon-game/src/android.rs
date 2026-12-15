@@ -45,7 +45,7 @@ pub fn run(app: AndroidApp) -> Result<(), String> {
         horizon_client::android::LaunchMode::Online { server } => (false, server),
     };
     horizon_client::android::initialize(app)?;
-    horizon_guest_stack::prepare_main();
+    horizon_guest_stack::check_current().map_err(str::to_owned)?;
     super::set_icon_png(horizon_theme::ICON_PNG);
     super::give_menu_look();
     let startup = horizon_client::entry::prepare_android_launch(
