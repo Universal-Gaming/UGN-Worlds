@@ -1,0 +1,35 @@
+name: Android APK packaging readiness
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk-readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Verify Android client compilation
+        run: cargo check --locked --target aarch64-linux-android -p horizon-client --no-default-features
+      - name: Inspect Android packaging prerequisites
+        shell: bash
+        run: |
+          mkdir -p android-report
+          {
+            echo "# UGN Worlds Android APK readiness"
+            echo
+            echo "Rust ARM64 cargo check: completed."
+            echo
+            echo "APK packaging requires an Android app module, AndroidManifest.xml, Activity/native entry point, Gradle/AGP configuration, and packaged native library/assets."
+            echo "The existing Rust client compilation check does not establish that these exist or that gameplay runs on Android."
+            echo
+            echo "Current candidates:"
+            find . -maxdepth 5 \( -name AndroidManifest.xml -o -name build.gradle -o -name build.gradle.kts -o -name cargo-apk.toml \) -not -path './target/*' | head -60
+          } | tee android-report/readiness.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk-readiness
+          path: android-report/readiness.md
