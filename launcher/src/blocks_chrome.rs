@@ -381,7 +381,13 @@ impl Launcher {
                 .id("launcher-version")
                 .px(px(8.))
                 .pt(px(6.))
-                .child(trf("Launcher {version}", &[("version", backend::VERSION)])),
+                .child(trf(
+                    "Launcher {version}",
+                    &[(
+                        "version",
+                        horizon_launcher::launcher_updates::CURRENT_VERSION,
+                    )],
+                )),
         );
         // Custom title bars carry the mark and name already.
         let brand = (!titlebar::draws_brand(window)).then(|| {

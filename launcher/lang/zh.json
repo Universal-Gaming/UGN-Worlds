@@ -2173,5 +2173,18 @@
   "Detecting compatible game files already on this PC…": "正在检测此电脑上已有的兼容游戏文件…",
   "Preparing your licensed resources. Existing matching files are reused; the provider obtains only missing files and any required Java runtime.": "正在准备你的授权资源。将重复使用现有的匹配文件，账户提供程序只会获取缺少的文件和必需的 Java 运行时。",
   "Reusing compatible prepared UGN resources. The original installation stays unchanged.": "正在重复使用兼容且准备好的 UGN 资源。原安装内容保持不变。",
-  "Compatible file sources found: {count}": "找到的兼容文件来源：{count}"
+  "Compatible file sources found: {count}": "找到的兼容文件来源：{count}",
+  "Retry update check": "重新检查更新",
+  "Update launcher": "更新启动器",
+  "Review update": "查看更新",
+  "UGN Worlds Launcher {version}": "UGN Worlds 启动器 {version}",
+  "Checking for launcher updates…": "正在检查启动器更新…",
+  "Up to date · {version}": "已是最新版本 · {version}",
+  "Launcher update available · {version}": "有可用的启动器更新 · {version}",
+  "Unable to check for launcher updates": "无法检查启动器更新",
+  "Download the new Windows installer now? Save your game and close the launcher before running it.": "现在下载新的 Windows 安装程序吗？运行安装程序前，请先保存游戏并关闭启动器。",
+  "Could not check for UGN Worlds updates. Check your connection and try again. You can continue using this launcher.": "无法检查 UGN Worlds 更新。请检查网络连接后重试。你可以继续使用此启动器。",
+  "The UGN Worlds update information is invalid or unsupported. Try again later. You can continue using this launcher.": "UGN Worlds 更新信息无效或不受支持。请稍后重试。你可以继续使用此启动器。",
+  "UGN Worlds launcher {version} is available.": "UGN Worlds 启动器 {version} 已可用。",
+  "UGN Worlds launcher {version} is up to date.": "UGN Worlds 启动器 {version} 已是最新版本。"
 }

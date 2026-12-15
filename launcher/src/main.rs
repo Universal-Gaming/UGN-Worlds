@@ -12,6 +12,7 @@ mod launcher_messages;
 mod launcher_play;
 mod launcher_render;
 mod launcher_setup;
+mod launcher_updates_ui;
 mod widgets;
 pub(crate) use widgets::*;
 mod agents_page;
@@ -508,6 +509,8 @@ struct Launcher {
     microsoft_identity_status: IdentityStatus,
     /// Approved online compatibility provider, independently of local preview and UGN identity.
     online_provider: online_provider_ui::OnlineProviderUi,
+    /// UGN release notices never replace this fork with an upstream launcher.
+    launcher_updates: launcher_updates_ui::LauncherUpdatesUi,
     legacy_accounts_expanded: bool,
     /// Microsoft accounts (accounts.json), the sign-in under way and what it last showed.
     accounts: Accounts,

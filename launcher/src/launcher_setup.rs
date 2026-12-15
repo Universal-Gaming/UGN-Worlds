@@ -226,6 +226,7 @@ impl Launcher {
             microsoft_identity: IdentityManager::new(),
             microsoft_identity_status: IdentityStatus::SignedOut,
             online_provider: Default::default(),
+            launcher_updates: Default::default(),
             legacy_accounts_expanded: false,
             palette: None,
             toast_seen: None,
@@ -331,6 +332,9 @@ impl Launcher {
         // The motion specimen is a local UI check; skip startup network, keychain and
         // background install work while it is open.
         if !specimen::wanted() {
+            if std::env::var_os("UGN_LAUNCHER_NO_UPDATE_CHECK").is_none() {
+                this.check_ugn_launcher_update(cx);
+            }
             // The manager performs protected-cache and network work off the drawing thread.
             // Isolated captures/tests must not touch production Credential Manager entries.
             if microsoft_identity_ui::background_enabled() {

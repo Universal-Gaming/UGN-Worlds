@@ -715,7 +715,10 @@ impl Launcher {
         let line = trf(
             "Launcher {launcher}, game {game}",
             &[
-                ("launcher", backend::VERSION),
+                (
+                    "launcher",
+                    horizon_launcher::launcher_updates::CURRENT_VERSION,
+                ),
                 (
                     "game",
                     self.selected().map_or(nightly.as_str(), String::as_str),

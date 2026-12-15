@@ -37,8 +37,8 @@ use std::process::Command;
 #[derive(Parser)]
 #[command(
     name = "horizon-launcher",
-    version = backend::VERSION,
-    about = "UGN Worlds Preview 1: prepares and starts the bundled UGN Worlds client. Without a subcommand, opens the window."
+    version = horizon_launcher::launcher_updates::CURRENT_VERSION,
+    about = "UGN Worlds: prepares and starts the bundled UGN Worlds client. Without a subcommand, opens the window."
 )]
 struct Cli {
     /// Print JSON instead of text, where a command has something to report
@@ -699,6 +699,8 @@ impl SourceArg {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Check the official UGN Worlds Windows installer release without downloading or installing
+    CheckUpdates,
     /// Detect compatible existing game files without signing in or downloading
     GameFiles {
         /// Validate and remember a custom game folder (public path metadata only)
@@ -934,7 +936,7 @@ enum Cmd {
         #[arg(long)]
         crash: bool,
     },
-    /// Look for a newer Horizon release and launcher, and install them
+    /// Check the official UGN Worlds installer release; installation requires your confirmation
     Update {
         /// Only report what is available
         #[arg(long)]
@@ -1252,7 +1254,7 @@ fn release_json(r: &Release) -> serde_json::Value {
 }
 
 fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
-    if matches!(command, Cmd::Versions { .. } | Cmd::Update { .. }) {
+    if matches!(command, Cmd::Versions { .. }) {
         for (tag, from) in backend::reuse_prepared_everywhere() {
             if !as_json {
                 eprintln!("Prepared {tag} with the resources of {from}.");
@@ -1260,6 +1262,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
         }
     }
     match command {
+        Cmd::CheckUpdates => check_launcher_updates(as_json)?,
         Cmd::GameFiles { folder } => {
             let detected = match folder {
                 Some(folder) => horizon_launcher::online_files::select_folder(&folder)?,
@@ -1862,7 +1865,7 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
                 print!("{text}");
             }
         }
-        Cmd::Update { check } => update(check, as_json)?,
+        Cmd::Update { check: _ } => check_launcher_updates(as_json)?,
         Cmd::DistReset => {
             eprintln!(
                 "Dropping Horizon's saved update lists: the launcher accepts the lists its hosts \
@@ -2011,41 +2014,43 @@ fn rust(action: RustCmd, as_json: bool) -> Result<(), String> {
     }
     Ok(())
 }
-fn update(check: bool, as_json: bool) -> Result<(), String> {
-    let updates = backend::check_updates()?;
-    if as_json && check {
+fn check_launcher_updates(as_json: bool) -> Result<(), String> {
+    use horizon_launcher::launcher_updates::{self, UpdateStatus};
+    let status = launcher_updates::check()?;
+    let release = match &status {
+        UpdateStatus::Available(release) => Some(release),
+        UpdateStatus::UpToDate => None,
+    };
+    if as_json {
         json(serde_json::json!({
-            "horizon": updates.horizon.as_ref().map(|r| &r.tag),
-            "launcher": updates.launcher.as_ref().and_then(|r| backend::launcher_version(&r.tag)),
-            "launcher_current": backend::VERSION,
+            "current_version": launcher_updates::CURRENT_VERSION,
+            "status": if release.is_some() { "available" } else { "up_to_date" },
+            "metadata_url": launcher_updates::METADATA_URL,
+            "available": release.map(|release| serde_json::json!({
+                "version": release.version(),
+                "download_url": release.download_url(),
+                "release_url": release.release_url(),
+                "sha256": release.sha256(),
+                "bytes": release.bytes(),
+            })),
         }));
-        return Ok(());
-    }
-    match &updates.horizon {
-        None => println!("Horizon: up to date."),
-        Some(r) if check => println!("Horizon: {} is available.", r.tag),
-        Some(r) => {
-            let tag =
-                backend::install_tag(&r.tag, true, progress(format!("Installing {}", r.tag)))?;
-            println!("Horizon: installed {tag}.");
-        }
-    }
-    match &updates.launcher {
-        None => println!("Launcher: {} is up to date.", backend::VERSION),
-        Some(r) => {
-            let version = backend::launcher_version(&r.tag).unwrap_or_default();
-            if check {
-                println!(
-                    "Launcher: {version} is available (this is {}).",
-                    backend::VERSION
-                );
-            } else if !backend::self_update_allowed() {
-                println!("Launcher: {version} is available; this build does not replace itself.");
-            } else {
-                backend::self_update(r, progress(format!("Updating the launcher to {version}")))?;
-                println!("Launcher: updated to {version}. Restart the launcher to use it.");
-            }
-        }
+    } else if let Some(release) = release {
+        println!(
+            "{}",
+            trf(
+                "UGN Worlds launcher {version} is available.",
+                &[("version", release.version())]
+            )
+        );
+        println!("{}", release.download_url());
+    } else {
+        println!(
+            "{}",
+            trf(
+                "UGN Worlds launcher {version} is up to date.",
+                &[("version", launcher_updates::CURRENT_VERSION)]
+            )
+        );
     }
     Ok(())
 }

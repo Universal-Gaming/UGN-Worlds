@@ -207,6 +207,12 @@ impl Render for Launcher {
             .flex_1()
             .min_h_0()
             .when(t.glass, |d| d.mt(px(crate::glass::CONTENT_INSET)));
+        let topbar = div()
+            .flex()
+            .flex_col()
+            .flex_none()
+            .child(topbar)
+            .child(self.ugn_launcher_update_bar(cx));
         let mut root = div()
             .id("root")
             .track_focus(&self.root_focus)

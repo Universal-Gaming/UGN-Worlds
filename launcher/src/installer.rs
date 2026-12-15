@@ -14,6 +14,7 @@
 //! `horizon-launcher.exe uninstall` (window), `... uninstall --quiet [--remove-data]`.
 use crate::backend;
 use crate::data_location::{self, Roots};
+use crate::launcher_updates;
 use crate::shortcut;
 use std::fs;
 use std::io;
@@ -349,7 +350,8 @@ pub fn install(options: &Options, progress: impl Fn(Step, f32)) -> Result<PathBu
         write_link(&link, &exe).map_err(|e| format!("{}: {e}", link.display()))?;
     }
     progress(Step::Registry, 0.85);
-    register(&dir, &exe, backend::VERSION).map_err(|e| format!("The registry: {e}"))?;
+    register(&dir, &exe, launcher_updates::CURRENT_VERSION)
+        .map_err(|e| format!("The registry: {e}"))?;
     progress(Step::Registry, 1.0);
     Ok(exe)
 }

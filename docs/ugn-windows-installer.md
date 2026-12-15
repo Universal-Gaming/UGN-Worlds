@@ -57,6 +57,38 @@ For read-only diagnostics, run `horizon-launcher.exe --json game-files`.
 `game-files --folder PATH` validates and remembers a custom folder. Neither
 command signs in or grants online access.
 
+## Launcher updates
+
+Preview 4 and later check the official UGN-Launcher `downloads/windows.json`
+over HTTPS in the background at startup. The status bar shows **Up to date**,
+offers a newer version with **Update launcher** and **Not now**, or shows a
+retryable connection error. **Check for updates** checks again. A failed check
+does not stop play. **Update launcher** opens the complete Windows installer in
+the default browser. Save and quit the game, close the launcher, then run setup
+to update the existing installation. Existing worlds and protected sign-in data
+are retained. Preview 3 and earlier need this new installer once to gain the
+startup checker.
+
+The launcher validates the release schema, semantic version, platform, installer
+filename, checksum, size, source revision and exact official GitHub URLs. It does
+not silently download or execute an installer, nor replace UGN with an upstream
+Horizon build. The published SHA-256 is available for manual verification; merely
+checking metadata does not verify downloaded installer bytes. This remains an
+unsigned preview. `horizon-launcher.exe --json check-updates` (or `update --check`)
+provides the same read-only check. `UGN_LAUNCHER_NO_UPDATE_CHECK=1` disables the
+automatic check for isolated/offline testing; manual checking remains available.
+
+## Publishing an update
+
+Set the next launcher version in `packaging/ugn-worlds-version.txt`. Build, test
+and commit the launcher, then package the matching full installer. Upload the
+installer, corresponding tracked-source ZIP, checksums and canonical Windows
+metadata to a new UGN-Launcher release before updating the website. Update
+`downloads/windows.json` and the download card together only after all release
+assets are publicly available and their hashes match. Keep the v1 metadata fields
+stable so installed launchers can read future releases. Android must use the same
+release version when a functioning, tested Android port becomes available.
+
 ## Packaging and source
 
 Build the launcher with the existing x64 MSVC build and static CRT. Run the strict

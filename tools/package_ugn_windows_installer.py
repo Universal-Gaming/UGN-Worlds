@@ -4,10 +4,12 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path, PurePosixPath
 import shutil
 import struct
 import subprocess
+from datetime import datetime
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from check_imports import pe_imports, windows_allowed
@@ -44,8 +46,20 @@ def main():
     parser.add_argument('--runtime-manifest', type=Path, required=True)
     parser.add_argument('--exporters', type=Path, required=True)
     parser.add_argument('--source-revision', required=True)
+    parser.add_argument('--release-tag', help='Official UGN-Launcher release tag; defaults to ugn-worlds-vVERSION')
     parser.add_argument('--out', type=Path, required=True)
     args = parser.parse_args()
+    version = physical(ROOT / 'packaging/ugn-worlds-version.txt').read_text(encoding='utf-8').strip()
+    require(re.fullmatch(r'\d+\.\d+\.\d+(?:-preview\.\d+)?', version), 'Invalid shared UGN release version')
+    release_tag = args.release_tag or 'ugn-worlds-v' + version
+    dated_tag = 'ugn-worlds-preview-' + version.split('-preview.')[-1] + '-'
+    require(release_tag == 'ugn-worlds-v' + version
+            or (version.startswith('0.1.0-preview.') and release_tag.startswith(dated_tag)
+                and re.fullmatch(r'\d{8}', release_tag[len(dated_tag):])), 'Release tag must match the UGN version')
+    if release_tag != 'ugn-worlds-v' + version:
+        datetime.strptime(release_tag[len(dated_tag):], '%Y%m%d')
+    release_url = 'https://github.com/Universal-Gaming/UGN-Launcher/releases/tag/' + release_tag
+    download_root = 'https://github.com/Universal-Gaming/UGN-Launcher/releases/download/' + release_tag + '/'
     revision = args.source_revision
     require(len(revision) == 40 and all(c in '0123456789abcdef' for c in revision), 'Exact committed source revision required')
     require(subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip() == revision,
@@ -85,18 +99,21 @@ def main():
         copy_verified(args.runtime_root / name, payload / name, GAME_HASH)
     copy_verified(ROOT / 'research-lock.json', payload / 'research-lock.json', digest(ROOT / 'research-lock.json'))
     physical(payload / 'SOURCE-REVISION.txt').write_text(revision + '\n', encoding='utf-8')
+    physical(payload / 'UGN-LAUNCHER-VERSION.txt').write_text(version + '\n', encoding='utf-8')
     copy_verified(ROOT / 'docs/ugn-windows-installer.md', payload / 'docs/ugn-windows-installer.md', digest(ROOT / 'docs/ugn-windows-installer.md'))
     require(os.name == 'nt', 'Verify the Microsoft runtime signature on Windows')
     vc = payload / 'prerequisites/VC_redist.x64.exe'
-    vc_env = dict(os.environ, UGN_VC_PACKAGE_FILE=str(vc))
+    vc_env = dict(os.environ, UGN_VC_PACKAGE_FILE=str(vc), UGN_LAUNCHER_FILE=str(args.launcher.resolve()))
     signature = json.loads(subprocess.check_output([
         'powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
         '$s=Get-AuthenticodeSignature -LiteralPath $env:UGN_VC_PACKAGE_FILE; '
         '@{status=$s.Status.ToString();subject=$s.SignerCertificate.Subject;'
-        'version=(Get-Item -LiteralPath $env:UGN_VC_PACKAGE_FILE).VersionInfo.FileVersion} | ConvertTo-Json -Compress',
+        'version=(Get-Item -LiteralPath $env:UGN_VC_PACKAGE_FILE).VersionInfo.FileVersion;'
+        'launcher_version=(Get-Item -LiteralPath $env:UGN_LAUNCHER_FILE).VersionInfo.ProductVersion} | ConvertTo-Json -Compress',
     ], env=vc_env, text=True))
     require(signature['status'] == 'Valid' and 'CN=Microsoft Corporation,' in signature['subject']
             and signature['version'] == '14.51.36247.0', 'Approved Microsoft runtime installer signature/version failed')
+    require(signature['launcher_version'] == version, 'Compiled launcher version does not match the release version')
     provider = args.runtime_root / 'compatibility-provider/horizon-launcher.exe'
     copy_verified(provider, payload / 'compatibility-provider/horizon-launcher.exe', PROVIDER_HASH)
     for name in ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'dxcompiler.dll', 'DXC-LICENSE-MS.txt', 'DXC-LICENSE-LLVM.txt', 'DXC-NOTICE.txt']:
@@ -122,8 +139,11 @@ def main():
     require(actual - expected <= {'server.log', 'client.log'}, 'Unexpected files in original exporter cache')
     copy_verified(args.exporters / 'manifest.json', payload / 'exporters/manifest.json', digest(args.exporters / 'manifest.json'))
     physical(payload / 'README.txt').write_text(
-        'UGN Worlds - Windows development preview 3\nDeveloped by UGN Studios\n\n'
+        'UGN Worlds - Windows ' + version + '\nDeveloped by UGN Studios\n\n'
         'Open UGN Worlds Launcher from the Start menu or desktop.\n'
+        'Startup checks the official UGN release and shows Up to date or offers an update.\n'
+        'Update launcher opens the full installer in your default browser; save your game\n'
+        'and close the launcher before running setup. Existing worlds and sign-in are preserved.\n'
         'On a new PC, choose Set up UGN Worlds, sign in through the unchanged compatibility\n'
         'provider, close its window, then choose Finish online setup.\n'
         'Existing compatible game files are detected automatically. Use Detect game files\n'
@@ -181,11 +201,12 @@ def main():
         target.write(struct.pack('<QQ', offset, physical(archive).stat().st_size))
         target.write(bytes.fromhex(digest(archive)))
         target.write(MAGIC)
-    metadata = {'version': '0.1.0-preview.3', 'platform': 'windows-x64', 'filename': FILENAME,
-                'download_url': 'https://github.com/Universal-Gaming/UGN-Launcher/releases/download/ugn-worlds-preview-3-20261215/' + FILENAME,
+    metadata = {'schema_version': 1, 'version': version, 'platform': 'windows-x64', 'filename': FILENAME,
+                'download_url': download_root + FILENAME, 'release_url': release_url,
                 'sha256': digest(setup), 'bytes': physical(setup).stat().st_size, 'source_revision': revision,
                 'source_url': 'https://github.com/Universal-Gaming/UGN-Worlds/tree/' + revision,
-                'unsigned': True, 'payload_files': len(files), 'private_resources_included': False}
+                'source_download_url': download_root + 'UGN-Worlds-Source-' + revision[:10] + '.zip',
+                'unsigned': True}
     physical(output / 'windows.json').write_text(json.dumps(metadata, indent=2) + '\n', encoding='utf-8')
     physical(output / 'SHA256SUMS.txt').write_text(metadata['sha256'] + '  ' + FILENAME + '\n', encoding='utf-8')
     print(json.dumps(metadata), flush=True)

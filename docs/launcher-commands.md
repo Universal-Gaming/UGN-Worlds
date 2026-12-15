@@ -6,6 +6,14 @@ Every command of `horizon-launcher`, and the tool `horizon-launcher mcp` offers 
 
 With No AI on, `mcp` and `agent-config` are hidden and refuse; every other command stays. See [agent-control.md](agent-control.md#no-ai).
 
+## `horizon-launcher check-updates`
+
+Check the official UGN Worlds Windows installer release without downloading or installing.
+
+    horizon-launcher check-updates
+
+MCP: `check_updates`.
+
 ## `horizon-launcher game-files`
 
 Detect compatible existing game files without signing in or downloading.
@@ -302,7 +310,7 @@ MCP: `logs`.
 
 ## `horizon-launcher update`
 
-Look for a newer Horizon release and launcher, and install them.
+Check the official UGN Worlds installer release; installation requires your confirmation.
 
     horizon-launcher update
 
