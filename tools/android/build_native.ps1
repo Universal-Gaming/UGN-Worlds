@@ -3,8 +3,9 @@ param(
     [string]$Abi = 'arm64-v8a',
     [ValidateSet('check', 'build')]
     [string]$Operation = 'build',
+    [Alias('Profile')]
     [ValidateSet('fast', 'release')]
-    [string]$Profile = 'fast',
+    [string]$BuildProfile = 'fast',
     [string]$SdkRoot,
     [string]$TargetDirectory,
     [switch]$Offline
@@ -53,12 +54,12 @@ foreach ($TaskName in $TaskEnvironment.Keys) {
 Push-Location -LiteralPath $TaskRepoRoot
 try {
     Write-Host "UGN Worlds $TaskVersion Android $Abi $Operation (API 26, NDK r28c, 16-KiB pages)"
-    $TaskCargoArgs = @($Operation, '--package', 'ugn-worlds-android', '--target', $TaskTriple, '--profile', $Profile, '--locked')
+    $TaskCargoArgs = @($Operation, '--package', 'ugn-worlds-android', '--target', $TaskTriple, '--profile', $BuildProfile, '--locked')
     if ($Offline) { $TaskCargoArgs += '--offline' }
     & cargo @TaskCargoArgs
     if ($LASTEXITCODE -ne 0) { throw "Android native $Operation failed with exit code $LASTEXITCODE" }
     if ($Operation -eq 'build') {
-        $TaskLibrary = Join-Path $TaskEnvironment['CARGO_TARGET_DIR'] "$TaskTriple\$Profile\libugn_worlds.so"
+        $TaskLibrary = Join-Path $TaskEnvironment['CARGO_TARGET_DIR'] "$TaskTriple\$BuildProfile\libugn_worlds.so"
         if (-not (Test-Path -LiteralPath $TaskLibrary -PathType Leaf)) { throw 'The real Android game library was not produced' }
         [pscustomobject]@{version = $TaskVersion; abi = $Abi; library = $TaskLibrary; bytes = (Get-Item -LiteralPath $TaskLibrary).Length} | ConvertTo-Json -Compress
     }
