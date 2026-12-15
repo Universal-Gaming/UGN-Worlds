@@ -98,44 +98,48 @@ fn with_resolver() -> Fixture {
 }
 
 #[test]
-fn without_a_resolver_the_friends_icon_is_inactive_and_opens_nothing() {
+fn without_a_resolver_the_friends_action_is_hidden_and_opens_nothing() {
     crate::net::JOINS_FRIENDS_IN_TEST.set(false);
     let mut f = Fixture::new();
-    let icons: Vec<_> = f
-        .title
-        .buttons(480.0, 262.0)
-        .into_iter()
-        .filter(|b| b.icon.is_some())
-        .map(|b| (b.label.clone(), b.enabled, b.x))
-        .collect();
-    // Same place and look as with one, only greyed; Language and Accessibility stay active.
-    let friends = icons.iter().find(|(label, ..)| label == "Friends").unwrap();
-    assert!(!friends.1);
-    assert!(
-        icons
-            .iter()
-            .filter(|(label, ..)| label != "Friends")
-            .all(|(_, on, _)| *on)
+    let without = f.title.buttons(480.0, 262.0);
+    assert!(without.iter().all(|button| button.id != 5));
+    for id in [6, 7] {
+        assert!(
+            without
+                .iter()
+                .any(|button| button.id == id && button.enabled)
+        );
+    }
+
+    crate::net::JOINS_FRIENDS_IN_TEST.set(true);
+    let with = f.title.buttons(480.0, 262.0);
+    let friends = with.iter().find(|button| button.id == 5).unwrap();
+    assert!(friends.enabled);
+    for id in [6, 7] {
+        let before = without.iter().find(|button| button.id == id).unwrap();
+        let after = with.iter().find(|button| button.id == id).unwrap();
+        assert_eq!(
+            (before.x, before.y, before.w, before.h, before.enabled),
+            (after.x, after.y, after.w, after.h, after.enabled),
+            "resolver availability must not move or disable Language/Accessibility"
+        );
+    }
+    let point = (friends.x + friends.w / 2.0, friends.y + friends.h / 2.0);
+    crate::net::JOINS_FRIENDS_IN_TEST.set(false);
+    assert_eq!(
+        f.title.click(point.0, point.1, (480.0, 262.0)),
+        (Action::None, false)
     );
-    assert_eq!(f.click("Friends"), Action::None);
     assert!(matches!(f.title.mode, Mode::Main));
     crate::net::JOINS_FRIENDS_IN_TEST.set(true);
-    let with: Vec<_> = f
-        .title
-        .buttons(480.0, 262.0)
-        .into_iter()
-        .filter(|b| b.icon.is_some())
-        .map(|b| (b.label.clone(), b.x, b.y))
-        .collect();
     assert_eq!(
-        with.iter()
-            .map(|(l, x, _)| (l.clone(), *x))
-            .collect::<Vec<_>>(),
-        icons
-            .iter()
-            .map(|(l, _, x)| (l.clone(), *x))
-            .collect::<Vec<_>>()
+        f.title.click(point.0, point.1, (480.0, 262.0)),
+        (Action::None, true)
     );
+    assert!(matches!(
+        f.title.mode,
+        Mode::Multiplayer(crate::multiplayer::Screen::Friend { .. })
+    ));
     crate::net::JOINS_FRIENDS_IN_TEST.set(false);
 }
 
@@ -963,7 +967,7 @@ fn stick_scroll_moves_the_world_list_with_the_pointer_outside_it() {
 }
 
 #[test]
-fn classic_navigation_buttons_sound_even_without_a_game_action() {
+fn ugn_navigation_buttons_sound_even_without_a_game_action() {
     let mut f = Fixture::new();
     f.world("World", "World");
     assert_eq!(
@@ -974,7 +978,7 @@ fn classic_navigation_buttons_sound_even_without_a_game_action() {
     assert_eq!(f.click_with_sound("Multiplayer"), (Action::None, true));
     // The server list's Back, as the loaded language names it.
     assert_eq!(
-        f.click_with_sound(&crate::lang::get("gui.back")),
+        f.click_with_sound(&crate::lang::get_or("gui.back", "Back")),
         (Action::None, true)
     );
     assert_eq!(f.click_with_sound("Singleplayer"), (Action::None, true));
@@ -1006,7 +1010,7 @@ fn classic_navigation_buttons_sound_even_without_a_game_action() {
     assert_eq!(f.click_with_sound("Cancel"), (Action::None, true));
     assert_eq!(f.click_with_sound("Back"), (Action::None, true));
     assert_eq!(
-        f.click_with_sound(&crate::lang::get("ugn.home.settings")),
+        f.click_with_sound(&crate::lang::get_or("ugn.home.settings", "Settings")),
         (Action::Options, true)
     );
 }

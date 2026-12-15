@@ -4611,85 +4611,73 @@ mod classic_tests {
     }
 
     #[test]
-    fn classic_logo_and_icon_geometry_matches_minecraft() {
+    fn ugn_home_preserves_artwork_aspect_and_uses_no_vanilla_title_sprites() {
         let root = Path::new("/nonexistent/horizon-test-resources");
         let mut atlas = HudAtlas::build(
             &horizon_assets::resource_source::ResourceSource::directory(root.to_path_buf()),
         )
         .unwrap();
-        let r = crate::hud::Rect {
-            u0: 0.0,
-            v0: 0.0,
-            u1: 1.0,
-            v1: 1.0,
+        let legacy = crate::hud::Rect {
+            u0: 0.9131,
+            v0: 0.9142,
+            u1: 0.9153,
+            v1: 0.9164,
             w: 1024,
             h: 256,
         };
-        atlas.sprites.insert("gui/title/minecraft".into(), r);
-        atlas.sprites.insert(
-            "gui/title/edition".into(),
-            crate::hud::Rect { w: 128, h: 16, ..r },
-        );
-        for (i, icon) in ["friends/friends", "icon/language", "icon/accessibility"]
-            .into_iter()
-            .enumerate()
-        {
-            atlas.sprites.insert(
-                format!("gui/sprites/{icon}"),
-                crate::hud::Rect {
-                    u0: 0.25 + i as f32 * 0.125,
-                    w: 15,
-                    h: 15,
-                    ..r
-                },
-            );
-        }
+        atlas.sprites.insert("gui/title/minecraft".into(), legacy);
+        atlas.sprites.insert("gui/title/edition".into(), legacy);
         let mut title = Title::new(PathBuf::new(), root, "");
-        title.splash = Some("Visible splash!".into());
-        let mut batch = HudBatch::scratch([1920, 1080]);
-        title.draw(&atlas, &mut batch, (0.0, 0.0), false, &mut |_, _| {});
-        let cx = (batch.width / 2.0).floor();
-        assert_eq!(batch.vertices[0].pos, [cx - 128.0, 30.0]);
-        assert_eq!(batch.vertices[2].pos, [cx + 128.0, 74.0]);
-        assert_eq!(batch.vertices[2].uv, [1.0, 44.0 / 64.0]);
-        assert_eq!(batch.vertices[6].pos, [cx - 64.0, 67.0]);
-        assert_eq!(batch.vertices[8].pos, [cx + 64.0, 81.0]);
-        assert_eq!(batch.vertices[8].uv, [1.0, 14.0 / 16.0]);
-        for i in 0..3 {
-            let quad = batch
-                .vertices
-                .as_chunks::<6>()
-                .0
-                .iter()
-                .find(|quad| quad[0].uv == [0.25 + i as f32 * 0.125, 0.0])
-                .unwrap();
-            let x = cx - 34.0 + i as f32 * 24.0 + 3.0;
-            let y = (batch.height / 4.0).floor() + 48.0 + 72.0 + 3.0;
-            assert_eq!(quad[0].pos, [x, y]);
-            assert_eq!(quad[2].pos, [x + 15.0, y + 15.0]);
-            assert!(quad.iter().all(|v| v.color == u32::MAX));
-        }
-        assert!(
-            batch.vertices[12..]
-                .iter()
-                .any(|v| v.color == rgba(255, 255, 0, 255))
-        );
-        let settings = crate::settings::Settings::parse("hideSplashTexts:true\n");
-        for (hide_splash, splash) in [
-            (
-                settings.file.bool("hideSplashTexts"),
-                Some("Hidden splash!".into()),
-            ),
-            (false, None),
-        ] {
-            title.splash = splash;
-            let mut hidden = HudBatch::scratch([1920, 1080]);
-            title.draw(&atlas, &mut hidden, (0.0, 0.0), hide_splash, &mut |_, _| {});
+        title.splash = Some("Vanilla-only splash!".into());
+        for hide_splash in [false, true] {
+            let mut batch = HudBatch::scratch([1920, 1080]);
+            title.draw(&atlas, &mut batch, (0.0, 0.0), hide_splash, &mut |_, _| {});
+            let quads = batch.vertices.as_chunks::<6>().0;
             assert!(
-                !hidden
+                quads.iter().all(|quad| quad[0].uv != [legacy.u0, legacy.v0]
+                    || quad[2].uv != [legacy.u1, legacy.v1]),
+                "UGN Home must not reuse the Minecraft logo or edition sprite"
+            );
+            // Expected proportions are the authored PNG dimensions, independent
+            // of the home layout and its contain/cover implementation.
+            for (name, aspect) in [
+                ("ugn/home-wordmark", 768.0 / 349.0),
+                ("ugn/home-logo", 1.0),
+                ("ugn/home-hero", 1024.0 / 683.0),
+            ] {
+                let image = atlas.sprites.get(name).expect("embedded UGN art");
+                let quad = quads
+                    .iter()
+                    .find(|quad| {
+                        quad[0].uv == [image.u0, image.v0] && quad[2].uv == [image.u1, image.v1]
+                    })
+                    .expect("authored UGN image is actually drawn");
+                let width = quad[2].pos[0] - quad[0].pos[0];
+                let height = quad[2].pos[1] - quad[0].pos[1];
+                assert!(width > 0.0 && height > 0.0, "{name}");
+                assert!(
+                    (width / height - aspect).abs() < 0.001,
+                    "{name} is stretched"
+                );
+                assert!(
+                    quad[0].pos[0] >= -0.01
+                        && quad[0].pos[1] >= -0.01
+                        && quad[2].pos[0] <= batch.width + 0.01
+                        && quad[2].pos[1] <= batch.height + 0.01,
+                    "{name} exceeds the viewport"
+                );
+                if name == "ugn/home-hero" {
+                    assert!((quad[2].pos[0] - batch.width).abs() < 0.01);
+                    assert!((quad[2].pos[1] - batch.height).abs() < 0.01);
+                    assert!(quad[0].pos[1].abs() < 0.01);
+                }
+            }
+            assert!(
+                batch
                     .vertices
                     .iter()
-                    .any(|v| v.color == rgba(255, 255, 0, 255))
+                    .all(|v| v.color != rgba(255, 255, 0, 255)),
+                "the curated UGN home has no vanilla yellow splash overlay"
             );
         }
     }
