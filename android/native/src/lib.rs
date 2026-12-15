@@ -66,16 +66,22 @@ pub fn android_main(app: horizon_game::android::AndroidApp) {
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         horizon_game::android::run(app)
     }));
-    let (okay, message) = match result {
-        Ok(Ok(())) => (true, String::new()),
-        Ok(Err(error)) => (false, error),
+    let (okay, kind, message) = match result {
+        Ok(Ok(())) => (true, "completed", String::new()),
+        Ok(Err(_)) => (
+            false,
+            "startup_failed",
+            "UGN Worlds could not start. Open the launcher to try again.".into(),
+        ),
         Err(_) => (
             false,
+            "panic",
             "The Android game stopped unexpectedly. Open the launcher to try again.".into(),
         ),
     };
     if let Some(root) = root {
-        let report = serde_json::json!({"schema": 1, "okay": okay, "message": message});
+        let report =
+            serde_json::json!({"schema": 1, "okay": okay, "kind": kind, "message": message});
         let temporary = root.join("last-game-result.tmp");
         if let Ok(bytes) = serde_json::to_vec(&report)
             && std::fs::write(&temporary, bytes).is_ok()
@@ -83,8 +89,9 @@ pub fn android_main(app: horizon_game::android::AndroidApp) {
             let _ = std::fs::rename(temporary, root.join("last-game-result.json"));
         }
     }
-    // The activity runs in :game, separate from the launcher. Every game start
-    // needs fresh engine hooks and a fresh winit event loop; neither can restart
-    // in an Android process whose old activity has been destroyed.
-    std::process::exit(i32::from(!okay));
+    // Returning lets android-activity call ANativeActivity_finish and complete
+    // the normal UI-thread lifecycle. GameActivity retires its own :game
+    // process only after NativeActivity.onDestroy has finished native cleanup.
+    // process::exit here would run global destructors under Android's live
+    // RenderThread and let ActivityManager restart a still-visible activity.
 }

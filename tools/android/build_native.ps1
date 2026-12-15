@@ -8,10 +8,14 @@ param(
     [string]$BuildProfile = 'fast',
     [string]$SdkRoot,
     [string]$TargetDirectory,
+    [switch]$QaFastIteration,
     [switch]$Offline
 )
 
 $ErrorActionPreference = 'Stop'
+if ($QaFastIteration -and ($Abi -ne 'x86_64' -or $BuildProfile -ne 'fast')) {
+    throw 'QaFastIteration is only for the private x86_64 fast-profile QA library'
+}
 $TaskRepoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
 if (-not $SdkRoot) {
     $SdkRoot = $env:ANDROID_SDK_ROOT
@@ -39,7 +43,7 @@ $TaskEnvironment = @{
     'CARGO_INCREMENTAL' = '0'
     'RUSTFLAGS' = '-Zthreads=1 -C link-arg=-Wl,-z,max-page-size=16384'
     'CARGO_PROFILE_FAST_DEBUG' = '0'
-    'CARGO_PROFILE_FAST_OPT_LEVEL' = '1'
+    'CARGO_PROFILE_FAST_OPT_LEVEL' = $(if ($QaFastIteration) { '0' } else { '1' })
     'CARGO_PROFILE_FAST_LTO' = 'false'
     'CARGO_PROFILE_FAST_CODEGEN_UNITS' = '16'
 }
@@ -54,6 +58,7 @@ foreach ($TaskName in $TaskEnvironment.Keys) {
 Push-Location -LiteralPath $TaskRepoRoot
 try {
     Write-Host "UGN Worlds $TaskVersion Android $Abi $Operation (API 26, NDK r28c, 16-KiB pages)"
+    if ($QaFastIteration) { Write-Host 'Private QA iteration: opt-level 0; public ARM64 builds keep opt-level 1' }
     $TaskCargoArgs = @($Operation, '--package', 'ugn-worlds-android', '--target', $TaskTriple, '--profile', $BuildProfile, '--locked')
     if ($Offline) { $TaskCargoArgs += '--offline' }
     & cargo @TaskCargoArgs
@@ -61,7 +66,7 @@ try {
     if ($Operation -eq 'build') {
         $TaskLibrary = Join-Path $TaskEnvironment['CARGO_TARGET_DIR'] "$TaskTriple\$BuildProfile\libugn_worlds.so"
         if (-not (Test-Path -LiteralPath $TaskLibrary -PathType Leaf)) { throw 'The real Android game library was not produced' }
-        [pscustomobject]@{version = $TaskVersion; abi = $Abi; library = $TaskLibrary; bytes = (Get-Item -LiteralPath $TaskLibrary).Length} | ConvertTo-Json -Compress
+        [pscustomobject]@{version = $TaskVersion; abi = $Abi; qa_fast_iteration = [bool]$QaFastIteration; library = $TaskLibrary; bytes = (Get-Item -LiteralPath $TaskLibrary).Length} | ConvertTo-Json -Compress
     }
 } finally {
     Pop-Location

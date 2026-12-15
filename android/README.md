@@ -1,5 +1,11 @@
 # UGN Worlds Android
 
+The initial signed candidate is **withdrawn after a failed native startup test**.
+Android testing found an unsupported `--distance` argument and unsafe process
+teardown. The source now uses the real parser's `--render-distance` option and
+normal NativeActivity teardown; rebuilt native libraries and gameplay retesting
+are still required. Do not install the initial `4e3f78fb...774dc4d` APK.
+
 This app integrates the existing Rust UGN Worlds game with a branded Android
 launcher. Read the [current port status](../docs/ugn-android-port-status.md) before
 treating a build as tested. The real ARM64 game has compiled and linked, and its

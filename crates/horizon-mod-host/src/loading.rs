@@ -8,11 +8,14 @@ pub fn main_with(
     _slots: &[crate::SlotListener],
     built: &'static [mod_api::__private::native::BuiltMod],
     startup: horizon_client::entry::Startup,
-) {
+) -> horizon_client::entry::StartResult {
     install_native_profile_spans();
     // Platform instrumentation must precede registration and the first mod guard.
     if let Err(error) = mod_api::__private::initialize() {
         eprintln!("Horizon: refusing startup because mod instrumentation is unavailable: {error}");
+        #[cfg(target_os = "android")]
+        return Err(error.into());
+        #[cfg(not(target_os = "android"))]
         std::process::exit(1);
     }
     if let Err(error) = horizon_engine_slots::install_platform(horizon_engine_slots::Platform {
@@ -30,6 +33,9 @@ pub fn main_with(
         profiler_set_turn: mod_api::__private::profiler::set_turn,
     }) {
         eprintln!("Horizon: {error}");
+        #[cfg(target_os = "android")]
+        return Err(error.into());
+        #[cfg(not(target_os = "android"))]
         std::process::exit(1);
     }
     let exe = std::env::current_exe();
@@ -43,6 +49,9 @@ pub fn main_with(
         Ok(native) => native,
         Err(error) => {
             eprintln!("Horizon: {error}");
+            #[cfg(target_os = "android")]
+            return Err(error);
+            #[cfg(not(target_os = "android"))]
             std::process::exit(1);
         }
     };
@@ -123,12 +132,18 @@ pub fn main_with(
                 horizon_mod_package::dependencies::resolve_links(&inputs)
                     .map_err(|error| format!("code link requirements refused: {error}"))?;
                 Ok(resolution)
-            })
-            .unwrap_or_else(|error| {
-                eprintln!("Horizon: mod load refused: {error}");
-                horizon_client::logging::flush();
-                std::process::exit(1);
             });
+            let order = match order {
+                Ok(order) => order,
+                Err(error) => {
+                    eprintln!("Horizon: mod load refused: {error}");
+                    horizon_client::logging::flush();
+                    #[cfg(target_os = "android")]
+                    return Err(error.into());
+                    #[cfg(not(target_os = "android"))]
+                    std::process::exit(1);
+                }
+            };
             for warning in &order.warnings {
                 log::warn!("Horizon: {warning}");
             }
@@ -155,6 +170,9 @@ pub fn main_with(
                 .map(|i| entries.remove(manifests[i].id.as_str()).unwrap())
                 .collect();
             mod_api::__private::install(mods.into());
+            #[cfg(target_os = "android")]
+            return Ok((packages, wasm));
+            #[cfg(not(target_os = "android"))]
             (packages, wasm)
         },
         horizon_client::entry::CodeRuntime {
@@ -208,7 +226,7 @@ pub fn main_with(
             },
         },
         startup,
-    );
+    )
 }
 
 /// A mod's profiler scope is the game's span, boxed only while something would see it: with

@@ -148,8 +148,12 @@ public final class MainActivity extends Activity {
             try {
                 if (result.isFile() && result.length() <= 8192) {
                     JSONObject report = new JSONObject(new String(Files.readAllBytes(result.toPath()), StandardCharsets.UTF_8));
-                    clean = report.optBoolean("okay", false);
-                    if ("online_launch".equals(report.optString("kind"))) failure = R.string.online_launch_failed;
+                    if (report.optInt("schema", 0) == 1) {
+                        clean = report.optBoolean("okay", false);
+                        String kind = report.optString("kind");
+                        if ("online_launch".equals(kind)) failure = R.string.online_launch_failed;
+                        else if ("startup_failed".equals(kind)) failure = R.string.launch_failed;
+                    }
                 }
             } catch (Exception ignored) { }
             if (!clean) show(failure);

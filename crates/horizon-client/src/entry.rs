@@ -1,8 +1,21 @@
 //! Startup shared by the gameplay library and its executable.
 use crate::{crash, game, logging};
 use horizon_mod_package::selection::{Argument, LaunchArguments};
+#[cfg(any(target_os = "android", test))]
+pub(crate) mod android_arguments;
 pub(crate) mod dedicated_arguments;
 pub(crate) mod runtime_environment;
+
+/// Desktop entry owns its process; Android returns through NativeActivity's lifecycle.
+#[cfg(target_os = "android")]
+pub type StartResult = crate::Result<()>;
+#[cfg(not(target_os = "android"))]
+pub type StartResult = ();
+
+#[cfg(target_os = "android")]
+pub type LoadResult<G> = crate::Result<(horizon_mod_package::selection::StartupPackages, G)>;
+#[cfg(not(target_os = "android"))]
+pub type LoadResult<G> = (horizon_mod_package::selection::StartupPackages, G);
 
 /// Validated startup state. No native hooks or workers may run before prepare returns.
 pub struct Startup {
@@ -53,7 +66,15 @@ pub fn prepare() -> Startup {
 /// Android has no executable command line. Its app-owned launcher supplies the
 /// final paths explicitly, through exactly the existing Options validation.
 #[cfg(target_os = "android")]
-pub fn prepare_launch(launch: LaunchArguments) -> crate::Result<Startup> {
+pub fn prepare_android_launch(
+    root: &std::path::Path,
+    resources: &std::path::Path,
+    game: &std::path::Path,
+    home: &std::path::Path,
+    local_preview: bool,
+    server: Option<&str>,
+) -> crate::Result<Startup> {
+    let launch = android_arguments::launch(root, resources, game, home, local_preview, server)?;
     let options = game::Options::validate(launch.clone())?
         .ok_or("Android game startup needs a playable launch")?;
     Ok(Startup {
@@ -107,13 +128,10 @@ pub(crate) fn code_refusal(id: &str) -> Option<String> {
 /// Start the engine with dependency-ordered code supplied by the host.
 pub fn start<G>(
     native: horizon_mod_package::runtime::Runtime,
-    load: impl FnOnce(
-        &horizon_mod_package::runtime::Runtime,
-        &LaunchArguments,
-    ) -> (horizon_mod_package::selection::StartupPackages, G),
+    load: impl FnOnce(&horizon_mod_package::runtime::Runtime, &LaunchArguments) -> LoadResult<G>,
     code: CodeRuntime,
     startup: Startup,
-) {
+) -> StartResult {
     // The startup spans count from here, before the allocator, hooks and languages are set up.
     let started = std::time::Instant::now();
     let _ = CODE_RUNTIME.set(code);
@@ -190,6 +208,9 @@ pub fn start<G>(
     // Mods' startup bars and lines (`RegistrationContext::progress`), before they register.
     game::startup_progress::install(side == "server");
     // Mod loading emits refusals; both client and dedicated logs must exist first.
+    #[cfg(target_os = "android")]
+    let (packages, _loaded_code) = load(&native, &launch)?;
+    #[cfg(not(target_os = "android"))]
     let (packages, _loaded_code) = load(&native, &launch);
     crash::install(home.clone(), side);
     if horizon_world::native_load_hooks::install(
@@ -273,6 +294,12 @@ pub fn start<G>(
             eprintln!("Press Enter to close.");
             let _ = std::io::stdin().read_line(&mut String::new());
         }
+        #[cfg(target_os = "android")]
+        {
+            horizon_hooks::engine::shutdown();
+            return Err(error);
+        }
+        #[cfg(not(target_os = "android"))]
         std::process::exit(if usage {
             game::exit_code::USAGE
         } else {
@@ -282,9 +309,12 @@ pub fn start<G>(
     horizon_hooks::engine::shutdown();
     logging::flush();
     // `/restart`: the world is saved; the supervisor reads this code as "start the game again".
+    #[cfg(not(target_os = "android"))]
     if game::exit_code::restart_requested() {
         std::process::exit(game::exit_code::RESTART);
     }
+    #[cfg(target_os = "android")]
+    Ok(())
 }
 
 pub(crate) fn install_client_hooks() {

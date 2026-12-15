@@ -36,7 +36,7 @@
     <string name="import_space">Not enough free space for a complete resource import. Free at least 2 GiB and try again.</string>
     <string name="licenses">License notices</string>
     <string name="licenses_unavailable">License notices are available in the corresponding source release.</string>
-    <string name="game_stopped">The game stopped before reporting a clean exit. Verify the imported game files and try again. Your worlds are preserved.</string>
+    <string name="game_stopped">The game stopped unexpectedly. You can try again from the launcher. Your imported game files and worlds are preserved.</string>
     <string name="launcher_updates">Launcher updates</string>
     <string name="update_launcher">Update launcher</string>
     <string name="check_updates">Check for updates</string>

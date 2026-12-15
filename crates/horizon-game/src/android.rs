@@ -1,6 +1,5 @@
 //! Android's real native app entry into the existing UGN game.
 pub use horizon_client::android::AndroidApp;
-use horizon_mod_package::selection::LaunchArguments;
 
 pub fn request_back() {
     horizon_client::android::request_back();
@@ -41,35 +40,22 @@ pub fn run(app: AndroidApp) -> Result<(), String> {
         }
     }
     let mode = horizon_client::android::configure_launch(&root)?;
-    let mut args = vec![
-        "--resources".into(),
-        resources.to_string_lossy().into_owned(),
-        "--game-dir".into(),
-        game.to_string_lossy().into_owned(),
-        "--home".into(),
-        home.to_string_lossy().into_owned(),
-        "--distance".into(),
-        "4".into(),
-        "--fullscreen".into(),
-    ];
-    match mode {
-        horizon_client::android::LaunchMode::LocalPreview => {
-            args.push("--developer-single-player".into())
-        }
-        horizon_client::android::LaunchMode::Online { server } => {
-            if let Some(server) = server {
-                args.extend(["--quickPlayMultiplayer".into(), server]);
-            }
-        }
-    }
-    let launch = LaunchArguments::parse(args.into_iter(), &root, &home, None)
-        .map_err(|error| error.to_string())?;
+    let (local_preview, server) = match mode {
+        horizon_client::android::LaunchMode::LocalPreview => (true, None),
+        horizon_client::android::LaunchMode::Online { server } => (false, server),
+    };
     horizon_client::android::initialize(app)?;
     horizon_guest_stack::prepare_main();
     super::set_icon_png(horizon_theme::ICON_PNG);
     super::give_menu_look();
-    let startup =
-        horizon_client::entry::prepare_launch(launch).map_err(|error| error.to_string())?;
-    horizon_mod_host::main_with(Vec::new(), &[], &[], startup);
-    Ok(())
+    let startup = horizon_client::entry::prepare_android_launch(
+        &root,
+        &resources,
+        &game,
+        &home,
+        local_preview,
+        server.as_deref(),
+    )
+    .map_err(|error| error.to_string())?;
+    horizon_mod_host::main_with(Vec::new(), &[], &[], startup).map_err(|error| error.to_string())
 }

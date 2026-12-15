@@ -2,11 +2,14 @@ package com.ugnstudios.worlds;
 
 import android.app.NativeActivity;
 import android.app.ActivityManager;
+import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Build;
 import android.os.SystemClock;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -19,15 +22,19 @@ import java.nio.file.StandardCopyOption;
 /** Android's real activity bridge to the existing Rust game, in its own process. */
 public final class GameActivity extends NativeActivity {
     private Object backCallback;
+    private final Handler activityUi = new Handler(Looper.getMainLooper());
+    private boolean destroyed;
     private static volatile boolean running;
     private static volatile boolean stopping;
     @Override public void onCreate(Bundle state) {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        System.loadLibrary("ugn_worlds");
         running = true;
         stopping = false;
         markState("running");
         super.onCreate(state);
+        // NativeActivity must initialize through its normal lifecycle first.
+        // Keep the Java JNI entry points associated with this class loader.
+        System.loadLibrary("ugn_worlds");
         immersive();
         if (Build.VERSION.SDK_INT >= 33) backCallback = Api33.register(this);
     }
@@ -111,7 +118,21 @@ public final class GameActivity extends NativeActivity {
         // Reopening a running game resumes its existing world and session.
     }
 
+    @Override public void finish() {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            activityUi.post(this::finish);
+            return;
+        }
+        running = false;
+        stopping = true;
+        markState("stopping");
+        // android-activity calls this on the UI thread after android_main
+        // returns. Let ActivityManager remove the finished activity normally.
+        super.finish();
+    }
+
     @Override protected void onDestroy() {
+        destroyed = true;
         running = false;
         stopping = true;
         // Keep the PID marker while native shutdown saves the world. The next
@@ -119,6 +140,24 @@ public final class GameActivity extends NativeActivity {
         markState("stopping");
         if (Build.VERSION.SDK_INT >= 33 && backCallback != null) Api33.unregister(this, backCallback);
         super.onDestroy();
+        // NativeActivity has now destroyed its surface/input queue and joined
+        // native shutdown. Posting also lets ActivityThread finish removing
+        // this activity before its dedicated process goes away. A new game
+        // then starts with fresh Rust hooks and event-loop state.
+        activityUi.post(() -> {
+            if (destroyed && isOwnGameProcess()) android.os.Process.killProcess(android.os.Process.myPid());
+        });
+    }
+
+    private boolean isOwnGameProcess() {
+        String expected = getPackageName() + ":game";
+        if (Build.VERSION.SDK_INT >= 28) return expected.equals(Application.getProcessName());
+        ActivityManager manager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        java.util.List<ActivityManager.RunningAppProcessInfo> processes = manager == null ? null : manager.getRunningAppProcesses();
+        if (processes != null) for (ActivityManager.RunningAppProcessInfo process : processes)
+            if (process.pid == android.os.Process.myPid() && process.uid == android.os.Process.myUid()
+                && expected.equals(process.processName)) return true;
+        return false;
     }
 
     private static final class Api33 {

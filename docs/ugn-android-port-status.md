@@ -1,5 +1,14 @@
 # UGN Worlds Android port status
 
+Current runtime finding: the initial signed APK below is **withdrawn**. Actual
+Android 16/16-KiB emulator tests passed launcher startup, real resource import,
+picker cancellation, invalid-archive preservation, browser handoff/cancellation
+and narrow-screen layout. Native startup then failed on `--distance: unknown
+option`; process teardown caused a restart loop. The source fixes use the actual
+`--render-distance` parser contract and normal NativeActivity teardown. The
+parser oracle and all 13 Java tests pass, but rebuilt native libraries and real
+gameplay retesting remain required. Nothing has been published for Android.
+
 Status on 2026-12-15: the real ARM64 game library has compiled and linked, and
 the signed Android APK passes package inspection. Java compilation, full Android
 lint and all 13 host tests pass. **Android runtime verification remains pending**:

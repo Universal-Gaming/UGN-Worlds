@@ -416,6 +416,46 @@ impl Options {
 mod tests {
     use super::*;
 
+    #[test]
+    fn android_generated_launches_parse_with_their_mode_and_mobile_defaults() {
+        let root = std::env::current_dir()
+            .unwrap()
+            .join("android-launch-contract");
+        let resources = root.join("resources/26.3");
+        let game = root.join("game");
+        let home = root.join("home");
+        for (local, server) in [
+            (true, None),
+            (false, None),
+            (false, Some("play.universalgaming.us:25565")),
+        ] {
+            let launch = crate::entry::android_arguments::launch(
+                &root, &resources, &game, &home, local, server,
+            )
+            .unwrap();
+            assert_eq!(launch.context.home, home);
+            let options = Options::from_launch(launch).unwrap().unwrap();
+            assert_eq!(options.resources, resources);
+            assert_eq!(options.game_dir.as_ref(), Some(&game));
+            assert_eq!(options.distance, 4);
+            assert_eq!(options.distance_override, Some(4));
+            assert!(options.fullscreen);
+            assert_eq!(options.developer_single_player, local);
+            assert_eq!(options.server.as_deref(), server);
+        }
+        // Local preview must keep rejecting accidental network launch args.
+        let launch = crate::entry::android_arguments::launch(
+            &root,
+            &resources,
+            &game,
+            &home,
+            true,
+            Some("play.universalgaming.us"),
+        )
+        .unwrap();
+        assert!(Options::from_launch(launch).is_err());
+    }
+
     fn limit(args: &[&str]) -> Option<Duration> {
         Options::parse(args.iter().map(|arg| arg.to_string()))
             .unwrap()
