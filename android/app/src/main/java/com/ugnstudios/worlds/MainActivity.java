@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.content.res.AssetFileDescriptor;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -13,6 +14,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.StatFs;
 import android.os.SystemClock;
+import android.os.CancellationSignal;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -47,7 +49,7 @@ public final class MainActivity extends Activity {
     private AndroidUpdates updates;
     private boolean busy;
     private boolean resourcesReady;
-    private boolean closed;
+    private volatile boolean closed;
     private boolean waitingForGame;
     private boolean gameRunning;
     private boolean preparingOnline;
@@ -64,9 +66,43 @@ public final class MainActivity extends Activity {
     private int status = R.string.resources_checking;
     private String progress;
     private TextView statusView;
+    private ScrollView currentScroll;
+    private int restoredScroll;
+    private boolean scrollRestoring;
+    private volatile ImportOperation activeImport;
+
+    /** Owns exactly one picker read; cancellation cannot close a replacement read. */
+    private static final class ImportOperation {
+        final CancellationSignal cancellation = new CancellationSignal();
+        private InputStream input;
+        private boolean canceled;
+
+        synchronized void bind(InputStream selected) throws java.io.IOException {
+            if (canceled) throw new java.io.InterruptedIOException("Import canceled");
+            input = selected;
+        }
+
+        synchronized void unbind(InputStream selected) { if (input == selected) input = null; }
+
+        void cancel() {
+            final InputStream owned;
+            synchronized (this) {
+                if (canceled) return;
+                canceled = true;
+                owned = input;
+            }
+            daemon("ugn-import-cancel", () -> { try { cancellation.cancel(); } catch (RuntimeException ignored) { } });
+            if (owned != null) daemon("ugn-import-close", () -> { try { owned.close(); } catch (java.io.IOException ignored) { } });
+        }
+
+        private static void daemon(String name, Runnable action) {
+            Thread thread = new Thread(action, name); thread.setDaemon(true); thread.start();
+        }
+    }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (state != null) restoredScroll = state.getInt("ugn_scroll", 0);
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
         identity = new AndroidIdentity(this, () -> runOnUiThread(() -> {
             if (!closed && identity != null && gameIdentity != null) {
@@ -134,8 +170,15 @@ public final class MainActivity extends Activity {
         render();
     }
 
+    @Override protected void onSaveInstanceState(Bundle state) {
+        state.putInt("ugn_scroll", currentScroll == null || scrollRestoring ? restoredScroll : currentScroll.getScrollY());
+        super.onSaveInstanceState(state);
+    }
+
     @Override public void onDestroy() {
         closed = true;
+        ImportOperation selected = activeImport;
+        if (selected != null) selected.cancel();
         ui.removeCallbacks(gameMonitor);
         worker.shutdownNow();
         if (gameIdentity != null) gameIdentity.close();
@@ -145,6 +188,9 @@ public final class MainActivity extends Activity {
     }
 
     private void render() {
+        final int previousScroll = currentScroll == null || scrollRestoring ? restoredScroll : currentScroll.getScrollY();
+        restoredScroll = previousScroll;
+        scrollRestoring = true;
         if (preparingOnline && gameIdentity != null && !gameIdentity.isBusy() && !gameIdentity.canPlay()) preparingOnline = false;
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -288,6 +334,24 @@ public final class MainActivity extends Activity {
         footer.setPadding(0, dp(20), 0, 0);
         body.addView(footer);
         setContentView(scroll);
+        currentScroll = scroll;
+        scroll.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override public void onGlobalLayout() {
+                if (closed || currentScroll != scroll) { remove(); return; }
+                if (scroll.isLayoutRequested() || content.isLayoutRequested() || body.isLayoutRequested()
+                    || scroll.getHeight() <= 0 || body.getHeight() <= 0) return;
+                // Insets and the centered column may trigger a second traversal.
+                // Restore only after its measured height can accommodate the offset.
+                scroll.scrollTo(0, previousScroll);
+                restoredScroll = scroll.getScrollY();
+                scrollRestoring = false;
+                remove();
+            }
+            private void remove() {
+                android.view.ViewTreeObserver observer = scroll.getViewTreeObserver();
+                if (observer.isAlive()) observer.removeOnGlobalLayoutListener(this);
+            }
+        });
         scroll.requestApplyInsets();
     }
 
@@ -328,25 +392,35 @@ public final class MainActivity extends Activity {
         if (request != IMPORT_REQUEST) return;
         if (result != RESULT_OK || data == null || data.getData() == null) { show(R.string.import_canceled); return; }
         if (GameActivity.isRunning(this) || preparingOnline) { show(R.string.close_game_for_import); return; }
+        if (activeImport != null) { show(R.string.import_failed); return; }
         Uri selected = data.getData();
         if (!"content".equals(selected.getScheme())) { show(R.string.import_failed); return; }
         if (new StatFs(getFilesDir().getPath()).getAvailableBytes() < ResourceArchive.MAX_TOTAL) { show(R.string.import_space); return; }
         busy = true;
         progress = null;
         status = R.string.importing;
+        ImportOperation operation = new ImportOperation();
+        activeImport = operation;
         render();
         worker.execute(() -> {
             boolean success = false;
-            try (InputStream input = getContentResolver().openInputStream(selected)) {
-                if (input == null) throw new java.io.IOException("No selected document");
-                ResourceArchive.install(input, getFilesDir(), (files, bytes) -> runOnUiThread(() -> {
-                    if (!closed) {
-                        progress = getString(R.string.import_progress, files, bytes / (1024 * 1024));
-                        if (statusView != null) statusView.setText(progress);
-                    }
-                }));
-                success = true;
+            try (AssetFileDescriptor document = getContentResolver().openAssetFileDescriptor(selected, "r", operation.cancellation)) {
+                if (document == null || closed) throw new java.io.InterruptedIOException("Import canceled");
+                try (InputStream input = document.createInputStream()) {
+                    operation.bind(input);
+                    try {
+                        ResourceArchive.install(input, getFilesDir(), (files, bytes) -> runOnUiThread(() -> {
+                            if (!closed) {
+                                progress = getString(R.string.import_progress, files, bytes / (1024 * 1024));
+                                if (statusView != null) statusView.setText(progress);
+                            }
+                        }));
+                        success = true;
+                    } finally { operation.unbind(input); }
+                }
             } catch (Exception ignored) { /* Public UI reports failure; imported contents and credentials are never logged. */ }
+            finally { if (activeImport == operation) activeImport = null; }
+            if (closed) return;
             boolean installed = success;
             boolean ready = ResourceArchive.ready(getFilesDir());
             runOnUiThread(() -> {
