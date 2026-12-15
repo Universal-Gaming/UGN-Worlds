@@ -3739,7 +3739,7 @@ pub fn need_prepared(tag: &str) -> Result<(), String> {
 /// Says on stderr which step Play is at, one line each: a terminal run shows where it stops when
 /// it never gets to the game (#12179).
 pub fn play_step(step: &str) {
-    eprintln!("Horizon: Play: {step}…");
+    eprintln!("UGN Worlds: Play: {step}…");
 }
 
 /// The client's command, once the owner gate lets it start and its resources are prepared. Past

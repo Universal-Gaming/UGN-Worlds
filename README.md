@@ -1,3 +1,43 @@
+# UGN Worlds
+
+**Developed by UGN Studios · Preview 1 · v0.1.0**
+
+A native Rust Minecraft-compatible client and dedicated server developed from Horizon. Minecraft Java Edition ownership is required. No Minecraft files are distributed here.
+
+Development branch: [`development/preview-1`](https://github.com/Universal-Gaming/UGN-Worlds/tree/development/preview-1). The original `main` branch is preserved.
+
+The UGN launcher selects this fork's locally compiled client and preserves Microsoft authentication and ownership checks. UGN menu identity, cosmic purple/cyan colors, window titles, icons, Windows metadata, credits and diagnostic branding are implemented. Existing technical crate names and resource formats remain compatible. Remote upstream game, launcher and server updates are disabled for this preview.
+
+The pinned game is **Minecraft Java Edition 26.3**, native protocol **777**, with **Java 25** for preparation. A JDK 25 is needed for the original exporters when no precompiled bundle is available. Builds require Rust 1.95+ and Windows x64 MSVC tools.
+
+**Microsoft sign-in is not configured in this checkout.** UGN needs its own Azure public client ID approved for Minecraft authentication, configured as `HORIZON_MSA_CLIENT_ID` at build time or in the launcher's environment. No passwords or tokens should be sent to developers. The ownership gate remains active.
+
+Build the client, resource preparer, dedicated server, control tool and launcher:
+
+```powershell
+cargo build --locked --profile fast -p horizon-game -p horizon-prepare -p horizon-server -p horizon-client-lib --bin horizon-client --bin horizon-prepare --bin horizon-server --bin horizon-ctl
+cargo build --locked --release --manifest-path launcher/Cargo.toml
+```
+
+Install and run your licensed Minecraft 26.3 copy through the official launcher first. [Resource preparation](docs/native-client.md) imports that installation and its matching official server JAR with integrity checks. `horizon-prepare --check` checks completeness; preparing again verifies inputs and repairs resources.
+
+Run actual gameplay smoke checks in fresh, retained worlds:
+
+```powershell
+python tools/ugn_preview_smoke.py --game target/fast/horizon-client.exe --scenario survival --scenario creative --scenario lan
+```
+
+JSON results, executable hashes, transcripts, logs and real renderer screenshots stay in ignored `.local/ugn-qa/`. Tests cover mining, inventory crafting, building, movement, save/reload, and two intentionally offline local LAN clients. These checks do not establish Microsoft authentication, live Velocity/Paper gameplay, audio, complete parity or manual playthrough verification.
+
+`python tools/ci/fetch_dxc.py target/fast` fetches the pinned DirectX compiler and licenses. `python tools/package_ugn_preview.py` creates a public portable ZIP from explicit inputs, excluding proprietary assets, accounts and worlds. The [Windows preview workflow](https://github.com/Universal-Gaming/UGN-Worlds/actions/workflows/ugn-preview-windows.yml) builds all components, runs focused tests, validates Windows imports, generates checksums and retains artifacts for 30 days. CI uses the static MSVC runtime. No installer is included in this development package.
+
+[Release notes and limitations](docs/ugn-preview-release-notes.md) · [UGN website](https://universalgaming.us) · [Architecture](docs/architecture.md) · [Forking and services](docs/forking.md)
+
+UGN Worlds is an independent UGN Studios fork. Original Horizon authors, copyrights, LGPL/MIT grants and third-party notices are retained below and in [LICENSE](LICENSE), [LICENSES](LICENSES) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Upstream feature descriptions below are historical upstream documentation; they are not a verification claim for this fork.
+
+<details>
+<summary>Original Horizon README and upstream credits</summary>
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/media/readme/title-dark.png">
@@ -90,3 +130,5 @@
 <sub>Horizon is released under the [GNU LGPL, version 3 or later](LICENSE), for the project's original work. Code merged before the move from MIT stays available under the [MIT licence](LICENSES/MIT.txt). Dependencies keep their own licences, see the [notices](THIRD_PARTY_NOTICES.md). Founded by [Ludovic Marie](https://lu4ovic.com) and built by the Horizon Team and [its contributors](https://github.com/horizon-rust/horizon/graphs/contributors) (GitLab period: [credits](docs/gitlab-period-credits.md)). You can support it on [Open Collective](https://opencollective.com/horizonrust) (fiscally hosted by [Open Source Collective](https://opencollective.com/opensource)), where every income and expense is public.</sub>
 
 <sub>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT. Minecraft is a trademark of Mojang Synergies AB; its code and assets belong to Mojang and Microsoft under the [Minecraft EULA](https://www.minecraft.net/en-us/eula).</sub>
+
+</details>

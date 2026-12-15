@@ -1,9 +1,8 @@
 name: UGN Windows baseline
 on:
   workflow_dispatch:
-  push:
-    branches: ['development/preview-1']
-    paths: ['.github/workflows/ugn-preview-baseline.yml', 'crates/**', 'Cargo.toml', 'Cargo.lock']
+# The complete ugn-preview-windows workflow now builds on development pushes.
+# Keep this earlier baseline job available as a manual diagnostic build.
 permissions:
   contents: read
 jobs:

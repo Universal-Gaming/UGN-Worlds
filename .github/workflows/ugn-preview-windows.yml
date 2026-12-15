@@ -1,0 +1,77 @@
+name: UGN Worlds Windows Preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [development/preview-1]
+    paths: ['crates/**', 'launcher/**', 'packaging/**', 'tools/package_ugn_preview.py', 'Cargo.*', '.github/workflows/ugn-preview-windows.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    env:
+      HORIZON_MSA_CLIENT_ID: ${{ vars.HORIZON_MSA_CLIENT_ID }}
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Isolate automated launcher and game data
+        shell: pwsh
+        run: |
+          $scratch = Join-Path $env:RUNNER_TEMP 'ugn-preview-tests'
+          New-Item -ItemType Directory -Force -Path $scratch | Out-Null
+          $locations = @{
+            HORIZON_HOME = 'game'; HORIZON_LAUNCHER_HOME = 'launcher'
+            HORIZON_LAUNCHER_LOCATION_FILE = 'location.json'; XDG_DATA_HOME = 'data'
+            XDG_CONFIG_HOME = 'config'; HORIZON_LAUNCHER_TRASH = 'trash'
+            HORIZON_LAUNCHER_CLIPBOARD = 'clipboard'; HORIZON_LAUNCHER_DESKTOP = 'desktop'
+          }
+          foreach ($item in $locations.GetEnumerator()) {
+            "$($item.Key)=$(Join-Path $scratch $item.Value)" | Add-Content $env:GITHUB_ENV
+          }
+          'HORIZON_LAUNCHER_NO_SELF_UPDATE=1','HORIZON_NO_AUDIO=1','HORIZON_TELEMETRY_URL=off' | Add-Content $env:GITHUB_ENV
+      - name: Compile native fork and resource tools
+        run: cargo build --locked --profile fast -p horizon-game -p horizon-prepare -p horizon-server -p horizon-client-lib --bin horizon-client --bin horizon-prepare --bin horizon-server --bin horizon-ctl
+      - name: Compile UGN launcher
+        run: cargo build --locked --release --manifest-path launcher/Cargo.toml
+      - name: Test resource preparer
+        id: prepare_tests
+        continue-on-error: true
+        run: cargo test --locked --profile fast -p horizon-prepare --lib
+      - name: Test dedicated server and launch configuration
+        id: server_tests
+        continue-on-error: true
+        run: cargo test --locked --profile fast -p horizon-server -p horizon-server-launch --lib --no-fail-fast -- --test-threads=1
+      - name: Test local preview selection and Windows runtime staging
+        id: launcher_tests
+        continue-on-error: true
+        run: cargo test --locked --release --manifest-path launcher/Cargo.toml --lib preview::tests
+      - name: Test theme contrast and saved appearance
+        id: theme_tests
+        continue-on-error: true
+        run: cargo test --locked --release --manifest-path launcher/Cargo.toml --lib themes::tests
+      - name: Fetch checksum verified DirectX runtime
+        run: python tools/ci/fetch_dxc.py target/fast
+      - name: Verify Windows runtime imports
+        run: python tools/check_imports.py target/fast/horizon-client.exe target/fast/horizon-prepare.exe target/fast/horizon-server.exe launcher/target/release/horizon-launcher.exe
+      - name: Package public files and verify archive
+        run: python tools/package_ugn_preview.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UGN-Worlds-0.1.0-Preview-1-Windows-x64
+          path: |
+            dist/*.zip
+            dist/*.sha256
+            dist/package-inventory.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Fail the review gate when an automated test failed
+        if: ${{ always() && (steps.prepare_tests.outcome == 'failure' || steps.server_tests.outcome == 'failure' || steps.launcher_tests.outcome == 'failure' || steps.theme_tests.outcome == 'failure') }}
+        shell: pwsh
+        run: throw 'Automated tests failed. Development artifacts are retained for diagnosis. Check the failed test steps before approving a release.'

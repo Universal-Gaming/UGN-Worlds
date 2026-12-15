@@ -13,4 +13,8 @@ Independent UGN Studios fork of Horizon; not affiliated with Mojang or Microsoft
 Separate responsive cosmic navy/purple/cyan site with searchable player wiki, developer and server guides, downloads, roadmap and attribution. Mark unverified features and downloads clearly.
 
 ## Status
-Baseline source inspected; compilation, branding, deployment and gameplay verification pending.
+The original Windows baseline is preserved. Minecraft 26.3 and JDK 25 were detected, the pinned official game inputs verified, and private resources prepared successfully. Generated-resource corruption recovery restored identical bytes. Automated baseline creative, survival, save/reload, and two-client local LAN checks pass on the actual RTX 4060 Laptop/Vulkan computer.
+
+UGN game, launcher and server source branding, local fork selection, upstream update guards, Windows runtime staging fixes, portable packaging and Windows CI are implemented. Rebuilt binary checks are recorded separately in [the verification report](docs/ugn-preview-verification.md); baseline passes must not be substituted for those checks.
+
+The user confirmed there is no UGN Minecraft-approved Microsoft application client ID configured yet. Sign-in and live authenticated network tests are blocked until that registration is available. Ownership verification remains enforced in the launcher. No full Preview 1 completion claim is made.
