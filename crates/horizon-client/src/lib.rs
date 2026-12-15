@@ -5,8 +5,18 @@
 extern crate self as horizon_client;
 pub use horizon_client_lib::carrier_store;
 pub use horizon_client_lib::*;
+#[cfg(target_os = "android")]
+pub mod android;
 #[doc(hidden)]
 pub mod entry;
+
+pub(crate) fn platform_event_loop()
+-> std::result::Result<winit::event_loop::EventLoop<()>, winit::error::EventLoopError> {
+    #[cfg(target_os = "android")]
+    return android::event_loop();
+    #[cfg(not(target_os = "android"))]
+    winit::event_loop::EventLoop::new()
+}
 
 // The game's allocator lives in the library, not the executable: the prebuilt game (arismoko/horizon#589) is this crate as a
 // dylib, and the allocator must be the one its code and the mods' executable share. The Windows and macOS archives

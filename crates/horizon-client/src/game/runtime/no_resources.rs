@@ -42,7 +42,7 @@ pub(super) fn show(looked_in: &std::path::Path, settings: &Settings) -> Result<(
         error: None,
     };
 
-    EventLoop::new()?.run_app(&mut app)?;
+    crate::platform_event_loop()?.run_app(&mut app)?;
     app.error.map_or(Ok(()), Err)
 }
 
@@ -99,8 +99,26 @@ impl Missing {
 }
 
 impl ApplicationHandler for Missing {
+    #[cfg(target_os = "android")]
+    fn suspended(&mut self, _: &ActiveEventLoop) {
+        crate::android::clear_touch();
+        if let Some(renderer) = &mut self.renderer {
+            renderer.suspend_android_surface();
+        }
+    }
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_some() {
+            #[cfg(target_os = "android")]
+            if let Some(renderer) = &mut self.renderer
+                && renderer.suspended
+            {
+                if let Err(error) = renderer.recreate_surface() {
+                    self.error = Some(error);
+                    event_loop.exit();
+                    return;
+                }
+                renderer.suspended = false;
+            }
             return;
         }
         let attributes = horizon_client::window::with_icon(
@@ -138,6 +156,13 @@ impl ApplicationHandler for Missing {
     }
 
     fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+        #[cfg(target_os = "android")]
+        if let WindowEvent::Touch(touch) = &event {
+            for event in crate::android::menu_touch(touch) {
+                self.window_event(event_loop, id, event);
+            }
+            return;
+        }
         let Some(window) = self.window.clone().filter(|w| w.id() == id) else {
             return;
         };
@@ -170,6 +195,11 @@ impl ApplicationHandler for Missing {
     }
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        #[cfg(target_os = "android")]
+        if crate::android::take_back() {
+            event_loop.exit();
+            return;
+        }
         if horizon_threads::stop_requests() > 0 {
             event_loop.exit();
             return;

@@ -5997,6 +5997,20 @@ impl Renderer {
             self.surface.take().and_then(|s| Arc::try_unwrap(s).ok());
     }
     /// Reattach a window after surface loss or a failed renderer replacement.
+    #[cfg(target_os = "android")]
+    pub fn suspend_android_surface(&mut self) {
+        self.frame_gen.stop();
+        self.stop_display_reader();
+        self.queue.wait();
+        self.surface = None;
+        self.spare_surface
+            .get_mut()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .take();
+        self.suspended = true;
+    }
+
+    /// Reattach a window after surface loss or a failed renderer replacement.
     pub fn recreate_surface(&mut self) -> Result<()> {
         self.queue.wait();
         if self.offscreen.is_some() {

@@ -50,6 +50,19 @@ pub fn prepare() -> Startup {
     }
 }
 
+/// Android has no executable command line. Its app-owned launcher supplies the
+/// final paths explicitly, through exactly the existing Options validation.
+#[cfg(target_os = "android")]
+pub fn prepare_launch(launch: LaunchArguments) -> crate::Result<Startup> {
+    let options = game::Options::validate(launch.clone())?
+        .ok_or("Android game startup needs a playable launch")?;
+    Ok(Startup {
+        launch,
+        options,
+        _capture: None,
+    })
+}
+
 /// Refuse startup if any merged copy could not be installed, before loading any mod.
 /// Cells cannot roll back: each copy merges all requesting rows, so stopping the whole
 /// start is how we ensure none of a refused mod's rows run.
@@ -117,6 +130,7 @@ pub fn start<G>(
     // The controller glyphs' provider: Horizon's own, until a platform crate registers its own.
     horizon_client::pad_glyph::install();
     // Splitscreen's app, until its crate registers it (spec #14206).
+    #[cfg(not(target_os = "android"))]
     game::split::register();
     // horizon-extras (docs/forking.md): without the feature, no Horizon Settings or Mods page.
     if !cfg!(feature = "horizon-extras") {

@@ -19,6 +19,8 @@
 //! The platform's own parts register here, in [`main`], as they leave the engine (layer plan M6).
 #![forbid(unsafe_code)]
 
+#[cfg(target_os = "android")]
+pub mod android;
 mod look;
 
 /// Identifies an executable as the game for launcher imports, without an API version or build id.

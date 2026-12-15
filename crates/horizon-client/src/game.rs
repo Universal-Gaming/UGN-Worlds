@@ -173,11 +173,13 @@ use std::{
     thread::JoinHandle,
     time::{Duration, Instant},
 };
+#[cfg(test)]
+use winit::event_loop::EventLoop;
 use winit::{
     application::ApplicationHandler,
     error::EventLoopError,
     event::{DeviceEvent, DeviceId, ElementState, MouseButton, MouseScrollDelta, WindowEvent},
-    event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
+    event_loop::{ActiveEventLoop, ControlFlow},
     keyboard::{KeyCode, PhysicalKey},
     window::{CursorGrabMode, Window, WindowId},
 };
@@ -5313,6 +5315,10 @@ impl Game<'_> {
         self.frame_graph
             .draw(self.settings.horizon.overlay, batch, &self.gui.atlas);
         self.draw_pad_over_hud(batch);
+        #[cfg(target_os = "android")]
+        if self.title.is_none() && self.screen == Screen::Playing {
+            crate::android::draw_touch(batch, &self.gui.atlas);
+        }
     }
     #[cfg(test)]
     fn hud_layers(&mut self, size: [u32; 2]) -> HudBatch {

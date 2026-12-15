@@ -397,6 +397,32 @@ impl StartupMenu {
     }
 }
 
+#[cfg(target_os = "android")]
+impl Loading {
+    pub(super) fn android_back(&mut self, event_loop: &ActiveEventLoop) {
+        if self.menu.pending.take().is_some() || self.menu.win.take().is_some() {
+            return;
+        }
+        if self.menu.options_open {
+            if let Some(gui) = &self.gui {
+                let events =
+                    self.menu
+                        .options
+                        .key(&mut self.settings, &gui.atlas, KeyCode::Escape, None);
+                self.menu_option_events(events);
+            }
+        } else if let Some(title) = &mut self.menu.title {
+            if matches!(title.mode, horizon_client::title::Mode::Main) {
+                event_loop.exit();
+            } else {
+                title.escape();
+            }
+        } else {
+            event_loop.exit();
+        }
+    }
+}
+
 /// A panic's message: its `&str` or `String` payload.
 fn panic_text(payload: &(dyn std::any::Any + Send)) -> &str {
     payload

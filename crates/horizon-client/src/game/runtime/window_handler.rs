@@ -597,8 +597,41 @@ impl Game<'_> {
 }
 
 impl ApplicationHandler for Game<'_> {
+    #[cfg(target_os = "android")]
+    fn suspended(&mut self, event_loop: &ActiveEventLoop) {
+        crate::android::clear_touch();
+        self.focused = false;
+        if self.title.is_none() && self.screen == Screen::Playing {
+            self.pause_menu = true;
+            self.set_screen(Screen::Paused);
+        }
+        if let Some(window) = &self.window {
+            self.handle_window_event(
+                event_loop,
+                window.id(),
+                WindowEvent::Focused(false),
+                input_trace::InputOrigin::User,
+            );
+        }
+        if let Some(renderer) = &mut self.renderer {
+            renderer.suspend_android_surface();
+        }
+    }
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_some() {
+            #[cfg(target_os = "android")]
+            if let Some(renderer) = &mut self.renderer
+                && renderer.suspended
+            {
+                if let Err(error) = renderer.recreate_surface() {
+                    self.error = Some(error);
+                    event_loop.exit();
+                    return;
+                }
+                renderer.suspended = false;
+                self.focused = true;
+                self.previous = Instant::now();
+            }
             return;
         }
         debug_keys::warm_debug_cpu();
@@ -661,6 +694,37 @@ impl ApplicationHandler for Game<'_> {
         self.previous = Instant::now();
     }
     fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
+        #[cfg(target_os = "android")]
+        if let WindowEvent::Touch(touch) = &event {
+            if self.scripted_run() || self.window.as_ref().is_none_or(|window| window.id() != id) {
+                return;
+            }
+            if self.title.is_none() && self.screen == Screen::Playing {
+                let size = self.window.as_ref().unwrap().inner_size();
+                let actions = crate::android::world_touch(touch, [size.width, size.height]);
+                self.look_turn(
+                    f64::from(actions.turn[0]) / 0.15,
+                    f64::from(actions.turn[1]) / 0.15,
+                );
+                if actions.chat {
+                    self.open_chat_method("");
+                }
+                if actions.settings {
+                    self.open_options(false);
+                }
+                if actions.debug {
+                    self.toggle_debug_options();
+                }
+                if actions.perspective {
+                    let _ = self.key_pressed(KeyCode::F5, KeyCode::F5);
+                }
+            } else {
+                for event in crate::android::menu_touch(touch) {
+                    self.window_event(event_loop, id, event);
+                }
+            }
+            return;
+        }
         let key = if self.window.as_ref().is_some_and(|w| w.id() == id)
             && !self.scripted_run()
             && !self.unclaimed_window
@@ -753,6 +817,20 @@ impl ApplicationHandler for Game<'_> {
         }
     }
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        #[cfg(target_os = "android")]
+        {
+            if !crate::android::surface_available() {
+                event_loop.set_control_flow(ControlFlow::Wait);
+                return;
+            }
+            if crate::android::take_back()
+                && let Err(error) = self.pad_back()
+            {
+                self.error = Some(error);
+                event_loop.exit();
+                return;
+            }
+        }
         self.idle(event_loop);
     }
     /// The application is ending. On macOS, Quit (Cmd+Q) ends it through

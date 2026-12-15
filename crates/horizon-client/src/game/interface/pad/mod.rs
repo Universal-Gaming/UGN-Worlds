@@ -410,7 +410,9 @@ impl Game<'_> {
         // A registered input source drives in the pad modules' place: they read no pad and act on
         // nothing, as when controllers are off, so a pad's events can't disagree with what the
         // source answers.
-        if !self.settings.controller.enabled || self.input_source.is_some() {
+        if (!self.settings.controller.enabled && !cfg!(target_os = "android"))
+            || self.input_source.is_some()
+        {
             self.pad_output_off();
             self.pad_cancel_inputs(event_loop);
             // The radial menu closed with the pad: its overlay fades out, as for a cancel.
@@ -434,6 +436,8 @@ impl Game<'_> {
             Some(state) => state,
             None => self.pad.read(),
         };
+        #[cfg(target_os = "android")]
+        let hardware = hardware.merge(&crate::android::pad_state());
         // A Nintendo pad going by its letters is read that way: its own, or the one
         // splitscreen's router feeds this player.
         let hardware = if self.pad.by_letter(&self.settings.controller) {
@@ -926,7 +930,11 @@ impl Game<'_> {
         // steady: the tick gets their heading, whose keys are exactly those.
         let held = stick.map(|_| keys);
         if external_server {
-            return (gamepad::heading(keys), false, held.filter(|k| *k != [false; 4]));
+            return (
+                gamepad::heading(keys),
+                false,
+                held.filter(|k| *k != [false; 4]),
+            );
         }
         (stick, false, held)
     }

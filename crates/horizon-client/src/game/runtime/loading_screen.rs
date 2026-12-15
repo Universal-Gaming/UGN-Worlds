@@ -36,7 +36,7 @@ pub(super) fn run_event_loop(mut game: Game<'_>) -> Result<()> {
         return result;
     }
     let mut app = app_hook::app_for(game);
-    let result = EventLoop::new()?.run_app(&mut app);
+    let result = crate::platform_event_loop()?.run_app(&mut app);
     game = app.into_game();
     narrator::stop();
     leave_fullscreen_after(&result, &mut game.settings);
@@ -95,6 +95,17 @@ impl Loading {
     }
     pub(super) fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.window.is_some() {
+            #[cfg(target_os = "android")]
+            if let Some(renderer) = &mut self.renderer
+                && renderer.suspended
+            {
+                if let Err(error) = renderer.recreate_surface() {
+                    self.error = Some(error);
+                    event_loop.exit();
+                    return;
+                }
+                renderer.suspended = false;
+            }
             return;
         }
         // The Window constructor: created fullscreen when options.txt or --fullscreen says so.
@@ -199,6 +210,13 @@ impl Loading {
         id: WindowId,
         mut event: WindowEvent,
     ) {
+        #[cfg(target_os = "android")]
+        if let WindowEvent::Touch(touch) = &event {
+            for event in crate::android::menu_touch(touch) {
+                self.window_event(event_loop, id, event);
+            }
+            return;
+        }
         if self.window.as_ref().is_none_or(|w| w.id() != id) {
             return;
         }
@@ -460,6 +478,18 @@ pub(super) enum App {
     Ready(Box<dyn GameApp<'static>>),
 }
 impl ApplicationHandler for App {
+    #[cfg(target_os = "android")]
+    fn suspended(&mut self, event_loop: &ActiveEventLoop) {
+        crate::android::clear_touch();
+        match self {
+            App::Loading(loading) => {
+                if let Some(renderer) = &mut loading.renderer {
+                    renderer.suspend_android_surface();
+                }
+            }
+            App::Ready(game) => game.suspended(event_loop),
+        }
+    }
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         match self {
             App::Loading(loading) => loading.resumed(event_loop),
@@ -478,6 +508,11 @@ impl ApplicationHandler for App {
         }
     }
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        #[cfg(target_os = "android")]
+        if !crate::android::surface_available() {
+            event_loop.set_control_flow(ControlFlow::Wait);
+            return;
+        }
         enum Step {
             Waiting,
             Ready(Box<dyn GameApp<'static>>),
@@ -490,6 +525,10 @@ impl ApplicationHandler for App {
                 return;
             }
             App::Loading(loading) => {
+                #[cfg(target_os = "android")]
+                if crate::android::take_back() {
+                    loading.android_back(event_loop);
+                }
                 loading.about_to_wait(event_loop);
                 if loading.error.is_some() {
                     event_loop.exit();
