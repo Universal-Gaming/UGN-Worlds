@@ -28,6 +28,9 @@ quote = "1"
 sha1 = "0.10"
 tokio = { version = "1", features = ["rt-multi-thread", "fs", "io-util", "sync", "time", "macros", "net"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "socks", "stream"] }
+# Independent UGN identity: native OIDC authorization code + S256 PKCE, never a client secret.
+openidconnect = { version = "=4.1.0", default-features = false, features = ["reqwest", "rustls-tls", "timing-resistant-secret-traits"] }
+zeroize = "1"
 futures-util = "0.3"
 # A controller drives the launcher (`gamepad.rs`): the gilrs the game reads controllers with, and
 # the channel that hands its presses to the window (already in the lockfile through gpui).
@@ -114,7 +117,7 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Globali
 # Shortcuts written by the shell itself (shortcut::write_windows_link): the hand-laid Shell Link has
 # no target ID list, so Explorer shows an empty target and starts nothing.
 # Move Data reads Task Scheduler for background servers (servers::scheduled_tasks).
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Ole", "Win32_System_TaskScheduler", "Win32_System_Variant", "Win32_UI_Shell"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Ole", "Win32_System_TaskScheduler", "Win32_System_Variant", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 # Per-user setup: the Uninstall entry and the launcher's own key under HKCU (installer.rs).
 winreg = "0.56"
 
@@ -123,6 +126,9 @@ winreg = "0.56"
 winresource = "0.1"
 
 [dev-dependencies]
+# Ephemeral mock-issuer signing keys; no private signing fixture is kept in the repository.
+rsa = { version = "0.9", features = ["pem"] }
+rand = "0.8"
 # The mod inventory's `Side` in tests (`mod_api::Side`, which the launcher does not depend on).
 horizon-mod-vocab = { path = "../crates/horizon-mod-vocab" }
 horizon-mod-api-gen = { path = "../crates/horizon-mod-api-gen" }

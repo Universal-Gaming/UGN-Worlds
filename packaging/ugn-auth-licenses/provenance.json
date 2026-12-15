@@ -1,0 +1,308 @@
+{
+  "schema": 1,
+  "description": "Unmodified license/notice files absent from published dependency crates, obtained from their .cargo_vcs_info.json source revisions. Packaging verifies revision, license declaration and file SHA-256. Seahash canonical-text exception is recorded explicitly. No network requests occur during packaging.",
+  "packages": {
+    "accesskit@0.24.1": {
+      "license": "MIT OR Apache-2.0",
+      "upstream_commit": "a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969",
+      "repository": "https://github.com/AccessKit/accesskit",
+      "files": [
+        {
+          "path": "AccessKit-accesskit-a55d3e1a18bb/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/AccessKit/accesskit/a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        {
+          "path": "AccessKit-accesskit-a55d3e1a18bb/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/AccessKit/accesskit/a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "AccessKit-accesskit-a55d3e1a18bb/LICENSE.chromium",
+          "source": "https://raw.githubusercontent.com/AccessKit/accesskit/a55d3e1a18bb9ef0e4bccc9083fb13c3e0ad8969/LICENSE.chromium",
+          "sha256": "845022e0c1db1abb41a6ba4cd3c4b674ec290f3359d9d3c78ae558d4c0ed9308"
+        }
+      ]
+    },
+    "accesskit_consumer@0.38.0": {
+      "license": "MIT OR Apache-2.0",
+      "upstream_commit": "c88605b96d04431f9c3c792464a0f2f253480e94",
+      "repository": "https://github.com/AccessKit/accesskit",
+      "files": [
+        {
+          "path": "AccessKit-accesskit-c88605b96d04/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/AccessKit/accesskit/c88605b96d04431f9c3c792464a0f2f253480e94/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        {
+          "path": "AccessKit-accesskit-c88605b96d04/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/AccessKit/accesskit/c88605b96d04431f9c3c792464a0f2f253480e94/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "AccessKit-accesskit-c88605b96d04/LICENSE.chromium",
+          "source": "https://raw.githubusercontent.com/AccessKit/accesskit/c88605b96d04431f9c3c792464a0f2f253480e94/LICENSE.chromium",
+          "sha256": "845022e0c1db1abb41a6ba4cd3c4b674ec290f3359d9d3c78ae558d4c0ed9308"
+        }
+      ]
+    },
+    "accesskit_windows@0.34.0": {
+      "license": "MIT OR Apache-2.0",
+      "upstream_commit": "c88605b96d04431f9c3c792464a0f2f253480e94",
+      "repository": "https://github.com/AccessKit/accesskit",
+      "files": [
+        {
+          "path": "AccessKit-accesskit-c88605b96d04/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/AccessKit/accesskit/c88605b96d04431f9c3c792464a0f2f253480e94/LICENSE-APACHE",
+          "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+        },
+        {
+          "path": "AccessKit-accesskit-c88605b96d04/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/AccessKit/accesskit/c88605b96d04431f9c3c792464a0f2f253480e94/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        },
+        {
+          "path": "AccessKit-accesskit-c88605b96d04/LICENSE.chromium",
+          "source": "https://raw.githubusercontent.com/AccessKit/accesskit/c88605b96d04431f9c3c792464a0f2f253480e94/LICENSE.chromium",
+          "sha256": "845022e0c1db1abb41a6ba4cd3c4b674ec290f3359d9d3c78ae558d4c0ed9308"
+        }
+      ]
+    },
+    "anes@0.1.6": {
+      "license": "MIT OR Apache-2.0",
+      "upstream_commit": "378ac7461ecac29fde9e10df7b08359d1315a9ad",
+      "repository": "https://github.com/zrzka/anes-rs",
+      "files": [
+        {
+          "path": "zrzka-anes-rs-378ac7461eca/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/zrzka/anes-rs/378ac7461ecac29fde9e10df7b08359d1315a9ad/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        },
+        {
+          "path": "zrzka-anes-rs-378ac7461eca/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/zrzka/anes-rs/378ac7461ecac29fde9e10df7b08359d1315a9ad/LICENSE-MIT",
+          "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+        }
+      ]
+    },
+    "gilrs-core@0.6.8": {
+      "license": "Apache-2.0/MIT",
+      "upstream_commit": "07e286e24b046cf39e5c367daa2770b805a64692",
+      "repository": "https://gitlab.com/gilrs-project/gilrs",
+      "files": [
+        {
+          "path": "gilrs-07e286e24b04/LICENSE-MIT",
+          "source": "https://gitlab.com/gilrs-project/gilrs/-/raw/07e286e24b046cf39e5c367daa2770b805a64692/LICENSE-MIT",
+          "sha256": "74497fa3c93ebb5ec32d85de117469cb3fab3276f7c02426f14c0f19f31f4424"
+        },
+        {
+          "path": "gilrs-07e286e24b04/LICENSE-APACHE",
+          "source": "https://gitlab.com/gilrs-project/gilrs/-/raw/07e286e24b046cf39e5c367daa2770b805a64692/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    "gilrs@0.11.2": {
+      "license": "Apache-2.0/MIT",
+      "upstream_commit": "07e286e24b046cf39e5c367daa2770b805a64692",
+      "repository": "https://gitlab.com/gilrs-project/gilrs",
+      "files": [
+        {
+          "path": "gilrs-07e286e24b04/LICENSE-MIT",
+          "source": "https://gitlab.com/gilrs-project/gilrs/-/raw/07e286e24b046cf39e5c367daa2770b805a64692/LICENSE-MIT",
+          "sha256": "74497fa3c93ebb5ec32d85de117469cb3fab3276f7c02426f14c0f19f31f4424"
+        },
+        {
+          "path": "gilrs-07e286e24b04/LICENSE-APACHE",
+          "source": "https://gitlab.com/gilrs-project/gilrs/-/raw/07e286e24b046cf39e5c367daa2770b805a64692/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+        }
+      ]
+    },
+    "lyon@1.0.19": {
+      "license": "MIT OR Apache-2.0",
+      "upstream_commit": "56219c95c658d4f39de7b190d98e57d5773ba241",
+      "repository": "https://github.com/nical/lyon",
+      "files": [
+        {
+          "path": "nical-lyon-56219c95c658/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/nical/lyon/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-APACHE",
+          "sha256": "216486f29671a4262efe32af6d84a75bef398127f8c5f369b5c8305983887a06"
+        },
+        {
+          "path": "nical-lyon-56219c95c658/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/nical/lyon/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-MIT",
+          "sha256": "80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e"
+        }
+      ]
+    },
+    "lyon_algorithms@1.0.22": {
+      "license": "MIT OR Apache-2.0",
+      "upstream_commit": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "repository": "https://github.com/nical/lyon",
+      "files": [
+        {
+          "path": "nical-lyon-db98d26a1a90/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/nical/lyon/db98d26a1a90076a7a894262dcb51117eef643c8/LICENSE-APACHE",
+          "sha256": "216486f29671a4262efe32af6d84a75bef398127f8c5f369b5c8305983887a06"
+        },
+        {
+          "path": "nical-lyon-db98d26a1a90/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/nical/lyon/db98d26a1a90076a7a894262dcb51117eef643c8/LICENSE-MIT",
+          "sha256": "80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e"
+        }
+      ]
+    },
+    "lyon_geom@1.0.20": {
+      "license": "MIT OR Apache-2.0",
+      "upstream_commit": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "repository": "https://github.com/nical/lyon",
+      "files": [
+        {
+          "path": "nical-lyon-db98d26a1a90/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/nical/lyon/db98d26a1a90076a7a894262dcb51117eef643c8/LICENSE-APACHE",
+          "sha256": "216486f29671a4262efe32af6d84a75bef398127f8c5f369b5c8305983887a06"
+        },
+        {
+          "path": "nical-lyon-db98d26a1a90/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/nical/lyon/db98d26a1a90076a7a894262dcb51117eef643c8/LICENSE-MIT",
+          "sha256": "80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e"
+        }
+      ]
+    },
+    "lyon_path@1.0.19": {
+      "license": "MIT OR Apache-2.0",
+      "upstream_commit": "56219c95c658d4f39de7b190d98e57d5773ba241",
+      "repository": "https://github.com/nical/lyon",
+      "files": [
+        {
+          "path": "nical-lyon-56219c95c658/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/nical/lyon/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-APACHE",
+          "sha256": "216486f29671a4262efe32af6d84a75bef398127f8c5f369b5c8305983887a06"
+        },
+        {
+          "path": "nical-lyon-56219c95c658/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/nical/lyon/56219c95c658d4f39de7b190d98e57d5773ba241/LICENSE-MIT",
+          "sha256": "80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e"
+        }
+      ]
+    },
+    "lyon_tessellation@1.0.23": {
+      "license": "MIT OR Apache-2.0",
+      "upstream_commit": "db98d26a1a90076a7a894262dcb51117eef643c8",
+      "repository": "https://github.com/nical/lyon",
+      "files": [
+        {
+          "path": "nical-lyon-db98d26a1a90/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/nical/lyon/db98d26a1a90076a7a894262dcb51117eef643c8/LICENSE-APACHE",
+          "sha256": "216486f29671a4262efe32af6d84a75bef398127f8c5f369b5c8305983887a06"
+        },
+        {
+          "path": "nical-lyon-db98d26a1a90/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/nical/lyon/db98d26a1a90076a7a894262dcb51117eef643c8/LICENSE-MIT",
+          "sha256": "80f275e90d799911ed3830a7f242a2ef5a4ade2092fe0aa07bfb2d2cf2f2b95e"
+        }
+      ]
+    },
+    "profiling-procmacros@1.0.18": {
+      "license": "MIT OR Apache-2.0",
+      "upstream_commit": "8271551172eb6fa4cba47369aedd93790c623df9",
+      "repository": "https://github.com/aclysma/profiling",
+      "files": [
+        {
+          "path": "aclysma-profiling-8271551172eb/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/aclysma/profiling/8271551172eb6fa4cba47369aedd93790c623df9/LICENSE-APACHE",
+          "sha256": "10d30a673cd5e9349bdc02aeb48f14b3386d27d0da32df8f0a555d4aa16aa551"
+        },
+        {
+          "path": "aclysma-profiling-8271551172eb/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/aclysma/profiling/8271551172eb6fa4cba47369aedd93790c623df9/LICENSE-MIT",
+          "sha256": "c8167fdeeed46d3f244d3f85c5bf998ce889343691c32be2c61a8bc4b5c08333"
+        }
+      ]
+    },
+    "profiling@1.0.18": {
+      "license": "MIT OR Apache-2.0",
+      "upstream_commit": "8271551172eb6fa4cba47369aedd93790c623df9",
+      "repository": "https://github.com/aclysma/profiling",
+      "files": [
+        {
+          "path": "aclysma-profiling-8271551172eb/LICENSE-APACHE",
+          "source": "https://raw.githubusercontent.com/aclysma/profiling/8271551172eb6fa4cba47369aedd93790c623df9/LICENSE-APACHE",
+          "sha256": "10d30a673cd5e9349bdc02aeb48f14b3386d27d0da32df8f0a555d4aa16aa551"
+        },
+        {
+          "path": "aclysma-profiling-8271551172eb/LICENSE-MIT",
+          "source": "https://raw.githubusercontent.com/aclysma/profiling/8271551172eb6fa4cba47369aedd93790c623df9/LICENSE-MIT",
+          "sha256": "c8167fdeeed46d3f244d3f85c5bf998ce889343691c32be2c61a8bc4b5c08333"
+        }
+      ]
+    },
+    "seahash@4.1.0": {
+      "license": "MIT",
+      "upstream_commit": "94b632aeac099031c373599313d5b5f0acbbaec0",
+      "repository": "https://gitlab.redox-os.org/redox-os/seahash",
+      "files": [
+        {
+          "path": "seahash-canonical-mit/MIT.txt",
+          "source": "https://raw.githubusercontent.com/spdx/license-list-data/v3.26.0/text/MIT.txt",
+          "sha256": "6d7c9e9d7d12c8d3753bdb24417b84819ba4d6c2f025c37948113d86dc81eef9"
+        }
+      ],
+      "note": "Exact upstream revision has no standalone license file. Cargo.toml declares MIT; retain its original Cargo.toml, README and authors. MIT.txt is unmodified canonical SPDX license text, not a claimed upstream license file or an invented copyright attribution."
+    },
+    "spirv@0.4.0+sdk-1.4.341.0": {
+      "license": "Apache-2.0",
+      "upstream_commit": "8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4",
+      "repository": "https://github.com/gfx-rs/rspirv",
+      "files": [
+        {
+          "path": "gfx-rs-rspirv-8afc3d0ac8e1/LICENSE",
+          "source": "https://raw.githubusercontent.com/gfx-rs/rspirv/8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    "svg_fmt@0.4.5": {
+      "license": "MIT/Apache-2.0",
+      "upstream_commit": "93f414cd572b5c2781df93dbdc068ed13443d05a",
+      "repository": "https://github.com/nical/rust_debug",
+      "files": [
+        {
+          "path": "nical-rust_debug-93f414cd572b/LICENSE",
+          "source": "https://raw.githubusercontent.com/nical/rust_debug/93f414cd572b5c2781df93dbdc068ed13443d05a/LICENSE",
+          "sha256": "7e98bed7f100747aaae7d82ab94fbe6b76fd6b84b09a3aaa413bff8196d0fbb1"
+        }
+      ]
+    },
+    "taffy@0.15.1": {
+      "license": "MIT",
+      "upstream_commit": "0064bd54cbe38bf1d8bcd6ec6ab0704d45fb048a",
+      "repository": "https://github.com/DioxusLabs/taffy",
+      "files": [
+        {
+          "path": "DioxusLabs-taffy-0064bd54cbe3/LICENSE",
+          "source": "https://raw.githubusercontent.com/DioxusLabs/taffy/0064bd54cbe38bf1d8bcd6ec6ab0704d45fb048a/LICENSE",
+          "sha256": "f97daf1a0124413dccf399a4e6626b4b74acd05282f80b6d64ac82225650b77a"
+        }
+      ]
+    },
+    "zune-inflate@0.2.54": {
+      "license": "MIT OR Apache-2.0 OR Zlib",
+      "upstream_commit": "69502ce83fdfecdd0beefd677e2abb3781b29d98",
+      "repository": "https://github.com/etemesi254/zune-image",
+      "files": [
+        {
+          "path": "etemesi254-zune-image-69502ce83fdf/LICENSE-ZLIB",
+          "source": "https://raw.githubusercontent.com/etemesi254/zune-image/69502ce83fdfecdd0beefd677e2abb3781b29d98/LICENSE-ZLIB",
+          "sha256": "7fa429541e55b1509909e058f2d21a37467e4958ec713b357f6e0cf9dc4ee352"
+        },
+        {
+          "path": "etemesi254-zune-image-69502ce83fdf/LICENSE.md",
+          "source": "https://raw.githubusercontent.com/etemesi254/zune-image/69502ce83fdfecdd0beefd677e2abb3781b29d98/LICENSE.md",
+          "sha256": "e870d7fd7819a9f0453c62798cb52ae95d148a8c91dc2de1d983f997143c72de"
+        }
+      ]
+    }
+  }
+}

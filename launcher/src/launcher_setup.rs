@@ -18,7 +18,10 @@ impl Launcher {
                 .timer(Duration::from_millis(80))
                 .await;
             if this
-                .update(cx, |this, cx| this.drain(window_handle, cx))
+                .update(cx, |this, cx| {
+                    this.update_microsoft_identity(cx);
+                    this.drain(window_handle, cx);
+                })
                 .is_err()
             {
                 break;
@@ -220,6 +223,9 @@ impl Launcher {
             servers: servers_page::Servers::new(),
             internet: internet::Internet::new(),
             root_focus: cx.focus_handle(),
+            microsoft_identity: IdentityManager::new(),
+            microsoft_identity_status: IdentityStatus::SignedOut,
+            legacy_accounts_expanded: false,
             palette: None,
             toast_seen: None,
             accounts: Accounts::load(),
@@ -324,6 +330,11 @@ impl Launcher {
         // The motion specimen is a local UI check; skip startup network, keychain and
         // background install work while it is open.
         if !specimen::wanted() {
+            // The manager performs protected-cache and network work off the drawing thread.
+            // Isolated captures/tests must not touch production Credential Manager entries.
+            if microsoft_identity_ui::background_enabled() {
+                this.microsoft_identity.restore();
+            }
             let tx = this.tx.clone();
             let keychain_tx = this.tx.clone();
             // Asking the keychain can block (D-Bus), so not on this thread.
@@ -477,19 +488,29 @@ impl Launcher {
     }
 
     pub(crate) fn go(&mut self, page: Page) {
-        // The CLI or another window may have changed the accounts: read them again (a small
-        // file, once a switch).
-        self.accounts = Accounts::load();
-        // Each check reads the keychain (a prompt on macOS): page switches check every account
-        // at most once a minute, and an account added meanwhile at once.
-        if self
-            .auth_checked
-            .is_none_or(|t| t.elapsed() >= Duration::from_secs(60))
-            || (self.accounts.accounts.iter()).any(|a| !self.auth_status.contains_key(&a.uuid))
-        {
-            self.load_auth_statuses(false);
+        self.go_page(page, true);
+    }
+
+    pub(crate) fn go_identity_settings(&mut self) {
+        self.go_page(Page::Settings, false);
+    }
+
+    fn go_page(&mut self, page: Page, refresh_game_accounts: bool) {
+        if refresh_game_accounts {
+            // The CLI or another window may have changed the accounts: read them again (a small
+            // file, once a switch).
+            self.accounts = Accounts::load();
+            // Each check reads the keychain (a prompt on macOS): page switches check every account
+            // at most once a minute, and an account added meanwhile at once.
+            if self
+                .auth_checked
+                .is_none_or(|t| t.elapsed() >= Duration::from_secs(60))
+                || (self.accounts.accounts.iter()).any(|a| !self.auth_status.contains_key(&a.uuid))
+            {
+                self.load_auth_statuses(false);
+            }
+            self.load_profile_heads();
         }
-        self.load_profile_heads();
         // A Turn off question left open isn't still asked the next time Settings opens.
         self.storage_revoke = None;
         // A Turn off error is read on the visit it shows in: leaving Settings settles it.

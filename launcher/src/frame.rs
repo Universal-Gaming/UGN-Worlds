@@ -1088,8 +1088,12 @@ impl Launcher {
             .child(keyboard(chip, &t))
             .children(self.glass_account_menu(cx));
 
-        // Signing in with Microsoft, while nobody is: the mockup's button.
-        let sign_in = self.accounts.selected().is_none().then(|| {
+        // UGN identity is independent of the inherited player's game account.
+        let identity_label = match &self.microsoft_identity_status {
+            IdentityStatus::SignedIn(profile) => microsoft_identity_ui::account_name(profile),
+            _ => tr("Sign in with Microsoft").to_string(),
+        };
+        let sign_in = Some({
             keyboard(
                 div()
                     .id("topbar-sign-in")
@@ -1107,12 +1111,14 @@ impl Launcher {
                     .when(!tight, |d| {
                         d.child(
                             ui::text(14., FontWeight::MEDIUM, ink::FULL)
-                                .child(tr("Sign in with Microsoft")),
+                                .max_w(px(200.))
+                                .truncate()
+                                .child(identity_label.clone()),
                         )
                     })
-                    .when(tight, |d| d.tooltip(ui::tip(tr("Sign in with Microsoft"))))
+                    .tooltip(ui::tip(identity_label.clone()))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                        this.start_sign_in();
+                        this.open_microsoft_identity(cx);
                         cx.notify();
                     })),
                 &t,

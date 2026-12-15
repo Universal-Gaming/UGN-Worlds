@@ -5,12 +5,11 @@
 use super::*;
 
 impl Launcher {
-    /// Whether the screen covers the window: no owner, and either Play was refused or the player
-    /// hasn't read it yet. The data question comes first.
+    /// A legacy Play refusal may open this sheet; fresh startup leaves UGN identity accessible.
+    /// The data question still comes first.
     pub(crate) fn asking_owner(&self) -> bool {
         (!horizon_launcher::developer_offline::selected() || sign_in_preview())
-            && (self.owner == Some(false) || sign_in_preview())
-            && (self.owner_screen_open || !self.settings.owner_notice_seen || sign_in_preview())
+            && legacy_owner_sheet_needed(self.owner, self.owner_screen_open, sign_in_preview())
             && !self.asking_consent()
     }
 
@@ -65,7 +64,7 @@ impl Launcher {
             .child(
                 shell::text(theme::night::CAPTION, shell::c(n.muted))
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child(tr("Microsoft account").to_string()),
+                    .child(tr("Minecraft compatibility account").to_string()),
             )
             .child(
                 shell::text(theme::night::TITLE, shell::c(n.ink))
@@ -73,11 +72,11 @@ impl Launcher {
                     .child(tr("Sign in to play").to_string()),
             )
             .child(line(
-                "UGN Worlds needs a Microsoft account that owns Minecraft: Java Edition, like other launchers.",
+                "The inherited preview runtime uses licensed Minecraft: Java Edition resources. This compatibility account is separate from UGN Worlds sign-in.",
                 n.ink_soft,
             ))
             .child(line(
-                "No Minecraft install needed: UGN Worlds downloads it from Mojang for your account.",
+                "Game ownership checks apply to this inherited runtime. UGN Worlds Microsoft sign-in does not satisfy those checks.",
                 n.ink_soft,
             ));
         let raised = || {
@@ -296,7 +295,7 @@ impl Launcher {
             .w(px(560.))
             .max_w_full()
             .p(px(32.))
-            .child(ui::text(13., FontWeight::MEDIUM, ink::QUIET).child(tr("Microsoft account")))
+            .child(ui::text(13., FontWeight::MEDIUM, ink::QUIET).child(tr("Minecraft compatibility account")))
             .child(
                 div()
                     .mt(px(8.))
@@ -314,10 +313,10 @@ impl Launcher {
                     .flex_col()
                     .gap(px(8.))
                     .child(ui::text(14., FontWeight::NORMAL, ink::BODY).child(tr(
-                        "UGN Worlds needs a Microsoft account that owns Minecraft: Java Edition, like other launchers.",
+                        "The inherited preview runtime uses licensed Minecraft: Java Edition resources. This compatibility account is separate from UGN Worlds sign-in.",
                     )))
                     .child(ui::text(14., FontWeight::NORMAL, ink::BODY).child(tr(
-                        "No Minecraft install needed: UGN Worlds downloads it from Mojang for your account.",
+                        "Game ownership checks apply to this inherited runtime. UGN Worlds Microsoft sign-in does not satisfy those checks.",
 ))),
             );
         card = match state {
@@ -521,6 +520,11 @@ impl Launcher {
     }
 }
 
+/// Showing a compatibility prompt never grants ownership; the backend gate remains authoritative.
+fn legacy_owner_sheet_needed(owner: Option<bool>, explicitly_open: bool, preview: bool) -> bool {
+    preview || (owner == Some(false) && explicitly_open)
+}
+
 /// What the sheet shows of the sign-in.
 #[derive(Clone, Copy)]
 enum Shown<'a> {
@@ -549,6 +553,16 @@ fn short_link(uri: &str) -> &str {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn first_start_does_not_hide_ugn_identity_behind_a_legacy_owner_prompt() {
+        use super::legacy_owner_sheet_needed;
+        assert!(!legacy_owner_sheet_needed(Some(false), false, false));
+        assert!(!legacy_owner_sheet_needed(None, false, false));
+        assert!(legacy_owner_sheet_needed(Some(false), true, false));
+        assert!(!legacy_owner_sheet_needed(Some(true), true, false));
+        assert!(legacy_owner_sheet_needed(None, false, true));
+    }
+
     #[test]
     fn links_are_shown_as_typed() {
         assert_eq!(

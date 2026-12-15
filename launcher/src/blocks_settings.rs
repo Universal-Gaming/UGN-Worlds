@@ -613,6 +613,19 @@ impl Launcher {
     /// rows are numbered from 01; returns them and how many there are.
     pub(crate) fn account_rows(&mut self, cx: &mut Context<Self>) -> (Div, usize) {
         let t = self.theme;
+        let identity = self.microsoft_identity_card(cx);
+        let disclosure = self.legacy_accounts_disclosure(cx);
+        if !self.legacy_accounts_expanded {
+            return (
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(20.))
+                    .child(identity)
+                    .child(disclosure),
+                1,
+            );
+        }
         let (mut rows, mut n) = self.microsoft_rows(cx);
         n += 1;
         let (title, detail, action) = self.sign_in_parts(cx);
@@ -623,7 +636,26 @@ impl Launcher {
             action,
             &t,
         ));
-        (rows, n)
+        (
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(20.))
+                .child(identity)
+                .child(disclosure)
+                .child(
+                    div()
+                        .text_color(t.muted)
+                        .child(tr("Minecraft compatibility accounts")),
+                )
+                .child(
+                    div().text_color(t.muted).child(tr(
+                        "The current preview keeps its existing game-account and licensed-resource requirements. These are separate from your UGN Worlds Microsoft identity.",
+                    )),
+                )
+                .child(rows),
+            n + 1,
+        )
     }
 
     /// The Microsoft accounts signed in here: each one's head, name and state, Play as,

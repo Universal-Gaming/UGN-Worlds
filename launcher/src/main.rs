@@ -63,6 +63,7 @@ mod location_page;
 mod markdown;
 mod mcp;
 mod microsoft;
+mod microsoft_identity_ui;
 mod mod_icons;
 mod modpacks_page;
 mod mods_page;
@@ -115,6 +116,7 @@ use horizon_launcher::backend::{self, Job, Msg, Release, Running, Settings, Upda
 use horizon_launcher::build_import;
 use horizon_launcher::i18n::{self, tr, trf};
 use horizon_launcher::instances;
+use horizon_launcher::microsoft_identity::{IdentityManager, Status as IdentityStatus};
 use horizon_launcher::native_mods;
 use horizon_launcher::native_status;
 use horizon_launcher::storage;
@@ -500,6 +502,10 @@ struct Launcher {
     /// The toast last drawn (`glass_toast`), by its number.
     toast_seen: Option<u64>,
     root_focus: FocusHandle,
+    /// UGN's Microsoft identity is separate from the inherited game accounts and ownership.
+    microsoft_identity: IdentityManager,
+    microsoft_identity_status: IdentityStatus,
+    legacy_accounts_expanded: bool,
     /// Microsoft accounts (accounts.json), the sign-in under way and what it last showed.
     accounts: Accounts,
     auth_status: HashMap<String, account::session::Status>,

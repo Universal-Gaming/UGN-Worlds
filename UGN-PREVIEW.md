@@ -17,4 +17,14 @@ The original Windows baseline is preserved. Minecraft 26.3 and JDK 25 were detec
 
 UGN game, launcher and server source branding, local fork selection, upstream update guards, Windows runtime staging fixes, portable packaging and Windows CI are implemented. Rebuilt binary checks are recorded separately in [the verification report](docs/ugn-preview-verification.md); baseline passes must not be substituted for those checks.
 
-The user confirmed there is no UGN Minecraft-approved Microsoft application client ID configured yet. Sign-in and live authenticated network tests are blocked until that registration is available. Ownership verification remains enforced in the launcher. No full Preview 1 completion claim is made.
+UGN Worlds identity sign-in uses the separate public Microsoft application ID
+`0e6147fc-b8bf-4c73-8c8a-49ca7aa7ddd2`, authorization code with PKCE, and protected
+Windows credentials. Its [configuration and acceptance guide](docs/ugn-microsoft-auth.md)
+records the required Entra settings and remaining interactive checks. Live
+personal-account consent/MFA, app-registration configuration and authenticated
+UGN service access are not established by automated tests.
+
+This identity registration is not a Minecraft Services approval and is not
+assigned to the legacy `HORIZON_MSA_CLIENT_ID` flow. Existing Horizon compatibility
+ownership/resource gates remain enforced independently. No UGN entitlement
+backend, production update signing, or full Preview 1 completion is implied.

@@ -93,6 +93,7 @@ impl Launcher {
             this.go(Page::Settings);
             cx.notify();
         }));
+        let identity = self.microsoft_identity_shortcut(cx);
         // The last native build's log, when there is one (`native_log_page`).
         let build_log = self.native_log.available.then(|| {
             tab_action("topbar-native-log", "Build log", &t).on_click(cx.listener(
@@ -123,6 +124,7 @@ impl Launcher {
                     .items_center()
                     .gap(px(8.))
                     .children(build_log)
+                    .child(identity)
                     .child(account)
                     .child(settings),
             )
