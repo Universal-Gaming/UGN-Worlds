@@ -44,7 +44,15 @@ public final class GameActivity extends NativeActivity {
                 | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
     }
 
-    @Override public void onBackPressed() { gameBack(); }
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        // Android 8–12 deliver system Back as a key. Android 13+ uses the
+        // OnBackInvokedCallback below, including Android 16 gesture navigation.
+        if (Build.VERSION.SDK_INT < 33 && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+            if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) gameBack();
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
 
     private void gameBack() {
         // Back pauses/navigates the real game; Activity.finish would lose the native session.
@@ -115,11 +123,13 @@ public final class GameActivity extends NativeActivity {
 
     private static final class Api33 {
         static Object register(GameActivity activity) {
+            if (Build.VERSION.SDK_INT < 33) return null;
             android.window.OnBackInvokedCallback callback = activity::gameBack;
             activity.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
             return callback;
         }
         static void unregister(GameActivity activity, Object callback) {
+            if (Build.VERSION.SDK_INT < 33) return;
             activity.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback((android.window.OnBackInvokedCallback) callback);
         }
     }
