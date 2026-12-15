@@ -110,9 +110,14 @@ pub fn configure_launch(root: &std::path::Path) -> Result<LaunchMode, String> {
         return Err("The Android game already started".into());
     }
     let mut bytes = Vec::new();
-    std::fs::File::open(root.join("launch.json"))
+    let request = root.join("launch.json");
+    std::fs::File::open(&request)
         .and_then(|file| file.take(4097).read_to_end(&mut bytes))
         .map_err(|_| "The Android launch request is unavailable")?;
+    // A new launcher action writes a fresh request. OS process restoration
+    // must not replay a consumed local preview after a fatal native crash.
+    std::fs::remove_file(request)
+        .map_err(|_| "The Android launch request could not be consumed")?;
     if bytes.len() > 4096 {
         return Err("The Android launch request is invalid".into());
     }

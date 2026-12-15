@@ -122,11 +122,11 @@ public final class MainActivity extends Activity {
         super.onResume();
         resumed = true;
         refreshGameState();
-        if (!gameRunning) {
+        if (!gameRunning && !waitingForGame) {
             identity.resume();
             gameIdentity.resume();
         }
-        if (!busy && !gameRunning) verify();
+        if (!busy && !gameRunning && !waitingForGame) verify();
         ui.removeCallbacks(gameMonitor);
         if (gameRunning || waitingForGame) ui.postDelayed(gameMonitor, 1000);
     }
@@ -139,6 +139,7 @@ public final class MainActivity extends Activity {
 
     private void refreshGameState() {
         boolean previous = gameRunning;
+        boolean previouslyWaiting = waitingForGame;
         gameRunning = GameActivity.isRunning(this);
         File result = new File(getFilesDir(), "last-game-result.json");
         if (waitingForGame && !gameRunning && (result.isFile() || SystemClock.elapsedRealtime() - launchedAt > 2500)) {
@@ -158,7 +159,8 @@ public final class MainActivity extends Activity {
             } catch (Exception ignored) { }
             if (!clean) show(failure);
         }
-        if (previous != gameRunning && !closed && gameIdentity != null && updates != null) {
+        if ((previous != gameRunning || previouslyWaiting != waitingForGame)
+                && !closed && gameIdentity != null && updates != null) {
             render();
             if (!gameRunning) {
                 identity.resume();
@@ -274,12 +276,13 @@ public final class MainActivity extends Activity {
         statusView.setFontFeatureSettings("tnum");
         statusView.setPadding(0, dp(8), 0, dp(12));
         files.addView(statusView);
-        if (busy) {
+        if (busy || (waitingForGame && !gameRunning)) {
             ProgressBar spinner = new ProgressBar(this);
             files.addView(spinner, new LinearLayout.LayoutParams(dp(28), dp(28)));
         }
         boolean accountBusy = identity.isBusy() || gameIdentity.isBusy();
-        boolean onlineReady = resourcesReady && !busy && !preparingOnline && !accountBusy && gameIdentity.canPlay();
+        boolean gameLocked = gameRunning || waitingForGame;
+        boolean onlineReady = resourcesReady && !busy && !preparingOnline && !waitingForGame && !accountBusy && gameIdentity.canPlay();
         Button play = button(gameRunning ? R.string.return_game : R.string.play_worlds, true,
             v -> { if (!resumeRunningGame()) launchOnline(null); });
         boolean playAllowed = gameRunning ? GameActivity.isResumable(this) : onlineReady;
@@ -288,13 +291,13 @@ public final class MainActivity extends Activity {
         files.addView(play, buttonParams());
         if (gameRunning && !GameActivity.isResumable(this)) files.addView(text(R.string.game_closing, 13, MUTED));
         Button local = button(R.string.play_local, false, v -> launchLocal());
-        local.setEnabled(resourcesReady && !busy && !preparingOnline && !gameRunning);
+        local.setEnabled(resourcesReady && !busy && !preparingOnline && !gameLocked);
         files.addView(local, buttonParams());
         Button select = button(R.string.import_files, false, v -> explainImport());
-        select.setEnabled(!busy && !preparingOnline && !gameRunning);
+        select.setEnabled(!busy && !preparingOnline && !gameLocked);
         files.addView(select, buttonParams());
         Button verify = button(R.string.verify_files, false, v -> verify());
-        verify.setEnabled(!busy && !preparingOnline && !gameRunning);
+        verify.setEnabled(!busy && !preparingOnline && !gameLocked);
         files.addView(verify, buttonParams());
 
         LinearLayout account = card(body, R.string.identity_title);
@@ -307,11 +310,11 @@ public final class MainActivity extends Activity {
         boolean signed = name != null;
         Button sign = button(signed ? R.string.sign_out : R.string.sign_in, false,
             v -> { if (identity.displayNameOrNull() != null) signOut(); else identity.signIn(this); });
-        sign.setEnabled(!accountBusy && !preparingOnline && !gameRunning);
+        sign.setEnabled(!accountBusy && !preparingOnline && !gameLocked);
         account.addView(sign, buttonParams());
         if (!signed && identity.hasCachedAccount()) {
             Button clear = button(R.string.sign_out, false, v -> signOut());
-            clear.setEnabled(!accountBusy && !preparingOnline && !gameRunning);
+            clear.setEnabled(!accountBusy && !preparingOnline && !gameLocked);
             account.addView(clear, buttonParams());
         }
 
@@ -322,11 +325,11 @@ public final class MainActivity extends Activity {
         String player = gameIdentity.profileNameOrNull();
         if (player != null) online.addView(text(getString(R.string.online_profile, player), 14, CYAN));
         Button onlineSign = button(R.string.online_sign_in, false, v -> gameIdentity.signIn(this));
-        onlineSign.setEnabled(!accountBusy && !preparingOnline && !gameRunning);
+        onlineSign.setEnabled(!accountBusy && !preparingOnline && !gameLocked);
         online.addView(onlineSign, buttonParams());
         if (gameIdentity.hasCachedSession()) {
             Button onlineOut = button(R.string.sign_out, false, v -> signOut());
-            onlineOut.setEnabled(!accountBusy && !preparingOnline && !gameRunning);
+            onlineOut.setEnabled(!accountBusy && !preparingOnline && !gameLocked);
             online.addView(onlineOut, buttonParams());
         }
         Button join = button(R.string.join_ugn_server, false, v -> launchOnline("play.universalgaming.us"));
@@ -360,7 +363,7 @@ public final class MainActivity extends Activity {
     }
 
     private void verify() {
-        if (busy || closed || gameRunning || preparingOnline) return;
+        if (busy || closed || gameRunning || waitingForGame || preparingOnline) return;
         busy = true;
         progress = null;
         status = R.string.resources_checking;
@@ -381,6 +384,7 @@ public final class MainActivity extends Activity {
     }
 
     private void explainImport() {
+        if (closed || busy || gameRunning || waitingForGame || preparingOnline) return;
         new AlertDialog.Builder(this).setTitle(R.string.import_files).setMessage(R.string.import_explanation)
             .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.import_choose, (dialog, which) -> {
                 Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/zip")
@@ -395,7 +399,7 @@ public final class MainActivity extends Activity {
         super.onActivityResult(request, result, data);
         if (request != IMPORT_REQUEST) return;
         if (result != RESULT_OK || data == null || data.getData() == null) { show(R.string.import_canceled); return; }
-        if (GameActivity.isRunning(this) || preparingOnline) { show(R.string.close_game_for_import); return; }
+        if (GameActivity.isRunning(this) || waitingForGame || preparingOnline) { show(R.string.close_game_for_import); return; }
         if (activeImport != null) { show(R.string.import_failed); return; }
         Uri selected = data.getData();
         if (!"content".equals(selected.getScheme())) { show(R.string.import_failed); return; }
@@ -440,7 +444,7 @@ public final class MainActivity extends Activity {
     }
 
     private void signOut() {
-        if (!gameRunning && !preparingOnline && !identity.isBusy() && !gameIdentity.isBusy()) gameIdentity.signOut();
+        if (!gameRunning && !waitingForGame && !preparingOnline && !identity.isBusy() && !gameIdentity.isBusy()) gameIdentity.signOut();
     }
 
     private boolean resumeRunningGame() {
@@ -457,12 +461,13 @@ public final class MainActivity extends Activity {
 
     private void launchLocal() {
         if (resumeRunningGame()) return;
-        if (preparingOnline) return;
+        if (waitingForGame || preparingOnline) return;
         startGame("local_preview", null);
     }
 
     private void launchOnline(String server) {
         if (resumeRunningGame()) return;
+        if (waitingForGame) return;
         if (!resourcesReady || busy || preparingOnline) { show(R.string.game_not_ready); return; }
         if (!gameIdentity.canPlay() || identity.isBusy() || gameIdentity.isBusy()) { show(R.string.online_signin_needed); return; }
         preparingOnline = true;
@@ -483,6 +488,7 @@ public final class MainActivity extends Activity {
     }
 
     private void startGame(String mode, String ticket) {
+        if (closed || waitingForGame) return;
         if (!resourcesReady || busy) { show(R.string.game_not_ready); return; }
         if ("online".equals(mode) != (ticket != null && !ticket.isEmpty())) { show(R.string.online_launch_failed); return; }
         try {
@@ -501,10 +507,13 @@ public final class MainActivity extends Activity {
             Files.deleteIfExists(new File(getFilesDir(), "last-game-result.json").toPath());
             waitingForGame = true;
             launchedAt = SystemClock.elapsedRealtime();
+            render();
+            ui.removeCallbacks(gameMonitor);
+            if (resumed) ui.postDelayed(gameMonitor, 1000);
             Intent launch = new Intent(this, ticket == null ? GameActivity.class : OnlineGameLaunchActivity.class);
             if (ticket != null) launch.putExtra(OnlineGameLaunchActivity.TICKET, ticket);
             startActivity(launch);
-        } catch (Exception error) { waitingForGame = false; show(R.string.launch_failed); }
+        } catch (Exception error) { waitingForGame = false; render(); show(R.string.launch_failed); }
     }
 
     private void about() {
