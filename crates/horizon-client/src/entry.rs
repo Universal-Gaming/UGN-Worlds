@@ -209,7 +209,14 @@ pub fn start<G>(
     game::startup_progress::install(side == "server");
     // Mod loading emits refusals; both client and dedicated logs must exist first.
     #[cfg(target_os = "android")]
-    let (packages, _loaded_code) = load(&native, &launch)?;
+    let (packages, _loaded_code) = match load(&native, &launch) {
+        Ok(loaded) => loaded,
+        Err(error) => {
+            horizon_hooks::engine::shutdown();
+            logging::flush();
+            return Err(error);
+        }
+    };
     #[cfg(not(target_os = "android"))]
     let (packages, _loaded_code) = load(&native, &launch);
     crash::install(home.clone(), side);
@@ -297,6 +304,7 @@ pub fn start<G>(
         #[cfg(target_os = "android")]
         {
             horizon_hooks::engine::shutdown();
+            logging::flush();
             return Err(error);
         }
         #[cfg(not(target_os = "android"))]
