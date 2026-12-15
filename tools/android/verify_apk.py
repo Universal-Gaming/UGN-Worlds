@@ -105,7 +105,7 @@ def manifest_elements(tree: str) -> list[dict]:
             current = {"element": element.group(1), "attributes": {}}
             elements.append(current)
             continue
-        attribute = re.match(r"\s*A: android:([\w]+)(?:\([^)]*\))?=(.*)", line)
+        attribute = re.match(r"\s*A: (?:android:|http://schemas\.android\.com/apk/res/android:)([\w]+)(?:\([^)]*\))?=(.*)", line)
         if attribute and current is not None:
             raw = attribute.group(2).strip()
             quoted = re.match(r'"([^"]*)"', raw)
@@ -137,8 +137,8 @@ def verify(apk: Path, sdk: Path, abi: str, source_revision: str) -> dict:
     require(package and package.group(1) == APP_ID and package.group(3) == version, "APK identity/version differs from Windows release")
     require(package.group(2).isdigit() and int(package.group(2)) > 0, "Invalid version code")
     require("application-debuggable" not in badging, "Debuggable APK refused")
-    require(re.search(r"sdkVersion:'26'", badging), "Unexpected minimum Android SDK")
-    require(re.search(r"targetSdkVersion:'36'", badging), "Unexpected target Android SDK")
+    require(re.search(r"^(?:minSdkVersion|sdkVersion):'26'[ \t]*$", badging, re.MULTILINE), "Unexpected minimum Android SDK")
+    require(re.search(r"^targetSdkVersion:'36'[ \t]*$", badging, re.MULTILINE), "Unexpected target Android SDK")
     permissions = set(re.findall(r"uses-permission(?:-sdk-\d+)?: name='([^']+)'", badging))
     require(permissions <= {"android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE"}, "Unexpected Android permission")
     tree = run([tool("aapt2"), "dump", "xmltree", str(apk), "--file", "AndroidManifest.xml"])
