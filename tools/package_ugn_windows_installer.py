@@ -122,11 +122,15 @@ def main():
     require(actual - expected <= {'server.log', 'client.log'}, 'Unexpected files in original exporter cache')
     copy_verified(args.exporters / 'manifest.json', payload / 'exporters/manifest.json', digest(args.exporters / 'manifest.json'))
     physical(payload / 'README.txt').write_text(
-        'UGN Worlds - Windows development preview 2\nDeveloped by UGN Studios\n\n'
+        'UGN Worlds - Windows development preview 3\nDeveloped by UGN Studios\n\n'
         'Open UGN Worlds Launcher from the Start menu or desktop.\n'
         'On a new PC, choose Set up UGN Worlds, sign in through the unchanged compatibility\n'
-        'provider, close its window, then choose Finish online setup. Internet access and\n'
-        'Minecraft: Java Edition ownership are required by the inherited compatible runtime.\n'
+        'provider, close its window, then choose Finish online setup.\n'
+        'Existing compatible game files are detected automatically. Use Detect game files\n'
+        'or Browse game folder for custom installs. Verified local files are reused;\n'
+        'the provider obtains missing files without changing the original installation.\n'
+        'Minecraft: Java Edition ownership is required by the inherited compatible runtime.\n'
+        'Internet access is needed for account setup and any missing files.\n'
         'Licensed resources and managed Java are obtained privately on your PC.\n'
         'Play UGN Worlds opens the normal authenticated title with Multiplayer enabled.\n'
         'Join UGN server connects to play.universalgaming.us. Local preview is separately\n'
@@ -177,8 +181,8 @@ def main():
         target.write(struct.pack('<QQ', offset, physical(archive).stat().st_size))
         target.write(bytes.fromhex(digest(archive)))
         target.write(MAGIC)
-    metadata = {'version': '0.1.0-preview.2', 'platform': 'windows-x64', 'filename': FILENAME,
-                'download_url': 'https://github.com/Universal-Gaming/UGN-Launcher/releases/download/ugn-worlds-preview-2-20261215/' + FILENAME,
+    metadata = {'version': '0.1.0-preview.3', 'platform': 'windows-x64', 'filename': FILENAME,
+                'download_url': 'https://github.com/Universal-Gaming/UGN-Launcher/releases/download/ugn-worlds-preview-3-20261215/' + FILENAME,
                 'sha256': digest(setup), 'bytes': physical(setup).stat().st_size, 'source_revision': revision,
                 'source_url': 'https://github.com/Universal-Gaming/UGN-Worlds/tree/' + revision,
                 'unsigned': True, 'payload_files': len(files), 'private_resources_included': False}

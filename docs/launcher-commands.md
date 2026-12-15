@@ -6,6 +6,16 @@ Every command of `horizon-launcher`, and the tool `horizon-launcher mcp` offers 
 
 With No AI on, `mcp` and `agent-config` are hidden and refuse; every other command stays. See [agent-control.md](agent-control.md#no-ai).
 
+## `horizon-launcher game-files`
+
+Detect compatible existing game files without signing in or downloading.
+
+    horizon-launcher game-files
+
+- `--folder`: Validate and remember a custom game folder (public path metadata only)
+
+MCP: `game_files`.
+
 ## `horizon-launcher completions`
 
 Write a shell completion script to stdout.

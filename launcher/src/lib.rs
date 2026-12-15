@@ -45,6 +45,7 @@ pub mod native_fit;
 pub mod native_mods;
 pub mod native_status;
 pub mod nightly;
+pub mod online_files;
 pub mod online_provider;
 pub mod online_setup;
 pub mod other_launchers;

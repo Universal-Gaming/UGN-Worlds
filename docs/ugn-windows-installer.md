@@ -23,10 +23,15 @@ This remains an unsigned development preview.
    provider using an account that owns Minecraft: Java Edition, then close that
    provider window. The inherited compatible runtime requires this separate
    account; UGN's own Microsoft profile is not an ownership entitlement.
-3. Choose **Finish online setup**. The provider validates ownership, obtains
-   licensed resources and any required managed Java runtime for this player, and
-   prepares the pinned UGN game. Downloads can take time; failures can be retried.
-4. Choose **Play UGN Worlds** to open the normal title with Singleplayer and
+3. Existing compatible game files are detected automatically. **Detect game files**
+   checks again; **Browse game folder** selects a custom location. The status shows
+   what was found and whether files are incomplete. Finding files does not prove
+   ownership. Compatible prepared UGN resources and hash-verified Minecraft Java
+   26.3 files can be reused; other versions are not treated as ready.
+4. Choose **Finish online setup**. The provider validates ownership, reuses verified
+   local files, obtains missing resources and any required managed Java runtime,
+   and prepares the pinned UGN game. Downloads can take time; failures can be retried.
+5. Choose **Play UGN Worlds** to open the normal title with Singleplayer and
    Multiplayer. **Join UGN server** connects directly to `play.universalgaming.us`.
 
 **Play local preview** remains a separate, optional single-player development
@@ -40,6 +45,17 @@ The provider handles normal Microsoft account sign-in, refresh and ownership
 checks. No provider application ID or credentials are copied into UGN. UGN's
 independent Microsoft PKCE identity remains separate. No game-server access
 controls are weakened or changed.
+
+Detection reads known installation locations and validated custom folders. It
+does not scan entire drives, run programs from discovered folders, or copy accounts
+or worlds. Original installations remain unchanged. Compatible partial installs
+can supply verified files while missing or damaged ones are obtained normally.
+Prepared-resource reuse excludes the cache bound to an older installation path.
+Only public folder-selection metadata is saved in the online profile.
+
+For read-only diagnostics, run `horizon-launcher.exe --json game-files`.
+`game-files --folder PATH` validates and remembers a custom folder. Neither
+command signs in or grants online access.
 
 ## Packaging and source
 

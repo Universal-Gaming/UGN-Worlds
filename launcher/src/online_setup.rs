@@ -8,6 +8,9 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+pub(crate) mod cache_reuse;
+mod resource_reuse;
+
 const BASE: &str = "nightly-2026-12-13-7ec3f5b";
 const INSTANCE_NAME: &str = "UGN Worlds Online";
 const LIMIT: u64 = 1024 * 1024;
@@ -404,11 +407,49 @@ pub fn finish(log: impl Fn(String)) -> Result<(), String> {
         &["instance", "version", &instance, &imported],
         tr("Pin the UGN online instance"),
     )?;
-    log(tr("Preparing your licensed resources. The provider checks ownership and downloads any required managed Java runtime.").into());
-    setup.run(
-        &["prepare", "--version", &imported, "--download"],
-        tr("Prepare licensed game resources; check sign-in and network access, then retry"),
-    )?;
+    log(tr("Detecting compatible game files already on this PC…").into());
+    let detected = crate::online_files::detect()?;
+    let imported_root = setup.profile.join("data/launcher/versions").join(&imported);
+    let reused = if let Some(resources) = detected.prepared() {
+        log(tr(
+            "Reusing compatible prepared UGN resources. The original installation stays unchanged.",
+        )
+        .into());
+        resource_reuse::reuse(&resources, &imported_root)?
+    } else {
+        false
+    };
+    if !reused {
+        if let Some(minecraft) = detected.preferred_minecraft() {
+            let lock: Value = serde_json::from_reader(
+                File::open(setup.root.join("research-lock.json"))
+                    .map_err(|_| tr("A required UGN setup file cannot be read.").to_string())?,
+            )
+            .map_err(|_| tr("A required UGN setup file cannot be read.").to_string())?;
+            let pins = crate::sources::Pins::read(&lock)
+                .ok_or_else(|| tr("A required UGN setup file cannot be read.").to_string())?;
+            let accepted_indexes: Vec<String> = lock
+                .pointer("/minecraft/accepted_asset_index_sha1")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect();
+            cache_reuse::seed(
+                &minecraft,
+                &setup.profile.join("data/launcher/minecraft"),
+                &pins,
+                &accepted_indexes,
+                &log,
+            )?;
+        }
+        log(tr("Preparing your licensed resources. Existing matching files are reused; the provider obtains only missing files and any required Java runtime.").into());
+        setup.run(
+            &["prepare", "--version", &imported, "--download"],
+            tr("Prepare licensed game resources; check sign-in and network access, then retry"),
+        )?;
+    }
     setup.no_other_games(false)?;
     let path = config_path().unwrap();
     let value = json!({"version":1, "provider":setup.provider, "provider_sha256":crate::online_provider::PROVIDER_SHA256,

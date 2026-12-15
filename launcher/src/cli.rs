@@ -699,6 +699,12 @@ impl SourceArg {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Detect compatible existing game files without signing in or downloading
+    GameFiles {
+        /// Validate and remember a custom game folder (public path metadata only)
+        #[arg(long)]
+        folder: Option<PathBuf>,
+    },
     /// Write a shell completion script to stdout
     Completions { shell: clap_complete::Shell },
     /// List Horizon releases, or the installed versions
@@ -1254,6 +1260,27 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
         }
     }
     match command {
+        Cmd::GameFiles { folder } => {
+            let detected = match folder {
+                Some(folder) => horizon_launcher::online_files::select_folder(&folder)?,
+                None => horizon_launcher::online_files::detect()?,
+            };
+            if as_json {
+                json(serde_json::json!({
+                    "message": detected.message(),
+                    "source": detected.source(),
+                    "minecraft": detected.preferred_minecraft(),
+                    "prepared_resources": detected.prepared(),
+                    "candidate_count": detected.candidates.len(),
+                    "ownership_verified": false,
+                }));
+            } else {
+                println!("{}", detected.message());
+                if let Some(folder) = detected.folder() {
+                    println!("{}", folder.display());
+                }
+            }
+        }
         Cmd::Completions { shell } => {
             clap_complete::generate(
                 shell,
