@@ -2,14 +2,27 @@
 
 This app integrates the existing Rust UGN Worlds game with a branded Android
 launcher. Read the [current port status](../docs/ugn-android-port-status.md) before
-treating a build as tested. Native linking, signed APK inspection, Android runtime
-testing and website publication are still pending for the first Android build.
+treating a build as tested. The real ARM64 game has compiled and linked, and its
+signed APK passes static package inspection. Full Android lint reports 0 errors
+and 11 reviewed warnings; all 13 host tests and source boundary/range scans pass.
+Runtime/emulator, gameplay, interactive login/server and physical Galaxy Z Fold7
+tests remain pending. The x86_64 QA build is compiling; the emulator is unbooted.
+Website publication and live download verification are also pending.
 
 The release app ID is `com.ugnstudios.worlds`, ARM64 ABI `arm64-v8a`, minimum
 Android API 26, target/compile API 36. Its version comes from
 `packaging/ugn-worlds-version.txt`, shared with Windows. The current
 `0.1.0-preview.4` maps to Android versionCode 10004; later updates must increase
 versionCode and retain the signing identity.
+
+The inspected APK is `dist/android-preview4/UGN-Worlds-Android-arm64-v8a.apk`,
+152,387,504 bytes, SHA-256
+`4e3f78fbebd5ed86a792fa04f71410bf9f2e4f9355c55d90e8b85fd30774dc4d`.
+Source is pushed on `codex/ugn-worlds-android-20261215` at
+[`fa5041b618d53920ccd5e0931afbcb982d3e4678`](https://github.com/Universal-Gaming/UGN-Worlds/tree/fa5041b618d53920ccd5e0931afbcb982d3e4678).
+The signing certificate is specified below; the status document records exact
+native/JNI/app build provenance. Package inspection retains
+`runtime_verified=false` until genuine Android tests are observed.
 
 ## Build and test on Windows
 
@@ -94,10 +107,15 @@ placeholders refer to the owner's private files, outside public downloads:
 python tools/android/export_resources.py --source "$env:UGN_PREPARED_RESOURCES" --out "$env:UGN_PRIVATE_RESOURCE_ZIP"
 ```
 
-Copy that ZIP to the Android device and choose **Import game resources** in the
-app's system file picker. The app validates the pinned manifests, core checksums
-and archive bounds before replacing its resource folder; saves and account
-storage are separate. Do not upload the ZIP, licensed jars/prepared assets,
+Copy that ZIP privately to the Android device's **Downloads** folder, for example
+over USB in file-transfer mode. Open the app, choose **Import game files**,
+and select the ZIP from Downloads in the system file picker. Wait for validation
+to finish before starting the game. This is the implemented transfer flow;
+physical transfer/import and game launch still need Android testing.
+
+The app validates pinned manifests, core checksums and archive bounds before
+replacing its resource folder; saves and account storage are separate. Do not
+upload the ZIP, licensed jars/prepared assets,
 worlds or account files to GitHub, UGN-Launcher or a public release. The public
 APK contains the native game and launcher, not the player's licensed resources.
 
