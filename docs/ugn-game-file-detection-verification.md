@@ -77,3 +77,20 @@ Fresh-player interactive consent, a complete first-time licensed-resource
 download and a Microsoft runtime installation requiring UAC remain player-driven
 steps. These checks do not establish production readiness or compatibility with
 unpinned game versions. This remains an unsigned development preview.
+
+## Published delivery
+
+The Preview 3 release is public in `Universal-Gaming/UGN-Launcher` at tag
+`ugn-worlds-preview-3-20261215`. All four uploaded release assets matched their
+local hashes and sizes. The installer is 328,958,759 bytes with SHA-256
+`08fa7f4ea995adb8b062b0cf1d444c91ad2e90cf727cf37e5c9c64bb2dff7b1f`.
+The tracked-source archive points to launcher commit
+`4a81cd698ff475186f13dabb8084fc5839ec8035`.
+
+The authorized website update is commit
+`6307dd112e50e5abe9a3e424a113d97a4e01ec14` on `UGN-Launcher/main`.
+GitHub Pages reported this commit built successfully. The live download metadata
+reported Preview 3 and the matching installer and source archive. Headless
+desktop and mobile functional checks against the live website both passed with
+no browser errors. Local evidence is in the ignored
+`artifacts/ugn-launcher-site-v3-live-evidence/report.json` in the parent workspace.
