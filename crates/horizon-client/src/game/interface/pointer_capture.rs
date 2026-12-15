@@ -324,9 +324,11 @@ impl Game<'_> {
     }
     /// The game's pointer grab leaves the system pointer where the person at the computer has
     /// it: a genuinely hidden `--offscreen` run, an agent's window no one has clicked yet, or a
-    /// scripted run, which plays the game while the person may be using the computer.
+    /// scripted run, which plays the game while the person may be using the computer. Android
+    /// owns its touch surface internally: winit cannot grab a system pointer there.
     pub(super) fn internal_grab(&self) -> bool {
-        (self.options.offscreen && !self.split_window)
+        cfg!(target_os = "android")
+            || (self.options.offscreen && !self.split_window)
             || self.unclaimed_window
             || self.scripted_run()
     }
