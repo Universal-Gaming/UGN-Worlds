@@ -1,3 +1,15 @@
+# UGN Worlds Launcher - Preview 1
+
+Developed by UGN Studios. This fork launches the local UGN Worlds client supplied with the package or compiled in this checkout. It never downloads a Horizon client or self-update. Automatic UGN updates are unavailable until a UGN signing authority and verified releases are configured.
+
+For a portable build, put `UGN-Worlds-Launcher.exe`, `UGN-Worlds.exe` (or the compatible internal `horizon-client.exe`), the resource preparation tools, and `research-lock.json` together. From a checkout, the launcher detects `target/fast/horizon-client.exe` and `target/release/horizon-client.exe`. `UGN_WORLDS_ROOT` can select another complete build folder. The game uses the existing pinned resource preparation system in that folder.
+
+Microsoft sign-in, Minecraft Java ownership verification, official Mojang downloads and resource integrity checks remain in the existing implementation. Sign-in occurs in Microsoft's browser flow; passwords and tokens must never be entered in chat. Settings, worlds and launcher accounts use dedicated `ugn-worlds` and `ugn-worlds-launcher` data folders. The Windows Credential Manager service is also isolated from Horizon. Internal `HORIZON_*` overrides remain compatible for automation. Preview telemetry uploads and the upstream player-count ping are disabled.
+
+Minecraft resources and account secrets are private local data and are excluded from public distributions. The original Horizon launcher implementation and contributors retain their licenses and credits; the upstream feature reference follows. Features described below require verification on the packaged UGN preview before being treated as release claims.
+
+---
+
 # Horizon launcher
 
 A small desktop app that installs Horizon builds, prepares them from your own copy of

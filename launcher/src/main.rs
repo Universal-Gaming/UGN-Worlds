@@ -707,8 +707,8 @@ fn page_after_startup(page: Page, data_folder_failed: bool) -> Page {
 fn menus() -> Vec<Menu> {
     vec![
         Menu {
-            name: "Horizon Launcher".into(),
-            items: vec![MenuItem::action(tr("Quit Horizon Launcher"), Quit)],
+            name: "UGN Worlds Launcher".into(),
+            items: vec![MenuItem::action(tr("Quit UGN Worlds Launcher"), Quit)],
             disabled: false,
         },
         Menu {
@@ -815,7 +815,7 @@ mod tests {
             &installed,
             None,
             &[],
-            &["Horizon"],
+            &["UGN Worlds"],
             "v0.2.97"
         ));
         assert!(super::removable(&installed, None, &[], &[], "v0.2.97"));
@@ -825,21 +825,21 @@ mod tests {
     fn a_press_on_a_sidebar_row_opens_its_menu_or_closes_it() {
         let open = |id: &str| Some((id.to_string(), false));
         assert_eq!(
-            super::row_menu_after_press(None, "Horizon"),
-            open("Horizon")
+            super::row_menu_after_press(None, "UGN Worlds"),
+            open("UGN Worlds")
         );
         assert_eq!(
-            super::row_menu_after_press(open("Other"), "Horizon"),
-            open("Horizon")
+            super::row_menu_after_press(open("Other"), "UGN Worlds"),
+            open("UGN Worlds")
         );
         assert_eq!(
-            super::row_menu_after_press(open("Horizon"), "Horizon"),
+            super::row_menu_after_press(open("UGN Worlds"), "UGN Worlds"),
             None
         );
         // A Delete… already pressed on another row does not carry over.
         assert_eq!(
-            super::row_menu_after_press(Some(("Other".into(), true)), "Horizon"),
-            open("Horizon")
+            super::row_menu_after_press(Some(("Other".into(), true)), "UGN Worlds"),
+            open("UGN Worlds")
         );
     }
 
@@ -852,7 +852,7 @@ mod tests {
         assert_eq!(
             super::row_menu_after_press_closed(
                 None,
-                Some((at_other, "Horizon".to_string())),
+                Some((at_other, "UGN Worlds".to_string())),
                 Some(at_other),
                 "Other",
             ),
@@ -867,9 +867,9 @@ mod tests {
         assert_eq!(
             super::row_menu_after_press_closed(
                 None,
-                Some((at_horizon, "Horizon".to_string())),
+                Some((at_horizon, "UGN Worlds".to_string())),
                 Some(at_horizon),
-                "Horizon",
+                "UGN Worlds",
             ),
             None
         );
@@ -882,16 +882,21 @@ mod tests {
         // and its record sits at that empty position.
         let at_empty = point(px(200.), px(20.));
         let at_horizon = point(px(10.), px(20.));
-        let closed = Some((at_empty, "Horizon".to_string()));
+        let closed = Some((at_empty, "UGN Worlds".to_string()));
         // The next press, on Horizon's row at its own position, is new: it opens.
         assert_eq!(
-            super::row_menu_after_press_closed(None, closed.clone(), Some(at_horizon), "Horizon",),
-            Some(("Horizon".to_string(), false))
+            super::row_menu_after_press_closed(
+                None,
+                closed.clone(),
+                Some(at_horizon),
+                "UGN Worlds",
+            ),
+            Some(("UGN Worlds".to_string(), false))
         );
         // A keyboard click has no press position, so it toggles as before too.
         assert_eq!(
-            super::row_menu_after_press_closed(None, closed, None, "Horizon"),
-            Some(("Horizon".to_string(), false))
+            super::row_menu_after_press_closed(None, closed, None, "UGN Worlds"),
+            Some(("UGN Worlds".to_string(), false))
         );
     }
 
@@ -1038,7 +1043,7 @@ mod tests {
             java: None,
         };
         let instances = [
-            make("inst-1", "Horizon", Kind::Default),
+            make("inst-1", "UGN Worlds", Kind::Default),
             make("inst-2", "Latest", Kind::Own),
             make("blank", "   ", Kind::Own),
             make("port:cool-pack", "Cool Pack", Kind::Port),
@@ -1047,7 +1052,7 @@ mod tests {
 
         assert_eq!(
             other_game_info(&instances, Some("inst-1")),
-            (Some("Horizon"), true)
+            (Some("UGN Worlds"), true)
         );
         assert_eq!(
             other_game_info(&instances, Some("inst-2")),
@@ -1071,8 +1076,8 @@ mod tests {
         assert_eq!(other_game_info(&instances, None), (None, false));
 
         assert_eq!(
-            other_game_label(RowPhase::Running, Some("Horizon")),
-            "Horizon is running"
+            other_game_label(RowPhase::Running, Some("UGN Worlds")),
+            "UGN Worlds is running"
         );
         assert_eq!(
             other_game_label(RowPhase::Running, Some("   ")),
@@ -1083,8 +1088,8 @@ mod tests {
             "Another instance is running"
         );
         assert_eq!(
-            other_game_label(RowPhase::Starting, Some("Horizon")),
-            "Horizon is starting"
+            other_game_label(RowPhase::Starting, Some("UGN Worlds")),
+            "UGN Worlds is starting"
         );
         assert_eq!(
             other_game_label(RowPhase::Starting, None),
@@ -1125,10 +1130,10 @@ mod tests {
     #[test]
     fn the_app_menu_has_quit() {
         let menus = super::menus();
-        assert_eq!(menus[0].name, "Horizon Launcher");
+        assert_eq!(menus[0].name, "UGN Worlds Launcher");
         assert!(matches!(
             &menus[0].items[0],
-            gpui::MenuItem::Action { name, .. } if name == "Quit Horizon Launcher"
+            gpui::MenuItem::Action { name, .. } if name == "Quit UGN Worlds Launcher"
         ));
     }
 

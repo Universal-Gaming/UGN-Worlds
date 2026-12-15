@@ -458,5 +458,5 @@ fn only_horizon_server_tasks_are_background_servers() {
 #[test]
 fn a_server_command_refuses_the_game_home() {
     let refused = command(&crate::backend::game_home(), &["status"]).unwrap_err();
-    assert!(refused.contains("Horizon"), "{refused}");
+    assert!(refused.contains("UGN Worlds"), "{refused}");
 }

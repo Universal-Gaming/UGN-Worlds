@@ -202,10 +202,11 @@ fn a_typed_colour_is_worn_as_is_and_survives_settings_json() {
 #[test]
 fn each_theme_brings_back_its_own_accent() {
     let mut kept = std::collections::BTreeMap::new();
-    assert_eq!(starting_accent(None, &kept), Accent::VIOLET);
+    assert_eq!(starting_accent(None, &kept).rgb(), 0x7c3aed);
     assert_eq!(starting_accent(Some("sunrise"), &kept).rgb(), 0xc2366f);
     kept.insert("sunrise".to_string(), Accent::TEAL);
     kept.insert(HORIZON.to_string(), Accent::PINK);
+    kept.insert(UGN_COSMIC.id.to_string(), Accent::PINK);
     assert_eq!(starting_accent(Some("sunrise"), &kept), Accent::TEAL);
     assert_eq!(starting_accent(None, &kept), Accent::PINK);
     // A theme this launcher doesn't know is Horizon's own.

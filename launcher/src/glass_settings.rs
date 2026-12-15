@@ -102,8 +102,6 @@ fn search(query: &str) -> Vec<(usize, Option<&'static str>)> {
 
 /// What `settings_page` builds before it knows which look draws it.
 pub(super) struct Built {
-    pub install: Stateful<Div>,
-    pub prune: Stateful<Div>,
     pub menu_entry: Stateful<Div>,
     pub horizon: String,
     pub horizon_action: Option<AnyElement>,
@@ -591,7 +589,7 @@ impl Launcher {
             .gap(px(8.))
             .child(tile(
                 self.horizon_mark(42.),
-                "Horizon".into(),
+                "UGN Worlds".into(),
                 installed.unwrap_or_else(|| tr("Nightly").to_string()),
                 div()
                     .flex()
@@ -619,23 +617,9 @@ impl Launcher {
             .child(self.update_tiles(b.horizon, b.horizon_action, b.launcher, b.launcher_action))
             .child(index_row(
                 0,
-                tr("Install new versions automatically"),
-                note("Your selected version only changes if you were playing the newest one."),
-                Some(b.install.into_any_element()),
-                &t,
-            ))
-            .child(index_row(
-                0,
-                tr("Delete old versions automatically"),
-                Some(
-                    div()
-                        .child(trf(
-                            "Keeps the {count} newest, the one in use and the ones your instances use. Deleted versions install again from the Versions page.",
-                            &[("count", &self.settings.keep_newest().to_string())],
-                        ))
-                        .into_any_element(),
-                ),
-                Some(b.prune.into_any_element()),
+                tr("Preview updates"),
+                note("Install a newer UGN Worlds package manually. Preview 1 has no automatic update service; worlds stay in the separate game folder."),
+                None,
                 &t,
             ));
         // No light or dark to pick: each theme is one look.
@@ -669,6 +653,15 @@ impl Launcher {
         };
         let about = section(9)
             .child(self.version_row(&t))
+            .child(index_row(
+                0,
+                tr("Developed by UGN Studios"),
+                note("UGN Worlds Preview 1. Based on Horizon, by the Horizon Team and contributors. LGPL-3.0-or-later; earlier MIT code and third-party licenses remain included."),
+                Some(button("ugn-source-credits", "Source and credits", Kind::Secondary, &t)
+                    .on_click(|_, _, cx| cx.open_url(horizon_addresses::UGN_PREVIEW_SOURCE))
+                    .into_any_element()),
+                &t,
+            ))
             .child(self.location_row(0, cx).mb(px(0.)))
             .child(index_row(
                 0,
@@ -694,7 +687,7 @@ impl Launcher {
                     0,
                     tr("Applications menu"),
                     note(if self.settings.desktop_entry() {
-                        "Horizon and its icon are in your desktop's menu."
+                        "UGN Worlds and its icon are in your desktop's menu."
                     } else {
                         "Not in your desktop's menu."
                     }),

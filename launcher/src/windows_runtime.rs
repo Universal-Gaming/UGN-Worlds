@@ -90,7 +90,7 @@ fn plain_directory(path: &Path) -> io::Result<()> {
     Ok(())
 }
 
-fn stage(source: &Path, slot: &Path) -> io::Result<Guard> {
+pub(crate) fn stage(source: &Path, slot: &Path) -> io::Result<Guard> {
     plain_directory(slot)?;
     let lock = fs::OpenOptions::new()
         .read(true)
@@ -99,19 +99,20 @@ fn stage(source: &Path, slot: &Path) -> io::Result<Guard> {
         .truncate(false)
         .open(slot.join("run.lock"))?;
     lock.try_lock().map_err(io::Error::other)?;
+    let image =
+        crate::preview::client_in(source).unwrap_or_else(|| source.join(crate::backend::CLIENT));
+    let runtime_source = image.parent().unwrap_or(source);
+    let preview_layout = source.join("research-lock.json").is_file();
     // Retain the original exe's protection against deletion/rebuild while playing.
     let source_file = fs::OpenOptions::new()
         .read(true)
         .share_mode(1)
-        .open(source.join(crate::backend::CLIENT))?;
+        .open(&image)?;
     let game = slot.join("game");
     plain_directory(&game)?;
     // Windows refuses this write while an orphaned game still executes the old binary,
     // even if its launcher (and thus the advisory lock) has already exited.
-    fs::copy(
-        source.join(crate::backend::CLIENT),
-        game.join(crate::backend::CLIENT),
-    )?;
+    fs::copy(&image, game.join(crate::backend::CLIENT))?;
     for entry in fs::read_dir(&game)? {
         let entry = entry?;
         if entry.file_name() == crate::backend::CLIENT {
@@ -123,11 +124,25 @@ fn stage(source: &Path, slot: &Path) -> io::Result<Guard> {
             fs::remove_file(entry.path())?;
         }
     }
-    // Runtime files (DLLs, native-data and native-mods.json) stay beside the exe.
+    // Runtime files (DLLs, native data, module metadata and the WASM standard library)
+    // stay beside the exe.
     // --resources still names the installed version's own resources.
-    for entry in fs::read_dir(source)? {
+    for entry in fs::read_dir(runtime_source)? {
         let entry = entry?;
         let name = entry.file_name();
+        if preview_layout
+            && !name.eq_ignore_ascii_case("native-data")
+            && !name.eq_ignore_ascii_case("native-mods.json")
+            && !name.eq_ignore_ascii_case("horizon-wasm-std.wasm")
+            && !entry
+                .path()
+                .extension()
+                .is_some_and(|extension| extension.eq_ignore_ascii_case("dll"))
+        {
+            // A checkout also contains .git, deps, build outputs and source files.
+            // Only the runtime payload belongs beside the staged game executable.
+            continue;
+        }
         // A lease registry stays in the launcher's data folder: the game reads the nearest one
         // above it, and a copy in the slot would hide the one the launcher registered it in.
         // Windows folder names ignore case, so `Run-Leases` is that folder too.
@@ -146,6 +161,8 @@ fn stage(source: &Path, slot: &Path) -> io::Result<Guard> {
             fs::copy(entry.path(), to)?;
         }
     }
+    // A standalone game leases this staged unit only after its payload is complete.
+    horizon_platform::mod_package::runtime_leases::write_completion(&game)?;
     fs::write(
         slot.join("source.json"),
         serde_json::to_vec(&fs::canonicalize(source)?)?,

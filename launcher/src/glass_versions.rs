@@ -65,6 +65,9 @@ impl Launcher {
     /// update came out the same day, [`horizon_launcher::nightly::same_day_time`]), for any screen
     /// that names it; the tag itself otherwise.
     pub(crate) fn version_name(&self, tag: &str) -> String {
+        if tag == horizon_launcher::preview::TAG {
+            return tr("Preview 1 - v0.1.0").to_owned();
+        }
         match horizon_launcher::nightly::published(tag) {
             Some((date, time)) => trf(
                 "{date} update",
@@ -118,35 +121,16 @@ impl Launcher {
         cx: &mut Context<Self>,
     ) -> Div {
         let t = self.theme;
-        let auto = switch("versions-auto-install", self.settings.auto_install(), &t).on_click(
-            cx.listener(|this, _: &ClickEvent, _, cx| {
-                this.settings.install_new_versions = Some(!this.settings.auto_install());
-                this.save_settings();
-                if this.settings.auto_install() {
-                    this.install_update();
-                }
-                cx.notify();
-            }),
-        );
         let wide = self.window_width >= crate::glass_home::SIDE_BY_SIDE;
         let page_title = ui::page_head(
             tr("Versions"),
-            tr(
-                "Horizon's Nightly builds, newest first. Your worlds live in the game \
-                folder, so removing a version never touches them.",
-            ),
+            tr("The UGN Worlds client supplied with this preview. Worlds live in the separate game folder. Install a newer UGN package manually to update."),
         )
         .mb_0();
-        let auto_switch = div()
-            .flex()
-            .flex_none()
-            .items_center()
-            .gap(px(12.))
-            .child(
-                ui::text(14., FontWeight::NORMAL, 0.85)
-                    .child(tr("Install new versions automatically")),
-            )
-            .child(auto);
+        let auto_switch = div().child(
+            ui::text(13., FontWeight::NORMAL, ink::QUIET)
+                .child(tr("Preview 1 - manual package updates")),
+        );
         let head = if wide {
             div()
                 .flex()
@@ -299,7 +283,7 @@ impl Launcher {
             }
             Load::Ready(r) if r.is_empty() => {
                 return page.child(state_card(
-                    tr("Horizon's version list came back empty.").into(),
+                    tr("The UGN Worlds preview version list is empty.").into(),
                     true,
                     cx,
                 ));

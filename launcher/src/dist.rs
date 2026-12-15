@@ -19,6 +19,10 @@ const STALE_DAYS: u64 = 14;
 /// The bases lists are first fetched from: [`DIST_VAR`], else `DIST_BASES`. An invalid value is
 /// refused, never replaced by the default.
 pub fn built_in_bases() -> Result<Vec<String>, String> {
+    if crate::preview::LOCAL_ONLY {
+        // This fork deliberately inherits no Horizon distribution authority.
+        return Err(crate::i18n::tr("Preview 1 updates are supplied as UGN Worlds packages. Automatic update downloads are unavailable.").into());
+    }
     bases_from(std::env::var_os(DIST_VAR).as_deref())
 }
 

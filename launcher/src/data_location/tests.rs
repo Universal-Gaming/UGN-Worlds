@@ -1327,7 +1327,7 @@ fn unit_tests_never_resolve_the_real_profile() {
 fn windows_moves_unicode_and_spaced_data_with_a_physical_ascii_build_folder() {
     for build in ["build", "launcher", "launcher/native-build"] {
         let f = Fixture::new(build);
-        let missing = f.temp.0.join("My Games").join("Horizon");
+        let missing = f.temp.0.join("My Games").join("UGN Worlds");
         let existing = f.temp.0.join("Users/Ирина/AppData/Local/Horizon");
         let ordinary = f.temp.0.join("Horizon_Data-2");
         fs::create_dir_all(&existing).unwrap();

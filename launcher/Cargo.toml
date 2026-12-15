@@ -1,9 +1,9 @@
 [package]
 name = "horizon-launcher"
-version = "0.2.0"
+version = "0.1.0"
 edition = "2021"
 license = "LGPL-3.0-or-later"
-description = "Downloads, prepares and starts Horizon builds"
+description = "UGN Worlds Preview 1 launcher by UGN Studios"
 
 [workspace]
 

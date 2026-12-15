@@ -424,7 +424,7 @@ impl Setup {
             .flex()
             .flex_col()
             .gap(px(18.))
-            .child(text(night::DISPLAY, c(n.ink)).child(tr("Horizon Launcher")))
+            .child(text(night::DISPLAY, c(n.ink)).child(tr("UGN Worlds Launcher")))
             .child(body)
     }
 }

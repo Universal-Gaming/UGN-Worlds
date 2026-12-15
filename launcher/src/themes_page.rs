@@ -106,7 +106,7 @@ impl Launcher {
         let current = themes::theme(self.settings.theme.as_deref()).map(|th| th.id);
         let mut options: Vec<(Option<&'static str>, &'static str, &'static str, Night)> = vec![(
             None,
-            "Horizon",
+            "UGN Worlds",
             themes::HORIZON_DESCRIPTION,
             theme::night::NIGHT,
         )];

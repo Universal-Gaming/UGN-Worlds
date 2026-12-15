@@ -136,7 +136,7 @@ fn existing_worlds_stay_where_they_are_and_every_folder_becomes_an_instance() {
     let all = list_in(&home, &data);
     let ids: Vec<&str> = all.iter().map(|i| i.id.as_str()).collect();
     assert_eq!(ids, [DEFAULT, "pack:cozy", "port:small-pack"]);
-    assert_eq!(all[0].name, "Horizon");
+    assert_eq!(all[0].name, "UGN Worlds");
     assert_eq!(all[0].home, home);
     assert_eq!(all[1].home, home.join("horizon-packs/cozy/home"));
     assert_eq!(all[2].name, "Small Pack");
@@ -378,7 +378,7 @@ fn use_version_pins_only_the_selected_horizon_instance_and_newest_clears_it() {
     assert_eq!(selected().resolve_version(None).unwrap(), NOV_22);
     assert!(backend::remove_version(NOV_22)
         .unwrap_err()
-        .contains("Horizon"));
+        .contains("UGN Worlds"));
     assert!(backend::version_dir(NOV_22)
         .join(backend::COMPLETE)
         .is_file());
@@ -995,7 +995,7 @@ fn switching_what_an_instance_plays_keeps_its_worlds_mods_and_settings() {
         [
             Unkept::Mods {
                 count: 2,
-                made_for: "Horizon".into()
+                made_for: "UGN Worlds".into()
             },
             Unkept::Worlds {
                 count: 1,
@@ -1139,8 +1139,8 @@ fn a_server_folder_at_or_inside_an_instance_is_refused_by_name() {
     fs::create_dir_all(&alpha).unwrap();
     let refuse = |path: &Path| refuse_server_path_in(path, &game, &data).unwrap_err();
     // The default instance is the game home itself, and a folder inside it.
-    assert!(refuse(&game).contains("Horizon"));
-    assert!(refuse(&game.join("saves/World/server")).contains("Horizon"));
+    assert!(refuse(&game).contains("UGN Worlds"));
+    assert!(refuse(&game.join("saves/World/server")).contains("UGN Worlds"));
     // An own instance, the folder itself and one not made yet inside it.
     assert!(refuse(&alpha).contains("alpha"));
     assert!(refuse(&alpha.join("mine")).contains("alpha"));
@@ -1175,7 +1175,7 @@ fn a_server_folder_through_a_link_to_an_instance_is_refused() {
     assert!(refuse(&root.join("alias")).contains("alpha"));
     // The leaf does not exist yet: the link in its existing parent gives it away.
     assert!(refuse(&root.join("alias/mine")).contains("alpha"));
-    assert!(refuse(&root.join("game-alias/mine")).contains("Horizon"));
+    assert!(refuse(&root.join("game-alias/mine")).contains("UGN Worlds"));
     assert_eq!(
         files(&alpha),
         before,

@@ -34,9 +34,7 @@ impl Launcher {
                 .flex()
                 .flex_col()
                 .gap(px(6.))
-                .child(tr(
-                    "While you play, the game tells Horizon you're playing, so the launcher can show how many people play right now. It's anonymous, it's on now, and you can turn it off here or in Settings.",
-                ))
+                .child(tr(telemetry::OPENING))
                 .child(
                     div()
                         .id("welcome-ping-detail")
@@ -60,9 +58,9 @@ impl Launcher {
                 );
             let ping = index_row(
                 0,
-                tr("Count me in as \"playing now\""),
+                tr("Local diagnostics"),
                 Some(detail.into_any_element()),
-                Some(self.ping_switch("welcome-ping", cx).into_any_element()),
+                None,
                 &t,
             );
             (rows, ping)
@@ -82,10 +80,10 @@ impl Launcher {
                     .text_size(px(28.))
                     .line_height(px(34.))
                     .text_color(white(ink::FULL))
-                    .child(tr("Make Horizon yours")),
+                    .child(tr("Make UGN Worlds yours")),
             )
             .child(ui::text(14., FontWeight::NORMAL, ink::BODY).child(tr(
-                "Pick a look to start with. The \"I'm playing\" ping is already on; you can turn it off below. You can change all of this later in Settings.",
+                "Pick a look to start with. You can change the appearance later in Settings.",
             )));
         let body = div()
             .id("welcome-body")
@@ -149,7 +147,7 @@ impl Launcher {
                     .gap(px(2.))
                     .children(self.installing.as_ref().map(|(_, p)| {
                         ui::tabular(ui::text(13., FontWeight::NORMAL, ink::BODY)).child(trf(
-                            "Installing Horizon… {percent}%",
+                            "Installing UGN Worlds… {percent}%",
                             &[(
                                 "percent",
                                 &((p.clamp(0., 1.) * 100.).round() as u32).to_string(),

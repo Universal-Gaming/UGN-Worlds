@@ -107,3 +107,16 @@ pub const HORIZON_MIXINS_SOURCE: &str =
 /// whose `sdk.json` names their build; a release's tag and file follow. `HORIZON_SDK_BASE`
 /// overrides it.
 pub const SDK_RELEASES: &str = "https://github.com/horizon-rust/horizon/releases/download";
+
+// UGN Worlds fork: product/community links. Preview 1 does not inherit an upstream
+// distribution service or signing authority.
+pub const UGN_GITHUB_REPO: &str = "Universal-Gaming/UGN-Worlds";
+pub const UGN_WEBSITE: &str = "https://universalgaming.us";
+pub const UGN_SOURCE: &str = "https://github.com/Universal-Gaming/UGN-Worlds";
+pub const UGN_PREVIEW_SOURCE: &str =
+    "https://github.com/Universal-Gaming/UGN-Worlds/tree/development/preview-1";
+pub const UGN_ISSUES: &str = "https://github.com/Universal-Gaming/UGN-Worlds/issues";
+pub const UGN_LAUNCHER_README: &str =
+    "https://github.com/Universal-Gaming/UGN-Worlds/tree/development/preview-1/launcher";
+pub const UGN_AGENT_DOCS: &str = "https://github.com/Universal-Gaming/UGN-Worlds/blob/development/preview-1/docs/agent-control.md";
+pub const UGN_COMMUNITY_DISCORD: &str = "https://discord.gg/t5j7dQwhzg";

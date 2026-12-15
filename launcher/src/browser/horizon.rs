@@ -393,7 +393,7 @@ pub const POLICY: &str = "https://playhorizon.dev/mods/policy";
 /// Whether the Horizon project made `p` (the mod policy's "Official": author Horizon, source in
 /// the horizon-rust organisation).
 pub fn official(p: &index::Project) -> bool {
-    p.authors == ["Horizon"] && p.source.starts_with("https://github.com/horizon-rust/")
+    p.authors == ["UGN Worlds"] && p.source.starts_with("https://github.com/horizon-rust/")
 }
 
 /// Whether the registry's project `id` is Horizon's own ([`official`]), by the index already read

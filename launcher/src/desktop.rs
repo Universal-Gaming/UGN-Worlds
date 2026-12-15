@@ -237,7 +237,7 @@ fn has_broken_percent_exec(entry: &str) -> bool {
             }
         }
     }
-    name == Some("Horizon")
+    name == Some("UGN Worlds")
         && exec.is_some_and(|e| {
             !e.starts_with(PERCENT_EXEC_PREFIX)
                 && unquote_exec_first_word(e).is_some_and(|argv0| argv0.contains('%'))

@@ -13,12 +13,21 @@ fn main() {
         }
     }
     let dir = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default();
-    let ico = format!("{dir}/../packaging/icons/horizon.ico");
+    let ico = format!("{dir}/../packaging/icons/ugn-worlds.ico");
     println!("cargo:rerun-if-changed={ico}");
     #[cfg(windows)]
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         let mut resource = winresource::WindowsResource::new();
         resource.set_icon(&ico);
+        resource.set("ProductName", "UGN Worlds Launcher");
+        resource.set("FileDescription", "UGN Worlds Launcher - Preview 1");
+        resource.set("CompanyName", "UGN Studios");
+        resource.set("ProductVersion", "0.1.0 - Preview 1");
+        resource.set("FileVersion", "0.1.0.0");
+        resource.set(
+            "LegalCopyright",
+            "UGN Studios; Horizon contributors. LGPL-3.0-or-later",
+        );
         if let Err(e) = resource.compile() {
             panic!("embedding {ico}: {e}");
         }

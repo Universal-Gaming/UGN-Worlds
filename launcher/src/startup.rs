@@ -53,6 +53,10 @@ pub(super) fn add_fonts(cx: &mut App) {
 }
 
 fn run_launcher() {
+    // This preview has no UGN telemetry or upstream update service. Set before workers start.
+    std::env::set_var("HORIZON_TELEMETRY_URL", "off");
+    std::env::set_var("HORIZON_NO_HEARTBEAT", "1");
+    std::env::set_var("HORIZON_LAUNCHER_NO_SELF_UPDATE", "1");
     // First, before any other thread reads the environment.
     horizon_launcher::update_handoff::take_min_restarted_env();
     horizon_platform::mod_package::holder::retain_capability();
@@ -145,7 +149,7 @@ fn run_launcher() {
                     titlebar: Some(titlebar::options()),
                     #[cfg(target_os = "linux")]
                     window_decorations: Some(gpui::WindowDecorations::Client),
-                    app_id: Some("horizon-launcher".into()),
+                    app_id: Some("ugn-worlds-launcher".into()),
                     // GPUI draws a window without focus at most every 33 ms to save energy. A
                     // benchmark's window often starts without it (KDE keeps focus from windows
                     // a background process opens), and it measures drawing, not that limit.

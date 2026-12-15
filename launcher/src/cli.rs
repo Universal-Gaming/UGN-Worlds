@@ -38,7 +38,7 @@ use std::process::Command;
 #[command(
     name = "horizon-launcher",
     version = backend::VERSION,
-    about = "Installs, prepares and starts Horizon. Without a subcommand, opens the window."
+    about = "UGN Worlds Preview 1: prepares and starts the bundled UGN Worlds client. Without a subcommand, opens the window."
 )]
 struct Cli {
     /// Print JSON instead of text, where a command has something to report
@@ -3981,7 +3981,7 @@ mod tests {
         assert!(instances::absorb_held_selection().is_ok());
         for argv in [
             vec!["horizon-launcher", "play"],
-            vec!["horizon-launcher", "play", "--instance", "Horizon"],
+            vec!["horizon-launcher", "play", "--instance", "UGN Worlds"],
         ] {
             let command = Cli::try_parse_from(argv).unwrap().command.unwrap();
             assert!(execute(command, false)

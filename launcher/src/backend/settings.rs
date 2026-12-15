@@ -459,11 +459,11 @@ impl Settings {
     }
     /// Whether new Horizon versions are installed automatically.
     pub fn auto_install(&self) -> bool {
-        self.install_new_versions.unwrap_or(true)
+        self.install_new_versions.unwrap_or(false)
     }
     /// Whether old versions are deleted after an install.
     pub fn auto_prune(&self) -> bool {
-        self.prune_old_versions.unwrap_or(true)
+        self.prune_old_versions.unwrap_or(false)
     }
     /// The plates' white as a fraction (0 to 0.16): [`glass`](Self::glass) in percent.
     pub fn glass_tint(&self) -> f32 {

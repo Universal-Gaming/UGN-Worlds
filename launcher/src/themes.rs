@@ -512,11 +512,48 @@ pub const TAIGA: Theme = Theme {
     look: Look::Painted,
 };
 
+/// UGN Studios' default cosmic palette; the existing painted sky provides restrained motion.
+pub const UGN_NIGHT: Night = Night {
+    sky: [0x080d20, 0x101329, 0x1b1640, 0x28194b, 0x38215c, 0x213958],
+    page: 0x080d20,
+    side: 0x0b1127,
+    card: 0x111b36,
+    card_hi: 0x192645,
+    accent: 0x7c3aed,
+    accent_hi: 0x22d3ee,
+    ink: 0xf1f5ff,
+    ink_soft: 0xc5cee7,
+    muted: 0x9aaaca,
+    art: SkyArt {
+        sun: [0xc4b5fd, 0x8b5cf6, 0x22d3ee],
+        far: 0x1c1941,
+        near: 0x080d20,
+        cloud: [0x231c4a, 0x322259, 0x3c2c67],
+        lit: [0x514075, 0x5f4a8a, 0x447b96],
+        shade: 0x101329,
+        star: 0xf1f5ff,
+        mood: Mood::Plain,
+        land: Land::Plain,
+    },
+    ..horizon_theme::night::NIGHT
+};
+
+pub const UGN_COSMIC: Theme = Theme {
+    id: "ugn_cosmic",
+    name: "UGN Cosmic",
+    description: "Cosmic purple, electric cyan and deep navy",
+    sky: UGN_NIGHT.sky,
+    accent: ThemeAccent::Colour(0x7c3aed),
+    palette: Some(&UGN_NIGHT),
+    look: Look::Painted,
+};
+
 /// Horizon's own theme's line in Settings.
-pub const HORIZON_DESCRIPTION: &str = "The pixel sunset";
+pub const HORIZON_DESCRIPTION: &str = "UGN Studios cosmic sky";
 
 /// The launcher themes past Horizon's own sky: the featured families first, then the older ones.
-pub const THEMES: [Theme; 10] = [
+pub const THEMES: [Theme; 11] = [
+    UGN_COSMIC,
     SUNRISE,
     HYPR_NEON,
     DEEP_OCEAN,
@@ -551,6 +588,9 @@ pub fn starting_accent(
 /// The theme named `id` (`Settings::theme`); None for Horizon's own sky or a name this launcher
 /// doesn't know.
 pub fn theme(id: Option<&str>) -> Option<&'static Theme> {
+    if id.is_none() {
+        return Some(&UGN_COSMIC);
+    }
     THEMES.iter().find(|t| Some(t.id) == id)
 }
 

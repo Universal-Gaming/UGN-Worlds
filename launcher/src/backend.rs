@@ -12,15 +12,15 @@ use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 
 /// Authority for game, launcher and native SDK release reads on this fork.
-pub const REPO: &str = "horizon-rust/horizon";
+pub const REPO: &str = horizon_addresses::UGN_GITHUB_REPO;
 
 /// Where a crash is reported.
 pub fn issues_url() -> String {
-    horizon_addresses::ISSUES.to_owned()
+    horizon_addresses::UGN_ISSUES.to_owned()
 }
-pub const README_URL: &str = horizon_addresses::LAUNCHER_README;
-/// The players' page on connecting an AI agent (the website's docs/agents.md).
-pub const AGENT_DOCS_URL: &str = "https://playhorizon.dev/docs/agents";
+pub const README_URL: &str = horizon_addresses::UGN_LAUNCHER_README;
+/// The fork's guide to controlling the game and connecting an AI agent.
+pub const AGENT_DOCS_URL: &str = horizon_addresses::UGN_AGENT_DOCS;
 /// This launcher's version: the release workflow sets `HORIZON_LAUNCHER_VERSION` from the
 /// tag it builds (no version-bump commits); other builds say Cargo.toml's.
 pub const VERSION: &str = version_or(option_env!("HORIZON_LAUNCHER_VERSION"));
@@ -300,10 +300,11 @@ pub fn can_choose_game_architecture() -> bool {
 /// have no marker; their PE machine type is used for both.
 fn installed_game_architecture(tag: &str) -> Option<InstalledGameArchitecture> {
     let dir = version_dir(tag);
-    serde_json::from_slice(&fs::read(dir.join(GAME_BUILD_ARCHITECTURE)).ok()?)
+    fs::read(dir.join(GAME_BUILD_ARCHITECTURE))
         .ok()
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
         .or_else(|| {
-            let binary = pe_architecture_file(&dir.join(CLIENT))?;
+            let binary = pe_architecture_file(&client_program(tag))?;
             Some(InstalledGameArchitecture {
                 requested: binary,
                 binary,
@@ -737,6 +738,9 @@ pub(crate) fn release_list() -> Result<crate::dist::Snapshot, String> {
 
 /// The game's builds as the bases list them now, never only the record.
 pub fn releases_from_network() -> Result<Vec<Release>, String> {
+    if crate::preview::LOCAL_ONLY {
+        return Ok(crate::preview::releases());
+    }
     Ok(game_releases(release_list_with(true)?.releases()?))
 }
 
@@ -782,6 +786,9 @@ fn is_launcher_tag(tag: &str) -> bool {
 /// The newest Nightly with a build for this platform is current. Launcher, SDK and tool tags
 /// are left out.
 pub fn releases() -> Result<Vec<Release>, String> {
+    if crate::preview::LOCAL_ONLY {
+        return Ok(crate::preview::releases());
+    }
     Ok(game_releases(release_list()?.releases()?))
 }
 
@@ -945,11 +952,7 @@ fn min_launcher_in(value: Option<&serde_json::Value>) -> Option<String> {
 
 /// The links the releases list carries, or the built-in ones without a list.
 pub fn links() -> Links {
-    release_list()
-        .ok()
-        .and_then(|snapshot| snapshot.releases().ok().map(|r| r.links.clone()))
-        .filter(serde_json::Value::is_object)
-        .map_or_else(Links::default, |links| Links::parse(&links.to_string()))
+    Links::default()
 }
 
 /// The launcher's data folder; `HORIZON_LAUNCHER_HOME` overrides it (for tests and scripts).
@@ -967,7 +970,7 @@ pub fn data_dir() -> PathBuf {
     }
     dirs::data_dir()
         .unwrap_or_else(std::env::temp_dir)
-        .join("horizon-launcher")
+        .join("ugn-worlds-launcher")
 }
 
 /// A canonical path without Windows' verbatim prefix: `canonicalize` gives `\\?\C:\...` there,
@@ -1063,6 +1066,11 @@ fn versions_dir() -> PathBuf {
 }
 
 pub fn version_dir(tag: &str) -> PathBuf {
+    if tag == crate::preview::TAG {
+        if let Some(root) = crate::preview::root() {
+            return root;
+        }
+    }
     versions_dir().join(tag)
 }
 
@@ -1071,19 +1079,30 @@ pub(crate) const COMPLETE: &str = ".installed";
 /// Whether version `tag` is still installed: its folder holds the mark an install ends with. A
 /// player may delete `versions` (or one version's folder) while the window keeps the list it read.
 pub fn is_installed(tag: &str) -> bool {
+    if tag == crate::preview::TAG {
+        return crate::preview::root().is_some();
+    }
     version_dir(tag).join(COMPLETE).exists()
 }
 
 /// The first of `tags` no longer installed, with the installed versions read again, for a window
 /// whose list is older than the disk ([`is_installed`]).
 pub fn gone(tags: &[&str]) -> Option<(String, Vec<String>)> {
-    gone_from(&versions_dir(), tags)
+    let tags: Vec<_> = tags
+        .iter()
+        .copied()
+        .filter(|tag| *tag != crate::preview::TAG || !is_installed(tag))
+        .collect();
+    gone_from(&versions_dir(), &tags)
 }
 
 /// The installed versions read again when `tag` is installed after all: another launcher or the
 /// command line may take a version's mark away for a moment while it replaces it, so Reinstall
 /// looks once more before downloading it.
 pub fn installed_again(tag: &str) -> Option<Vec<String>> {
+    if tag == crate::preview::TAG && is_installed(tag) {
+        return Some(installed());
+    }
     installed_again_in(&versions_dir(), tag)
 }
 
@@ -1111,7 +1130,14 @@ pub fn version_gone(name: &str) -> String {
 
 /// Installed versions, newest tag first.
 pub fn installed() -> Vec<String> {
-    installed_in(&versions_dir())
+    with_local_preview(installed_in(&versions_dir()))
+}
+
+fn with_local_preview(mut tags: Vec<String>) -> Vec<String> {
+    if crate::preview::root().is_some() && !tags.iter().any(|tag| tag == crate::preview::TAG) {
+        tags.insert(0, crate::preview::TAG.into());
+    }
+    tags
 }
 
 fn installed_in(versions: &Path) -> Vec<String> {
@@ -1119,7 +1145,7 @@ fn installed_in(versions: &Path) -> Vec<String> {
 }
 
 pub(crate) fn installed_checked() -> Result<Vec<String>, String> {
-    installed_checked_in(&versions_dir())
+    installed_checked_in(&versions_dir()).map(with_local_preview)
 }
 
 fn installed_checked_in(versions: &Path) -> Result<Vec<String>, String> {
@@ -1302,6 +1328,14 @@ fn pinned_file(
 /// Downloads one build the operation's list offers (or a snapshot named by its tag, signed for
 /// it by the current release keys), checks it and unpacks it; `progress` gets the fraction done.
 pub fn install(release: &Release, progress: impl Fn(f32)) -> Result<(), String> {
+    if crate::preview::LOCAL_ONLY {
+        if release.tag == crate::preview::TAG && crate::preview::root().is_some() {
+            progress(1.);
+            return Ok(());
+        }
+        // No upstream binaries or signatures may silently replace the UGN fork.
+        return Err(crate::preview::missing_build());
+    }
     let tag = release.tag.as_str();
     let settings = Settings::load();
     let assets = game_assets_for(
@@ -1374,6 +1408,9 @@ pub(crate) use installation::{install_as, version_lock, version_lock_in};
 /// one runs inside the removal's exclusive publication lock, so an install that finishes in
 /// between cannot lose the base it started from.
 pub(crate) fn remove(tag: &str) -> Result<(), String> {
+    if tag == crate::preview::TAG {
+        return Err(crate::i18n::tr("The bundled UGN Worlds preview cannot be removed here. Manage the portable package in its installation folder.").into());
+    }
     // Hold the instance store lock through the deletion so a pin cannot land after the check.
     let _store_lock = crate::instances::lock_store(&data_dir())?;
     let installed = installed_checked()?;
@@ -1565,7 +1602,7 @@ pub fn resources_summary(prepared: bool, sounds: bool, version: &str) -> String 
     use crate::i18n::trf;
     match (prepared, sounds) {
         (false, _) => trf(
-            "Not prepared. Horizon needs the files of your own Minecraft {version}.",
+            "Not prepared. UGN Worlds needs the files of your own Minecraft {version}.",
             &[("version", version)],
         ),
         (true, true) => trf("Prepared for Minecraft {version}", &[("version", version)]),
@@ -2800,7 +2837,7 @@ pub fn game_home() -> PathBuf {
     }
     dirs::data_dir()
         .unwrap_or_else(std::env::temp_dir)
-        .join("horizon")
+        .join("ugn-worlds")
 }
 
 /// Whether No AI is on: every AI feature hidden and off (`horizon_platform::no_ai`, kept in the
@@ -3368,7 +3405,8 @@ pub fn client_command(tag: &str) -> Command {
     }
     crate::run_leases::mark(&mut cmd, &version_dir(tag));
     strip_launcher_render_env(&mut cmd);
-    crate::telemetry::ping_only_if_allowed(&mut cmd, !Settings::load().ping_off);
+    crate::telemetry::ping_only_if_allowed(&mut cmd, false);
+    cmd.env("HORIZON_TELEMETRY_URL", "off");
     cmd.current_dir(&home)
         .env("HORIZON_HOME", &home)
         .env_remove("HORIZON_ACCOUNT_SESSIONS")
@@ -3380,7 +3418,7 @@ pub fn client_command(tag: &str) -> Command {
     }
     // PipeWire remembers volume and mute per application name. The game's own name is
     // "PipeWire ALSA [horizon-client]", shared with development and test runs, where
-    // muting it once left every later game silent: played from here it is "Horizon".
+    // muting it once left every later game silent: played from here it is "UGN Worlds".
     if std::env::var_os("PIPEWIRE_PROPS").is_none() {
         cmd.env(
             "PIPEWIRE_PROPS",
@@ -3394,6 +3432,11 @@ pub fn client_command(tag: &str) -> Command {
 /// show Horizon's name and icon (game_app.rs); the bare binary elsewhere, or if that fails.
 pub(crate) fn client_program(tag: &str) -> PathBuf {
     let dir = version_dir(tag);
+    if tag == crate::preview::TAG {
+        if let Some(client) = crate::preview::client_in(&dir) {
+            return client;
+        }
+    }
     #[cfg(target_os = "macos")]
     match crate::game_app::ensure(&dir) {
         Ok(program) => return program,
@@ -3403,7 +3446,7 @@ pub(crate) fn client_program(tag: &str) -> PathBuf {
 }
 
 pub fn server_command(tag: &str, folder: &Path) -> Result<Command, String> {
-    let program = version_dir(tag).join(CLIENT);
+    let program = client_program(tag);
     let resources = resources(tag);
     // The program, its resources and the working folder must not be an instance's game
     // folder (or inside one, through a link): a server there mixes its files with the
@@ -3883,6 +3926,10 @@ fn launcher_update_from(releases: &[Release], own: &str) -> Option<Release> {
 pub fn releases_and_updates(
     on_releases: impl FnOnce(Result<Vec<Release>, String>),
 ) -> Result<Updates, String> {
+    if crate::preview::LOCAL_ONLY {
+        on_releases(Ok(crate::preview::releases()));
+        return Ok(Updates::default());
+    }
     releases_and_updates_with(release_list, installed, launcher_releases_in, on_releases)
 }
 
@@ -4088,7 +4135,8 @@ fn launcher_asset_running_from(appimage: bool) -> Option<&'static str> {
 
 /// Development builds and `HORIZON_LAUNCHER_NO_SELF_UPDATE` never replace themselves.
 pub fn self_update_allowed() -> bool {
-    !cfg!(debug_assertions) && std::env::var_os("HORIZON_LAUNCHER_NO_SELF_UPDATE").is_none()
+    // UGN Preview 1 has no UGN update signing authority yet. Never install Horizon updates.
+    false
 }
 
 /// The version in `horizon-launcher --version`'s output (`horizon-launcher 0.1.5`).
@@ -7922,12 +7970,13 @@ pub fn {f}("
     }
 
     #[test]
-    fn new_versions_install_automatically_unless_turned_off() {
+    fn new_versions_require_an_explicit_preference_in_the_preview() {
         // No settings file, an old one that never mentioned it, and 0.1.1's default `false`.
-        assert!(Settings::parse("").auto_install());
-        assert!(Settings::parse("{}").auto_install());
+        assert!(!Settings::parse("").auto_install());
+        assert!(!Settings::parse("{}").auto_install());
         assert!(
-            Settings::parse(r#"{"selected": "v2026.10.13", "auto_install": false}"#).auto_install()
+            !Settings::parse(r#"{"selected": "v2026.10.13", "auto_install": false}"#)
+                .auto_install()
         );
         assert!(Settings::parse(r#"{"install_new_versions": true}"#).auto_install());
         assert!(!Settings::parse(r#"{"install_new_versions": false}"#).auto_install());
@@ -9369,7 +9418,7 @@ pub fn {f}("
         );
         // The default instance's folder itself is refused the same way.
         let refused = agree_eula_in(&game, &game, &data).unwrap_err();
-        assert!(refused.contains("Horizon"), "{refused}");
+        assert!(refused.contains("UGN Worlds"), "{refused}");
         assert!(!game.join("eula.txt").exists());
         #[cfg(unix)]
         {
@@ -9394,7 +9443,7 @@ pub fn {f}("
     #[test]
     fn a_server_command_refuses_the_game_home_and_builds_elsewhere() {
         let refused = server_command("nightly", &game_home()).unwrap_err();
-        assert!(refused.contains("Horizon"), "{refused}");
+        assert!(refused.contains("UGN Worlds"), "{refused}");
         let folder =
             std::env::temp_dir().join(format!("horizon-server-folder-{}", std::process::id()));
         let _ = fs::remove_dir_all(&folder);
