@@ -217,7 +217,7 @@ function route() {
   }
   $("page-title").textContent = PAGES[page][0];
   $("page-lead").textContent = PAGES[page][1];
-  document.title = `${PAGES[page][0]} · ${state.config ? state.config.server.motd : "Horizon server"}`;
+  document.title = `${PAGES[page][0]} · ${state.config ? state.config.server.motd : "UGN Worlds server"}`;
   if (page === "console") scrollLog(true);
   if (state.status) renderUpdate(state.status.update);
   renderCharts();
@@ -375,7 +375,7 @@ function renderOnline() {
 function renderFacts() {
   const c = state.config, s = state.status;
   if (!c || !s) return;
-  $("server-name").textContent = c.server.motd || "Horizon server";
+  $("server-name").textContent = c.server.motd || "UGN Worlds server";
   $("server-address").textContent = c.server.bind ? `${c.server.bind}:${c.server.port}` : `port ${c.server.port}`;
   const last = state.backups.map((b) => backupParts(b.name).when).filter(Boolean).sort((a, b) => b - a)[0];
   const facts = [

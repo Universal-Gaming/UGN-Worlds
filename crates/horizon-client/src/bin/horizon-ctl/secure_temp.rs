@@ -29,7 +29,10 @@ pub fn random_hex() -> io::Result<String> {
 pub fn create_private_dir(parent: &Path, prefix: &str) -> io::Result<PathBuf> {
     for _ in 0..32 {
         let dir = parent.join(format!("{prefix}-{}-{}", std::process::id(), random_hex()?));
+        #[cfg(unix)]
         let mut builder = DirBuilder::new();
+        #[cfg(not(unix))]
+        let builder = DirBuilder::new();
         #[cfg(unix)]
         builder.mode(0o700);
         match builder.create(&dir) {

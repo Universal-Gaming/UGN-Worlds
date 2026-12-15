@@ -200,6 +200,24 @@ impl OptionsUi {
                     list: false,
                     row: 0,
                 });
+                for (i, key) in ["ugn.about.studio", "ugn.about.upstream", "ugn.title.legal"]
+                    .into_iter()
+                    .enumerate()
+                {
+                    out.push(Widget {
+                        x: 0.0,
+                        y: 27.0 + i as f32 * 11.0,
+                        w,
+                        h: 9.0,
+                        kind: WKind::Text {
+                            text: tr(key),
+                            color: 0xFFD6C8FF,
+                            centered: true,
+                        },
+                        list: false,
+                        row: 0,
+                    });
+                }
                 let y = (33.0 + 30.0f32).min(h - 33.0 - 76.0);
                 let x = cx - 105.0;
                 out.push(button(

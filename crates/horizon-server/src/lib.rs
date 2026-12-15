@@ -45,7 +45,7 @@ const VERSION: &str = match option_env!("HORIZON_VERSION") {
 };
 
 const HELP: &str = "\
-horizon-server: host a Horizon (Minecraft Java Edition 26.3) server
+UGN Worlds Server - Preview 1 v0.1.0, developed by UGN Studios\nMinecraft Java Edition 26.3 native server (horizon-server)
 
 Usage: horizon-server [--dir DIR] <command>
 
@@ -83,9 +83,9 @@ Usage: horizon-server [--dir DIR] <command>
   panel       A one-time login link for the web panel ([panel] in server.toml; 127.0.0.1:8130 by
               default)
   update [--check [--json]] [--version TAG] [--timeout SECONDS]
-              Install the newest release in Horizon's signed list, back up the world and restart on
-              it; goes back by itself if the game isn't up within the timeout (300 s).
-              --archive FILE --version NAME installs an archive you have, unverified
+              Remote updates are unavailable in Preview 1. Use a UGN Worlds package.
+              --archive FILE --version NAME installs a trusted local archive, unsigned;
+              it backs up the world and rolls back if startup fails within the timeout (300 s).
   rollback    Back to the release used before the update
   config [--json]
               The settings in server.toml
@@ -128,7 +128,7 @@ pub fn main() -> ExitCode {
             Ok(())
         }
         Some("version" | "-V" | "--version") => {
-            println!("horizon-server {VERSION}");
+            println!("horizon-server {VERSION} (UGN Worlds Preview 1 - UGN Studios)");
             Ok(())
         }
         Some("init") => init_answers(&args[1..]).and_then(|a| init::run(&dir, a)),

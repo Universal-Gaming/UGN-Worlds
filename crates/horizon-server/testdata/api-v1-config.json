@@ -32,7 +32,7 @@
           "max_viewed_loaded_chunks_per_level": 16384,
           "max_viewed_ticking_chunks": 441,
           "max_viewed_ticking_chunks_per_level": 3528,
-          "motd": "A Minecraft Server",
+          "motd": "UGN Worlds - Preview 1",
           "online_mode": true,
           "port": 25565,
           "simulation_distance": 10,

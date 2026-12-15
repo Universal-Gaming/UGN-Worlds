@@ -288,6 +288,10 @@ fn fetch(url: &str, cap: usize) -> Result<Vec<u8>, String> {
 /// The newest release for this computer in Horizon's signed releases list (or `tag`), once the list
 /// is refreshed into `<root>/.horizon/dist/` (docs/security.md, "Signed lists").
 pub fn release(install: &Install, tag: Option<&str>) -> Result<Release, String> {
+    // This fork has no UGN release-signing authority yet. Keep the existing verifier
+    // for future integration and its regression tests, but never replace UGN with
+    // an upstream executable through either an update or an update check.
+    require_remote_update_authority()?;
     let built_in: Vec<String> = horizon_addresses::DIST_BASES
         .iter()
         .map(|base| base.to_string())
@@ -298,6 +302,10 @@ pub fn release(install: &Install, tag: Option<&str>) -> Result<Release, String> 
     let snapshot =
         horizon_release_sign::dist_store::refresh(&dir, &anchor, &built_in, fetch)?.snapshot;
     choose(&snapshot, &built_in, tag, &ASSETS, fetch)
+}
+
+fn require_remote_update_authority() -> Result<(), String> {
+    Err("UGN Worlds Preview 1 remote server updates are unavailable. Download a UGN Worlds package from Universal-Gaming/UGN-Worlds. For a trusted local build, use `horizon-server update --archive FILE --version NAME`; local archives are unsigned. Existing rollback remains available.".into())
 }
 
 /// The release `tag` (the newest listed one without it, or for the moving `nightly`) with the
@@ -760,6 +768,9 @@ pub fn command(dir: &Path, args: &[String]) -> Result<(), String> {
             other => return Err(format!("update: unknown option {other}")),
         }
     }
+    if archive.is_none() {
+        require_remote_update_authority()?;
+    }
     let install = Install::required()?;
     let current = install
         .current()
@@ -977,6 +988,22 @@ fn switch_stopped(dir: &Path, install: &Install, tag: &str) -> Result<(), String
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preview_remote_updates_refuse_before_creating_distribution_state() {
+        let install = Install {
+            root: scratch("ugn-remote-disabled"),
+        };
+        for tag in [None, Some("v0.2.81")] {
+            let error = release(&install, tag)
+                .err()
+                .expect("remote updates are disabled");
+            assert!(error.contains("UGN Worlds Preview 1 remote server updates are unavailable"));
+            assert!(error.contains("--archive FILE"));
+            assert!(!install.root.join(".horizon").exists());
+        }
+        std::fs::remove_dir_all(install.root).unwrap();
+    }
 
     #[test]
     fn an_update_timeout_past_a_day_is_refused() {

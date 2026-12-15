@@ -2613,7 +2613,7 @@ impl OptionsUi {
             Page::ControllerRadialPick => "horizon.radial.pick_title",
             Page::Extras => "horizon.pages.extras",
             Page::Pvp => "horizon.pages.pvp",
-            Page::Credits => "credits_and_attribution.screen.title",
+            Page::Credits => "ugn.about.title",
             Page::Horizon => "horizon.pages.settings",
             Page::Studio => "horizon.pages.studio",
             Page::Agent => "horizon.pages.agent",

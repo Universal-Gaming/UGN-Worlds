@@ -8,7 +8,8 @@ Everything `horizon-server` offers a host or a tool: its commands, every `server
 `horizon-server help` prints:
 
 ```text
-horizon-server: host a Horizon (Minecraft Java Edition 26.3) server
+UGN Worlds Server - Preview 1 v0.1.0, developed by UGN Studios
+Minecraft Java Edition 26.3 native server (horizon-server)
 
 Usage: horizon-server [--dir DIR] <command>
 
@@ -46,9 +47,9 @@ Usage: horizon-server [--dir DIR] <command>
   panel       A one-time login link for the web panel ([panel] in server.toml; 127.0.0.1:8130 by
               default)
   update [--check [--json]] [--version TAG] [--timeout SECONDS]
-              Install the newest release in Horizon's signed list, back up the world and restart on
-              it; goes back by itself if the game isn't up within the timeout (300 s).
-              --archive FILE --version NAME installs an archive you have, unverified
+              Remote updates are unavailable in Preview 1. Use a UGN Worlds package.
+              --archive FILE --version NAME installs a trusted local archive, unsigned;
+              it backs up the world and rolls back if startup fails within the timeout (300 s).
   rollback    Back to the release used before the update
   config [--json]
               The settings in server.toml
@@ -75,13 +76,13 @@ Settings live in server.toml; the server writes server.properties from it before
 
 ## `server.toml`
 
-Horizon server settings (docs/server.md). The server writes them into server.properties before every start: edit this file, not that one. Unknown keys are refused. `horizon-server init` writes this file with these defaults; `horizon-server config set SECTION.KEY=VALUE` changes it.
+UGN Worlds server settings (docs/server.md). The server writes them into server.properties before every start: edit this file, not that one. Unknown keys are refused. `horizon-server init` writes this file with these defaults; `horizon-server config set SECTION.KEY=VALUE` changes it.
 
 ### `[server]`
 
 | Key | Default | In `server.properties` | What it does |
 | --- | --- | --- | --- |
-| `motd` | `"A Minecraft Server"` | `motd` | the line under the server's name in the server list |
+| `motd` | `"UGN Worlds - Preview 1"` | `motd` | the line under the server's name in the server list |
 | `port` | `25565` | `server-port` | the port players connect to |
 | `bind` | `""` | `server-ip` | listen on every address, or only on this one (server-ip) |
 | `max_players` | `20` | `max-players` | how many players can be online at once |

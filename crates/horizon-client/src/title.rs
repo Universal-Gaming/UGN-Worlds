@@ -110,24 +110,59 @@ fn recover_issues(dir: &Path) -> [Option<crate::save::DatIssue>; 2] {
 /// The SafetyScreen's column (WarningScreen: title, 12 px around the message
 /// box of its lines and 4 px padding, the checkbox, then the buttons, 8 px
 /// apart): the title's top.
-/// `LogoRenderer.extractRenderState`: the logo's top 44 of 64 rows, then the
-/// edition banner's top 14 of 16 rows overlapping its bottom by 7.
+/// UGN's wordmark, kept inside the original logo's area at every GUI scale.
 fn draw_logo(atlas: &HudAtlas, batch: &mut HudBatch, w: f32) {
-    batch.texture_blit(
+    let center = (w / 2.0).floor();
+    let title = lang::get_or("ugn.title.name", "UGN WORLDS");
+    let title_width = HudBatch::text_width(atlas, &title);
+    let scale = 3.0f32.min((w - 32.0) / title_width.max(1.0));
+    batch.fill(
         atlas,
-        "gui/title/minecraft",
-        [(w / 2.0).floor() - 128.0, 30.0, 256.0, 44.0],
-        [0.0; 2],
-        [256.0, 64.0],
+        center - 126.0,
+        26.0,
+        252.0,
+        65.0,
+        rgba(8, 15, 34, 225),
     );
-    // The edition banner is generated in the atlas for Horizon's branding.
-    batch.sprite_region(
+    batch.fill(
         atlas,
-        crate::title_edition::SPRITE,
-        [(w / 2.0).floor() - 64.0, 30.0 + 44.0 - 7.0, 128.0, 14.0],
-        128.0,
-        16.0,
+        center - 126.0,
+        26.0,
+        158.0,
+        2.0,
+        rgba(164, 94, 255, 255),
     );
+    batch.fill(
+        atlas,
+        center + 32.0,
+        26.0,
+        94.0,
+        2.0,
+        rgba(57, 224, 255, 255),
+    );
+    let first = batch.vertices.len();
+    batch.text(atlas, &title, -title_width / 2.0, 0.0, u32::MAX, true);
+    for vertex in &mut batch.vertices[first..] {
+        vertex.pos = [center + vertex.pos[0] * scale, 38.0 + vertex.pos[1] * scale];
+    }
+    for (key, fallback, y, color) in [
+        (
+            "ugn.title.studio",
+            "Developed by UGN Studios",
+            70.0,
+            rgba(175, 218, 240, 255),
+        ),
+        (
+            "ugn.title.preview",
+            "Preview 1 - v0.1.0",
+            81.0,
+            rgba(185, 158, 255, 255),
+        ),
+    ] {
+        let text = lang::get_or(key, fallback);
+        let width = HudBatch::text_width(atlas, &text);
+        batch.text(atlas, &text, center - width / 2.0, y, color, true);
+    }
 }
 
 /// `OptimizeWorldScreen.DIMENSION_COLORS`.

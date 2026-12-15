@@ -161,7 +161,10 @@ pub fn start<G>(
         thread,
     );
     // The log's first line names the build, so a bug report that carries the log says which one it was.
-    log::info!("Horizon {}", crash::version());
+    log::info!(
+        "UGN Worlds Preview 1 v0.1.0 (upstream {})",
+        crash::version()
+    );
     // The machine's power state, on its own thread at 1 Hz and never in the frame loop: the
     // window's tick says in the log what changed, and the graphics page says what the OS is
     // reporting about the machine (its energy saver, or a CPU held below full speed;

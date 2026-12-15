@@ -160,8 +160,8 @@ pub fn resources(config: &Config, dir: &Path, program: Option<&Path>) -> Result<
                 .map(|d| format!("  {}", d.display()))
                 .collect();
             format!(
-                "no prepared game files. Horizon reads them from your own copy of Minecraft 26.3:\n\
-                 prepare them with `horizon-prepare --prepare --server-jar PATH` (or the launcher) and copy \
+                "UGN Worlds server needs prepared game files from your own Minecraft {GAME_VERSION} installation:\n\
+                 prepare them with UGN Worlds Launcher or `horizon-prepare --complete --server-jar PATH` and copy \
                  the folder to resources/ here, or set engine.resources in server.toml. Looked in:\n{}",
                 tried.join("\n")
             )

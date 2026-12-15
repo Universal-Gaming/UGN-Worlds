@@ -101,7 +101,7 @@ pub fn header_line(status: &Value) -> String {
     let sample = &status["sample"];
     let game = &sample["game"];
     let mut parts = vec![format!(
-        "Horizon server {} · {}",
+        "UGN Worlds server {} · {}",
         status["version"].as_str().unwrap_or_default(),
         status["phase"].as_str().unwrap_or("?")
     )];
@@ -152,11 +152,11 @@ mod tests {
         });
         assert_eq!(
             header_line(&status),
-            "Horizon server 0.1.0 · running · 20.0 TPS · 3.2 ms/tick · 2/20 players · 512 MB"
+            "UGN Worlds server 0.1.0 · running · 20.0 TPS · 3.2 ms/tick · 2/20 players · 512 MB"
         );
         assert_eq!(
             header_line(&json!({ "version": "0.1.0", "phase": "restarting", "sample": null })),
-            "Horizon server 0.1.0 · restarting"
+            "UGN Worlds server 0.1.0 · restarting"
         );
     }
 

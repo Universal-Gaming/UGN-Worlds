@@ -187,7 +187,7 @@ error names the path so you can check the file and its permissions.
 
 ```toml
 [server]
-motd = "A Minecraft Server"
+motd = "UGN Worlds - Preview 1"
 port = 25565
 bind = ""                    # listen on every address, or only on this one (server-ip)
 max_players = 20

@@ -22,11 +22,11 @@ pub const BACKUPS_KEEP: std::ops::RangeInclusive<i64> = 1..=1000;
 pub const PROPERTIES: &str = "server.properties";
 
 /// What `init` writes: every typed setting, with vanilla 26.3's defaults and what it means.
-pub const TEMPLATE: &str = r##"# Horizon server settings (docs/server.md). The server writes them into server.properties before
+pub const TEMPLATE: &str = r##"# UGN Worlds server settings (docs/server.md). The server writes them into server.properties before
 # every start: edit this file, not that one.
 
 [server]
-motd = "A Minecraft Server"  # the line under the server's name in the server list
+motd = "UGN Worlds - Preview 1"  # the line under the server's name in the server list
 port = 25565                 # the port players connect to
 bind = ""                    # listen on every address, or only on this one (server-ip)
 max_players = 20             # how many players can be online at once
@@ -719,7 +719,7 @@ impl Default for Updates {
 impl Default for Server {
     fn default() -> Self {
         Self {
-            motd: "A Minecraft Server".into(),
+            motd: "UGN Worlds - Preview 1".into(),
             port: 25565,
             bind: String::new(),
             max_players: 20,
@@ -1992,11 +1992,15 @@ words_file = \"../a.txt\"
     }
 
     #[test]
-    fn defaults_are_vanilla() {
-        // Every typed default is what vanilla 26.3 writes for a missing key.
+    fn defaults_match_vanilla_except_the_product_motd() {
+        // Typed gameplay defaults match vanilla 26.3; the new server's label is UGN's.
         let vanilla =
             ServerProperties::new(Properties::default(), &mut SystemEntropy::default()).unwrap();
         for (key, value) in Config::default().vanilla() {
+            if key == "motd" {
+                assert_eq!(value, "UGN Worlds - Preview 1");
+                continue;
+            }
             // Horizon's own, which vanilla doesn't have: their defaults behave as vanilla does
             // (the far ring off, operators told of each other's commands, other releases turned away,
             // and caps on viewed areas, which only a mod asks for).
@@ -2162,7 +2166,7 @@ words_file = \"../a.txt\"
         std::fs::write(dir.join(PROPERTIES), "rcon.port=25576\nmotd=old\n").unwrap();
         let written = c.write_properties(&dir).unwrap();
         let p = read_properties(&dir.join(PROPERTIES)).unwrap();
-        assert_eq!(p.get("motd"), Some("A Minecraft Server"));
+        assert_eq!(p.get("motd"), Some("UGN Worlds - Preview 1"));
         assert_eq!(p.get("rcon.port"), Some("25576"), "other keys are kept");
         assert_eq!(p.get("spawn-protection"), Some("0"));
         // The game turns the whitelist off and changes spawn protection.

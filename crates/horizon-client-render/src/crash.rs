@@ -126,12 +126,12 @@ struct ReportType {
     comments: &'static [&'static str],
 }
 const CRASH: ReportType = ReportType {
-    header: "Horizon Crash Report",
+    header: "UGN Worlds Crash Report",
     comments: COMMENTS,
 };
 /// `ReportType.NETWORK_PROTOCOL_ERROR`, a disconnect's report.
 const NETWORK_PROTOCOL_ERROR: ReportType = ReportType {
-    header: "Horizon Network Protocol Error Report",
+    header: "UGN Worlds Network Protocol Error Report",
     comments: NETWORK_COMMENTS,
 };
 
@@ -435,7 +435,11 @@ fn memory() -> String {
 /// server renders nothing: it leaves out the render settings it read from options.txt.
 pub fn system_details(side: &str) -> Vec<(String, String)> {
     let mut out = vec![
-        ("Horizon Version".to_owned(), version()),
+        (
+            "UGN Worlds Version".to_owned(),
+            "0.1.0 Preview 1".to_owned(),
+        ),
+        ("Horizon Upstream Build".to_owned(), version()),
         (
             "Minecraft Version".to_owned(),
             horizon_core::VANILLA_VERSION.to_owned(),
@@ -653,7 +657,7 @@ fn deliver(home: &Path, report: Report) -> Option<PathBuf> {
     crate::logging::write_only(
         log::Level::Error,
         &format!(
-            "Horizon crashed: {}\n{}",
+            "UGN Worlds crashed: {}\n{}",
             report.error,
             report
                 .stack
@@ -678,7 +682,7 @@ fn deliver(home: &Path, report: Report) -> Option<PathBuf> {
             Some(path)
         }
         Err(e) => {
-            eprintln!("Horizon: could not save a crash report: {e}");
+            eprintln!("UGN Worlds: could not save a crash report: {e}");
             eprintln!("{}", report.text());
             None
         }
@@ -755,7 +759,7 @@ pub fn report_memory_limit(home: &Path, side: &'static str, message: String) {
     };
     match report.save(home) {
         Ok(path) => eprintln!("{SAVED_LINE}{}", path.display()),
-        Err(e) => eprintln!("Horizon: could not save a crash report: {e}"),
+        Err(e) => eprintln!("UGN Worlds: could not save a crash report: {e}"),
     }
 }
 
@@ -1477,7 +1481,10 @@ mod tests {
         assert!(path.ends_with("debug/disconnect-2026-10-14_09.05.07-client.txt"));
         let text = std::fs::read_to_string(&path).unwrap();
         let lines: Vec<&str> = text.lines().collect();
-        assert_eq!(lines[0], "---- Horizon Network Protocol Error Report ----");
+        assert_eq!(
+            lines[0],
+            "---- UGN Worlds Network Protocol Error Report ----"
+        );
         assert!(lines[1].starts_with("// "));
         assert_eq!(
             lines[2],
@@ -1501,7 +1508,7 @@ mod tests {
     fn the_report_reads_like_vanillas() {
         let text = report().text();
         let lines: Vec<&str> = text.lines().collect();
-        assert_eq!(lines[0], "---- Horizon Crash Report ----");
+        assert_eq!(lines[0], "---- UGN Worlds Crash Report ----");
         assert!(lines[1].starts_with("// "));
         assert_eq!(lines[3], "Time: 2026-10-14 09:05:07");
         assert_eq!(lines[4], "Description: Unexpected error");
@@ -1717,7 +1724,7 @@ mod tests {
             let lines: Vec<&str> = text.lines().collect();
             assert_eq!(
                 lines[..2],
-                ["---- Horizon Crash Report ----", "test: modded"]
+                ["---- UGN Worlds Crash Report ----", "test: modded"]
             );
             assert!(lines[2].starts_with("// "));
         });

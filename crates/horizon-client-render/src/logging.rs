@@ -90,14 +90,14 @@ fn shared_dir_of(
 }
 
 /// Where the launcher runs the game and keeps its saves: `--home`, else `HORIZON_HOME`, else
-/// `horizon` in the platform data folder (launcher/src/backend.rs `game_home`).
+/// `ugn-worlds` in the platform data folder (launcher/src/backend.rs `game_home`).
 pub fn game_home() -> PathBuf {
     if let Some(home) = HOME.get() {
         return home.clone();
     }
     match std::env::var_os("HORIZON_HOME").filter(|h| !h.is_empty()) {
         Some(h) => PathBuf::from(h),
-        None => data_dir().join("horizon"),
+        None => data_dir().join("ugn-worlds"),
     }
 }
 
@@ -300,7 +300,7 @@ impl Writer {
                         {
                             let _ = writeln!(
                                 stderr.lock(),
-                                "Horizon: could not roll over the log: {e}"
+                                "UGN Worlds: could not roll over the log: {e}"
                             );
                         }
                         self.date = date;
@@ -590,14 +590,14 @@ pub fn init(home: &Path, main_thread: &'static str) {
         }
         Ok(None) => {
             eprintln!(
-                "Horizon: another game is writing {}; this one logs to the terminal only",
+                "UGN Worlds: another game is writing {}; this one logs to the terminal only",
                 dir.join("latest.log").display()
             );
             None
         }
         Err(e) => {
             eprintln!(
-                "Horizon: could not open {}: {e}",
+                "UGN Worlds: could not open {}: {e}",
                 dir.join("latest.log").display()
             );
             None
@@ -614,7 +614,7 @@ pub fn init(home: &Path, main_thread: &'static str) {
             .name("Log writer".into())
             .spawn(move || writer.run(receive))
         {
-            eprintln!("Horizon: could not start the log writer: {e}");
+            eprintln!("UGN Worlds: could not start the log writer: {e}");
         }
         Logger {
             out,

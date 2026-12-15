@@ -43,7 +43,7 @@ pub const OPTIONS: &[LaunchOption] = &[
     option(
         "--home",
         Some("DIR"),
-        "Logs (`logs/latest.log`) and crash reports (`crash-reports/`). Default: `HORIZON_HOME`, else `horizon` in the platform data folder.",
+        "Logs (`logs/latest.log`) and crash reports (`crash-reports/`). Default: `HORIZON_HOME`, else `ugn-worlds` in the platform data folder.",
     ),
     option(
         "--player-dir",
