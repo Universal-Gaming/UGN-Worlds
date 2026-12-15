@@ -1,7 +1,7 @@
 //! Per-user setup on Windows, no administrator needed.
 //!
-//! `horizon-launcher-setup.exe` (the launcher's own binary under another name, made by the
-//! release workflow) copies itself to `%LOCALAPPDATA%\Programs\UGN Worlds Launcher\horizon-launcher.exe`,
+//! `horizon-launcher-setup.exe` validates its adjacent public payload and installs all
+//! runtime files to `%LOCALAPPDATA%\Programs\UGN Worlds Launcher`,
 //! makes the Start menu shortcut (and the desktop one if asked) and the Uninstall entry under HKCU,
 //! and starts the installed copy. `horizon-launcher.exe uninstall` takes it all away again: the
 //! launcher's data folder only when asked, the game's folder never.
@@ -20,6 +20,9 @@ use std::io;
 use std::path::{Path, PathBuf};
 use winreg::enums::{HKEY_CURRENT_USER, KEY_READ, KEY_WRITE};
 use winreg::RegKey;
+
+mod payload;
+mod prerequisites;
 
 pub const APP_NAME: &str = "UGN Worlds Launcher";
 const BINARY: &str = "horizon-launcher.exe";
@@ -324,10 +327,9 @@ fn delete_at_restart(path: &Path) {
 
 /// Installs the launcher this process is into `options.dir`. Returns the installed `.exe`.
 pub fn install(options: &Options, progress: impl Fn(Step, f32)) -> Result<PathBuf, String> {
-    if !crate::preview::INSTALLER_AVAILABLE {
+    if !payload::available() {
         return Err(crate::i18n::tr("UGN Worlds Preview 1 is portable. Keep the complete extracted folder together and open UGN-Worlds-Launcher.exe there. A Windows installer for the complete preview is not available yet.").into());
     }
-    let source = std::env::current_exe().map_err(|e| e.to_string())?;
     let dir = options.dir.clone();
     clean_aside(&dir);
     if dir.file_name().is_none() {
@@ -335,12 +337,10 @@ pub fn install(options: &Options, progress: impl Fn(Step, f32)) -> Result<PathBu
     }
     let exe = dir.join(BINARY);
     progress(Step::Files, 0.05);
-    fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    // Running the installed copy as the setup (`HORIZON_LAUNCHER_SETUP=1`) rewrites the shortcuts
-    // and the registry, but does not copy the file onto itself.
-    if !same_path(&source, &exe) {
-        place(&source, &exe).map_err(|e| format!("{}: {e}", exe.display()))?;
-    }
+    // A launcher-only copy is never a complete installation. All public runtime
+    // bytes are verified and staged before replacing any owned program file.
+    payload::install(&dir, |fraction| progress(Step::Files, fraction * 0.55))?;
+    prerequisites::ensure(&dir)?;
     progress(Step::Shortcuts, 0.6);
     if let Some(link) = start_menu_link() {
         write_link(&link, &exe).map_err(|e| format!("{}: {e}", link.display()))?;
@@ -373,7 +373,7 @@ fn remove_all(path: &Path, left: &mut Vec<String>) {
 }
 
 /// The ids of the other launchers running now (this process is a launcher too).
-fn running_launchers() -> Vec<u32> {
+fn running_launchers(expected: &Path) -> Vec<u32> {
     let out = crate::process::command("tasklist")
         .args([
             "/FO",
@@ -388,14 +388,42 @@ fn running_launchers() -> Vec<u32> {
             &String::from_utf8_lossy(&o.stdout),
             std::process::id(),
         )
+        .into_iter()
+        .filter(|pid| process_is_install(*pid, expected))
+        .collect()
     })
     .unwrap_or_default()
+}
+
+fn process_is_install(pid: u32, expected: &Path) -> bool {
+    use std::os::windows::ffi::OsStringExt;
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{
+        OpenProcess, QueryFullProcessImageNameW, PROCESS_QUERY_LIMITED_INFORMATION,
+    };
+    // Another installation or the unchanged provider can have the same filename.
+    // Only the registered executable's process belongs to this uninstall.
+    unsafe {
+        let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if handle.is_null() {
+            return false;
+        }
+        let mut buffer = vec![0u16; 32768];
+        let mut length = buffer.len() as u32;
+        let found = QueryFullProcessImageNameW(handle, 0, buffer.as_mut_ptr(), &mut length) != 0;
+        CloseHandle(handle);
+        found
+            && same_path(
+                Path::new(&std::ffi::OsString::from_wide(&buffer[..length as usize])),
+                expected,
+            )
+    }
 }
 
 /// Asks a launcher that is still open to quit (a window closing is how it shuts down), waits a
 /// few seconds, and ends what stays: the player pressed Uninstall, and its files are going.
 /// The game a launcher started is another process and keeps running.
-fn close_running_launchers(progress: &impl Fn(Step, f32)) {
+fn close_running_launchers(expected: &Path, progress: &impl Fn(Step, f32)) {
     let taskkill = |pid: u32, force: bool| {
         let mut cmd = crate::process::command("taskkill");
         cmd.args(["/PID", &pid.to_string()]);
@@ -404,7 +432,7 @@ fn close_running_launchers(progress: &impl Fn(Step, f32)) {
         }
         let _ = cmd.output();
     };
-    let mut pids = running_launchers();
+    let mut pids = running_launchers(expected);
     if pids.is_empty() {
         return;
     }
@@ -414,7 +442,7 @@ fn close_running_launchers(progress: &impl Fn(Step, f32)) {
     }
     for _ in 0..30 {
         std::thread::sleep(std::time::Duration::from_millis(250));
-        pids = running_launchers();
+        pids = running_launchers(expected);
         if pids.is_empty() {
             return;
         }
@@ -490,7 +518,7 @@ pub fn uninstall(remove_data: bool, progress: impl Fn(Step, f32)) -> Result<Vec<
     let dir = registered()
         .ok_or("UGN Worlds Launcher is not installed for this account.")?
         .dir;
-    close_running_launchers(&progress);
+    close_running_launchers(&dir.join(BINARY), &progress);
     clean_aside(&dir);
     let exe = dir.join(BINARY);
     let own = backend::exe_path().to_path_buf();
@@ -541,6 +569,7 @@ pub fn uninstall(remove_data: bool, progress: impl Fn(Step, f32)) -> Result<Vec<
             left.push(format!("{}: {e}", own.display()));
         }
     }
+    payload::uninstall(&dir, &mut left);
     // Only what setup and self-updates put there: the launcher and what they moved aside.
     for entry in fs::read_dir(&dir).into_iter().flatten().flatten() {
         let name = entry.file_name().to_string_lossy().to_lowercase();

@@ -731,6 +731,18 @@ fn menus() -> Vec<Menu> {
 mod startup;
 
 fn main() {
+    #[cfg(windows)]
+    match horizon_launcher::installer_payload::run() {
+        Ok(Some(code)) => std::process::exit(code),
+        Ok(None) => {}
+        Err(error) => {
+            if std::env::args_os().len() == 1 {
+                horizon_launcher::installer_payload::show_error(&error);
+            }
+            eprintln!("{error}");
+            std::process::exit(1);
+        }
+    }
     startup::run();
 }
 

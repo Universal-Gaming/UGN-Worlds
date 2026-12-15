@@ -141,9 +141,9 @@ impl Launcher {
         let no_install = self.settings.minecraft_dir.is_none();
         let resources_value = match first {
             _ if local_preview => if prepared {
-                tr("Local prepared resources are ready.").into()
+                tr("Optional local preview resources are ready. Normal Play uses your online game account.").into()
             } else {
-                tr(horizon_launcher::preview_play::NEED_RESOURCES).into()
+                tr("Optional local preview resources are not prepared. Online setup prepares the resources for your game account.").into()
             },
             _ if self.preparing => tr("Preparing…").to_string(),
             Some(true) if no_install => trf(
@@ -296,10 +296,18 @@ impl Launcher {
             if local_preview {
                 rows = rows.child(index_row(
                     5,
-                    tr(developer_play::LOCAL_PREVIEW_TITLE),
+                    tr(if self.client.is_some() && horizon_launcher::preview_play::requested() {
+                        developer_play::LOCAL_PREVIEW_TITLE
+                    } else {
+                        "Online play"
+                    }),
                     Some(
                         div()
-                            .child(tr(developer_play::LOCAL_PREVIEW_NOTICE))
+                            .child(tr(if self.client.is_some() && horizon_launcher::preview_play::requested() {
+                                developer_play::LOCAL_PREVIEW_NOTICE
+                            } else {
+                                "Start UGN Worlds with your online account for Singleplayer and Multiplayer. Local preview is an optional single-player test."
+                            }))
                             .into_any_element(),
                     ),
                     None,

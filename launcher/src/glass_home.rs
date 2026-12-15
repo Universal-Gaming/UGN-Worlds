@@ -310,10 +310,10 @@ impl Launcher {
         };
         let line = match (running_since, self.selected_instance()) {
             (None, _) if local_preview => {
-                if self.selected().is_some_and(|tag| backend::is_prepared(tag)) {
-                    tr(developer_play::LOCAL_PREVIEW_TITLE).into()
+                if self.online_provider_active() {
+                    tr("UGN Worlds is running with the online provider.").into()
                 } else {
-                    tr(horizon_launcher::preview_play::NEED_RESOURCES).into()
+                    tr("Start UGN Worlds with your online account for Singleplayer and Multiplayer.").into()
                 }
             }
             (Some(since), _) => trf(
@@ -393,7 +393,7 @@ impl Launcher {
             .flex_wrap()
             .gap(px(4.))
             .child(line)
-            .children(local_preview.then(|| {
+            .children((local_preview && running_since.is_some()).then(|| {
                 div()
                     .w_full()
                     .child(tr(developer_play::LOCAL_PREVIEW_NOTICE))
@@ -745,19 +745,27 @@ impl Launcher {
                 } else {
                     (ready, owner)
                 };
-                let press = developer_play::preview_play_press(
-                    local_preview,
-                    ready,
-                    owner,
-                    self.pending_build_import.is_some(),
-                );
+                let press = if local_preview {
+                    if self.online_play_ready() {
+                        PlayPress::Play
+                    } else {
+                        PlayPress::Nothing
+                    }
+                } else {
+                    developer_play::preview_play_press(
+                        false,
+                        ready,
+                        owner,
+                        self.pending_build_import.is_some(),
+                    )
+                };
                 let build_first = !local_preview
                     && needs_build
                     && update.is_none()
                     && matches!(press, PlayPress::Play);
                 let (label, icon) = match &update {
                     Some(_) => (tr("Update"), "download-04"),
-                    None if local_preview => (tr("Play local preview"), "play"),
+                    None if local_preview => (self.online_play_label(), "play"),
                     None if build_first => (tr("Build and play"), "hammer"),
                     None => (tr(play_label(press, owner)), "play"),
                 };
@@ -797,7 +805,7 @@ impl Launcher {
                     (None, PlayPress::Play) => {
                         main.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.picker.open = false;
-                            this.play_from_primary_button();
+                            this.play_from_primary_button(cx);
                             cx.notify();
                         }))
                     }

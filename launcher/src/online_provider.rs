@@ -107,11 +107,24 @@ pub fn load() -> Result<Provider, String> {
     load_checked().map_err(Failure::message)
 }
 
+/// Check a newly prepared public description before it replaces the active one.
+pub(crate) fn validate_description(path: &Path) -> Result<(), String> {
+    from_path(path, PROVIDER_SHA256)
+        .map(|_| ())
+        .map_err(Failure::message)
+}
+
 /// Build a normal authenticated provider Play invocation for an explicit server.
 /// This does not spawn a process, sign in, or modify the server/account settings.
 pub fn command(address: &str) -> Result<Command, String> {
     validate_address(address).map_err(Failure::message)?;
     load()?.command(address)
+}
+
+/// Start the pinned UGN title normally. Singleplayer and Multiplayer use the
+/// provider's authenticated session; no destination or local test mode is added.
+pub fn play_command() -> Result<Command, String> {
+    load()?.play_command()
 }
 
 /// Open the unchanged provider's own account UI in the same isolated profile.
@@ -127,10 +140,13 @@ fn config_path() -> Result<PathBuf, Failure> {
             .then_some(path)
             .ok_or(Failure::Configuration);
     }
-    std::env::current_exe()
+    let sibling = std::env::current_exe()
         .ok()
-        .and_then(|exe| exe.parent().map(|dir| dir.join(CONFIG_FILE)))
-        .ok_or(Failure::Configuration)
+        .and_then(|exe| exe.parent().map(|dir| dir.join(CONFIG_FILE)));
+    sibling
+        .filter(|path| path.is_file())
+        .or_else(crate::online_setup::config_path)
+        .ok_or(Failure::Missing)
 }
 
 fn load_checked() -> Result<Provider, Failure> {
@@ -160,7 +176,12 @@ impl Provider {
     }
 
     pub fn account_command(&self) -> Result<Command, String> {
-        self.process(None, std::env::vars_os().map(|(key, _)| key))
+        self.process(false, None, std::env::vars_os().map(|(key, _)| key))
+            .map_err(Failure::message)
+    }
+
+    pub fn play_command(&self) -> Result<Command, String> {
+        self.process(true, None, std::env::vars_os().map(|(key, _)| key))
             .map_err(Failure::message)
     }
 
@@ -169,11 +190,12 @@ impl Provider {
         address: &str,
         inherited: impl IntoIterator<Item = OsString>,
     ) -> Result<Command, Failure> {
-        self.process(Some(address), inherited)
+        self.process(true, Some(address), inherited)
     }
 
     fn process(
         &self,
+        play: bool,
         address: Option<&str>,
         inherited: impl IntoIterator<Item = OsString>,
     ) -> Result<Command, Failure> {
@@ -183,7 +205,7 @@ impl Provider {
         self.validate()?;
         if let Some(address) = address {
             self.validate_destination(address)?;
-        } else {
+        } else if !play {
             self.validate_account_profile()?;
         }
         let config = &self.config;
@@ -227,16 +249,17 @@ impl Provider {
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
-        if let Some(address) = address {
+        if play {
             command.args([
                 "play",
                 "--instance",
                 &config.instance,
                 "--version",
                 &config.imported_tag,
-                "--server",
-                address,
             ]);
+            if let Some(address) = address {
+                command.args(["--server", address]);
+            }
         }
         #[cfg(windows)]
         {
@@ -768,6 +791,34 @@ mod tests {
                 value(key)
             );
         }
+    }
+
+    #[test]
+    fn title_play_is_authenticated_without_a_server_or_local_preview_mode() {
+        let fixture = Fixture::new();
+        let provider = fixture.provider();
+        let command = provider.play_command().unwrap();
+        let arguments: Vec<_> = command
+            .get_args()
+            .map(|arg| arg.to_str().unwrap())
+            .collect();
+        assert_eq!(
+            arguments,
+            [
+                "play",
+                "--instance",
+                "ugn-online-test",
+                "--version",
+                fixture.json["imported_tag"].as_str().unwrap()
+            ]
+        );
+        assert_eq!(command.get_program(), fixture.path("provider").as_os_str());
+        assert!(command
+            .get_envs()
+            .any(|(name, value)| name == "HORIZON_NO_KEYCHAIN" && value.is_none()));
+        // Cached readiness cannot authorize a changed game for title play either.
+        fs::write(fixture.version().join("horizon-client.exe"), "changed game").unwrap();
+        assert_eq!(provider.play_command().err(), Some(tr(INVALID_GAME).into()));
     }
 
     #[test]

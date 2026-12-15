@@ -35,7 +35,7 @@ impl Launcher {
         let mut what = vec![format!("Minecraft: Java Edition {game}")];
         let local_preview = self.local_preview_selected();
         if local_preview {
-            what.push(tr(developer_play::LOCAL_PREVIEW_TITLE).into());
+            what.push(tr("UGN Worlds Preview 1").into());
         }
         if !tag.is_empty() {
             what.push(format!(
@@ -45,7 +45,16 @@ impl Launcher {
                     .unwrap_or_else(|| tag.trim_start_matches('v').to_string())
             ));
         }
-        what.push(tr(if prepared { "Ready" } else { "Needs preparing" }).to_string());
+        what.push(
+            tr(if local_preview {
+                "Online game account"
+            } else if prepared {
+                "Ready"
+            } else {
+                "Needs preparing"
+            })
+            .to_string(),
+        );
         // The exact count, a link to the page with its history and peaks.
         let ink = c(n.ink);
         let playing = self.playing.map(|count| {
@@ -110,10 +119,10 @@ impl Launcher {
             .gap(px(10.))
             .child(state)
             .children(local_preview.then(|| {
-                shell::text(night::UI, c(n.ink_soft)).child(if prepared {
+                shell::text(night::UI, c(n.ink_soft)).child(if self.client.is_some() {
                     tr(developer_play::LOCAL_PREVIEW_NOTICE)
                 } else {
-                    tr(horizon_launcher::preview_play::NEED_RESOURCES)
+                    tr("Start UGN Worlds with your online account for Singleplayer and Multiplayer.")
                 })
             }))
             .child(
@@ -309,25 +318,34 @@ impl Launcher {
                         self.play_step.now().unwrap_or(tr("Starting")).to_owned()
                     }
                     SelectedGameState::SelectedRunning { .. } => tr("Running").to_string(),
-                    _ if local_preview => tr("Play local preview").to_string(),
+                    _ if local_preview => self.online_play_label().to_string(),
                     _ => tr("Play").to_string(),
                 }))
         };
-        match developer_play::preview_play_press(
-            local_preview,
-            ready,
-            if horizon_launcher::developer_offline::selected() {
-                Some(true)
+        let press = if local_preview {
+            if self.online_play_ready() && !any_game_active {
+                PlayPress::Play
             } else {
-                self.owner
-            },
-            self.preparing || any_game_active || self.pending_build_import.is_some(),
-        ) {
+                PlayPress::Nothing
+            }
+        } else {
+            developer_play::preview_play_press(
+                false,
+                ready,
+                if horizon_launcher::developer_offline::selected() {
+                    Some(true)
+                } else {
+                    self.owner
+                },
+                self.preparing || any_game_active || self.pending_build_import.is_some(),
+            )
+        };
+        match press {
             PlayPress::Nothing => play = disabled(play),
             PlayPress::Play => {
                 play = play.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.picker.open = false;
-                    this.play_from_primary_button();
+                    this.play_from_primary_button(cx);
                     cx.notify();
                 }))
             }

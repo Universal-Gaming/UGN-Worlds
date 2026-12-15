@@ -31,15 +31,19 @@ impl Placement {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Action {
+    Play,
     Join,
     Account,
+    FinishSetup,
     Refresh,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Target {
+    Play,
     Server(&'static str),
     Account,
+    SetupAccount,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -61,27 +65,38 @@ pub(super) struct OnlineProviderUi {
     reach: Reach,
     opening: bool,
     running: bool,
+    local_game_active: bool,
+    setup_available: bool,
+    setup_ready: bool,
+    setup_finishing: bool,
+    setup_progress: Option<String>,
     launch_id: u64,
     outcome: Option<Result<(), String>>,
 }
 
 impl OnlineProviderUi {
+    fn idle(&self) -> bool {
+        !self.opening && !self.running && !self.local_game_active && !self.checking
+    }
+
     fn can_join(&self) -> bool {
-        !self.opening
-            && !self.running
-            && !self.checking
-            && matches!(self.configuration, Some(ConfigurationStatus::Available))
+        self.idle() && matches!(self.configuration, Some(ConfigurationStatus::Available))
+    }
+
+    fn can_setup(&self) -> bool {
+        self.idle()
+            && self.setup_available
+            && !matches!(self.configuration, Some(ConfigurationStatus::Available))
     }
 
     /// A click can only request the approved provider, never the native local-play pipeline.
     fn begin(&mut self, action: Action) -> Option<Target> {
-        if !self.can_join() {
-            return None;
-        }
         let target = match action {
-            Action::Join => Target::Server(horizon_addresses::UGN_SERVER),
-            Action::Account => Target::Account,
-            Action::Refresh => return None,
+            Action::Play if self.can_join() => Target::Play,
+            Action::Join if self.can_join() => Target::Server(horizon_addresses::UGN_SERVER),
+            Action::Account if self.can_join() => Target::Account,
+            Action::Play | Action::Account if self.can_setup() => Target::SetupAccount,
+            _ => return None,
         };
         self.opening = true;
         self.launch_id = self.launch_id.wrapping_add(1);
@@ -91,12 +106,61 @@ impl OnlineProviderUi {
 }
 
 impl Launcher {
+    pub(super) fn online_play_ready(&self) -> bool {
+        let state = &self.online_provider;
+        !state.opening
+            && !state.running
+            && !state.checking
+            && (matches!(state.configuration, Some(ConfigurationStatus::Available))
+                || state.setup_available)
+            && self.client.is_none()
+            && self.starting_client.is_none()
+            && !self.preparing
+            && self.pending_build_import.is_none()
+    }
+
+    pub(super) fn online_provider_active(&self) -> bool {
+        self.online_provider.opening || self.online_provider.running
+    }
+
+    pub(super) fn online_play_label(&self) -> &'static str {
+        if self.online_provider.setup_finishing {
+            tr("Preparing UGN Worlds…")
+        } else if self.online_provider.opening {
+            tr("Opening UGN Worlds…")
+        } else if self.online_provider.running {
+            tr("UGN Worlds is running")
+        } else if self.online_provider.checking || self.online_provider.configuration.is_none() {
+            tr("Checking online setup…")
+        } else if self.online_provider.can_setup() {
+            if self.online_provider.setup_ready {
+                tr("Finish online setup")
+            } else {
+                tr("Set up UGN Worlds")
+            }
+        } else {
+            tr("Play UGN Worlds")
+        }
+    }
+
+    pub(super) fn play_online(&mut self, cx: &mut Context<Self>) {
+        if self.online_provider.can_setup() && self.online_provider.setup_ready {
+            self.finish_online_setup(cx);
+        } else {
+            self.open_online_provider(Action::Play, cx);
+        }
+    }
+
     pub(super) fn online_provider_card(
         &mut self,
         placement: Placement,
         cx: &mut Context<Self>,
     ) -> Div {
         let isolated = cfg!(test) || specimen::wanted();
+        self.online_provider.setup_available =
+            !isolated && horizon_launcher::online_setup::available();
+        self.online_provider.local_game_active =
+            self.client.is_some() || self.starting_client.is_some() || self.preparing;
         if self.online_provider.configuration.is_none()
             && !self.online_provider.checking
             && !isolated
@@ -110,9 +174,10 @@ impl Launcher {
                     control
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             match action {
-                                Action::Join | Action::Account => {
+                                Action::Play | Action::Join | Action::Account => {
                                     this.open_online_provider(action, cx)
                                 }
+                                Action::FinishSetup => this.finish_online_setup(cx),
                                 Action::Refresh => this.refresh_online_provider(cx),
                             }
                             cx.notify();
@@ -123,6 +188,13 @@ impl Launcher {
                 }
             })
             .collect();
+        let local_preview = self.local_preview_selected();
+        let local_ready = local_preview
+            && self.selected().is_some_and(|tag| backend::is_prepared(tag))
+            && !self.online_provider.local_game_active
+            && !self.online_provider_active()
+            && self.pending_build_import.is_none()
+            && !isolated;
         card(
             &self.online_provider,
             placement,
@@ -130,9 +202,28 @@ impl Launcher {
             controls,
             isolated,
         )
+        .children(local_preview.then(|| {
+            let control = button(
+                "ugn-local-preview",
+                "Play local preview",
+                Kind::Ghost,
+                &self.theme,
+            )
+            .debug_selector(|| "ugn-local-preview".into());
+            if local_ready {
+                control
+                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        this.play_local_preview();
+                        cx.notify();
+                    }))
+                    .into_any_element()
+            } else {
+                disabled(control).into_any_element()
+            }
+        }))
     }
 
-    fn refresh_online_provider(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn refresh_online_provider(&mut self, cx: &mut Context<Self>) {
         if self.online_provider.checking || cfg!(test) || specimen::wanted() {
             return;
         }
@@ -166,6 +257,11 @@ impl Launcher {
         if cfg!(test) || specimen::wanted() {
             return;
         }
+        if self.client.is_some() || self.starting_client.is_some() || self.preparing {
+            self.online_provider.outcome = Some(Err(tr("Save and quit the local game before starting online play. Your current session will stay open.").into()));
+            cx.notify();
+            return;
+        }
         let Some(target) = self.online_provider.begin(action) else {
             return;
         };
@@ -174,8 +270,10 @@ impl Launcher {
             // The backend rechecks the approved executable/import pins for every launch.
             // Never forward identity tokens, legacy sessions, local-preview flags or our logs.
             let mut command = match target {
+                Target::Play => online_provider::play_command()?,
                 Target::Server(server) => online_provider::command(server)?,
                 Target::Account => online_provider::account_command()?,
+                Target::SetupAccount => horizon_launcher::online_setup::account_command()?,
             };
             command.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
             command.spawn().map_err(|_| tr("The approved online provider could not be opened. Check its installation and try again.").to_string())
@@ -207,20 +305,31 @@ impl Launcher {
             // A dedicated waiter keeps a long-lived external provider off GPUI's worker pool.
             // Only success/failure crosses the channel; provider output may contain credentials.
             let (send, receive) = async_channel::bounded(1);
-            let monitor = std::thread::Builder::new().name("ugn-online-provider-exit".into()).spawn(move || {
-                let success = child.wait().is_ok_and(|status| status.success());
-                let _ = send.send_blocking(success);
-            });
-            let completed = if monitor.is_err() { None } else { receive.recv().await.ok() };
-            let error = match completed {
-                Some(true) => None,
-                Some(false) => Some(tr("The approved online provider closed with an error. Choose Manage online account to renew sign-in, then try again.").to_string()),
-                None => Some(tr("The online provider opened, but its exit status could not be monitored.").to_string()),
+            let monitor = std::thread::Builder::new()
+                .name("ugn-online-provider-exit".into())
+                .spawn(move || {
+                    let completed = child
+                        .wait()
+                        .ok()
+                        .map(|status| (status.success(), status.code()));
+                    let _ = send.send_blocking(completed);
+                });
+            let completed = if monitor.is_err() {
+                None
+            } else {
+                receive.recv().await.ok().flatten()
             };
+            let error = completion_error(completed);
             let _ = this.update(cx, |this, cx| {
                 if this.online_provider.launch_id == launch_id {
                     if completed.is_some() {
                         this.online_provider.running = false;
+                        this.online_provider.outcome = None;
+                    }
+                    if target == Target::SetupAccount
+                        && completed.is_some_and(|(success, _)| success)
+                    {
+                        this.online_provider.setup_ready = true;
                     }
                     if let Some(error) = error {
                         this.online_provider.outcome = Some(Err(error));
@@ -228,7 +337,69 @@ impl Launcher {
                     cx.notify();
                 }
             });
-        }).detach();
+        })
+        .detach();
+    }
+
+    fn finish_online_setup(&mut self, cx: &mut Context<Self>) {
+        if cfg!(test)
+            || specimen::wanted()
+            || !self.online_provider.can_setup()
+            || !self.online_provider.setup_ready
+            || self.client.is_some()
+            || self.starting_client.is_some()
+            || self.preparing
+        {
+            return;
+        }
+        self.online_provider.opening = true;
+        self.online_provider.setup_finishing = true;
+        self.online_provider.outcome = None;
+        self.online_provider.setup_progress =
+            Some(tr("Preparing the UGN game and your licensed resources…").into());
+        let (send, receive) = async_channel::unbounded();
+        let task = cx.background_executor().spawn(async move {
+            horizon_launcher::online_setup::finish(|line| {
+                let _ = send.try_send(line);
+            })
+        });
+        cx.spawn(async move |this, cx| {
+            while let Ok(line) = receive.recv().await {
+                let _ = this.update(cx, |this, cx| {
+                    this.online_provider.setup_progress = Some(line);
+                    cx.notify();
+                });
+            }
+            let result = task.await;
+            let _ = this.update(cx, |this, cx| {
+                this.online_provider.opening = false;
+                this.online_provider.setup_finishing = false;
+                this.online_provider.setup_progress = None;
+                match result {
+                    Ok(()) => {
+                        this.online_provider.setup_ready = false;
+                        this.online_provider.configuration = None;
+                        this.online_provider.outcome = None;
+                        this.refresh_online_provider(cx);
+                    }
+                    Err(error) => this.online_provider.outcome = Some(Err(error)),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+}
+
+fn completion_error(completed: Option<(bool, Option<i32>)>) -> Option<String> {
+    match completed {
+        Some((true, _)) => None,
+        Some((false, Some(code))) => Some(trf(
+            "The online game or provider closed with exit code {code}. Retry, or use Manage online account if sign-in is requested.",
+            &[("code", &code.to_string())],
+        )),
+        Some((false, None)) => Some(tr("The online game or provider ended without an exit code. Retry, or check its installation.").into()),
+        None => Some(tr("The online provider opened, but its exit status could not be monitored.").into()),
     }
 }
 
@@ -239,7 +410,36 @@ fn controls(
     isolated: bool,
 ) -> Vec<(Action, Stateful<Div>, bool)> {
     let (_, join_id, refresh_id, account_id) = placement.ids();
+    let play_id = match placement {
+        Placement::Home => "ugn-online-home-play",
+        Placement::Multiplayer => "ugn-online-multiplayer-play",
+    };
+    let setup = state.setup_available
+        && !matches!(state.configuration, Some(ConfigurationStatus::Available));
+    let play_label = if state.setup_finishing {
+        "Preparing UGN Worlds…"
+    } else if state.running {
+        "UGN Worlds is running"
+    } else if state.opening {
+        "Opening UGN Worlds…"
+    } else if setup && state.setup_ready {
+        "Finish online setup"
+    } else if setup {
+        "Set up UGN Worlds"
+    } else {
+        "Play UGN Worlds"
+    };
     vec![
+        (
+            if setup && state.setup_ready {
+                Action::FinishSetup
+            } else {
+                Action::Play
+            },
+            button(play_id, play_label, Kind::Primary, theme)
+                .debug_selector(move || play_id.into()),
+            (state.can_join() || state.can_setup()) && !isolated,
+        ),
         (
             Action::Join,
             button(
@@ -257,9 +457,18 @@ fn controls(
         ),
         (
             Action::Account,
-            button(account_id, "Manage online account", Kind::Secondary, theme)
-                .debug_selector(move || account_id.into()),
-            state.can_join() && !isolated,
+            button(
+                account_id,
+                if setup {
+                    "Sign in for online play"
+                } else {
+                    "Manage online account"
+                },
+                Kind::Secondary,
+                theme,
+            )
+            .debug_selector(move || account_id.into()),
+            (state.can_join() || state.can_setup()) && !isolated,
         ),
         (
             Action::Refresh,
@@ -271,8 +480,17 @@ fn controls(
 }
 
 fn configuration_line(state: &OnlineProviderUi) -> String {
+    if state.local_game_active {
+        return tr("Save and quit the local game before starting online play. Your current session will stay open.").into();
+    }
     if state.running {
         return tr("The approved online provider is running. Continue in its window.").into();
+    }
+    if let Some(progress) = &state.setup_progress {
+        return progress.clone();
+    }
+    if state.setup_ready && state.setup_available {
+        return tr("After completing sign-in in the provider, choose Finish online setup. Required licensed resources are downloaded for your account.").into();
     }
     match (&state.configuration, state.checking) {
         (None, _) => tr("Checking the approved online provider…").into(),
@@ -356,12 +574,13 @@ mod tests {
                     control
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             match action {
-                                Action::Join | Action::Account => {
+                                Action::Play | Action::Join | Action::Account => {
                                     if let Some(target) = this.state.begin(action) {
                                         this.targets_requested.push(target);
                                     }
                                 }
                                 Action::Refresh => this.state.checking = true,
+                                Action::FinishSetup => {}
                             }
                             cx.notify();
                         }))
@@ -376,6 +595,78 @@ mod tests {
                 false,
             ))
         }
+    }
+
+    #[gpui::test]
+    async fn play_title_button_uses_normal_provider_and_running_local_game_blocks_online_actions(
+        cx: &mut TestAppContext,
+    ) {
+        let (view, window) = cx.add_window_view(|_, _| Fixture {
+            state: OnlineProviderUi {
+                configuration: Some(ConfigurationStatus::Available),
+                local_game_active: true,
+                ..Default::default()
+            },
+            targets_requested: Vec::new(),
+            width: 420.,
+        });
+        window.run_until_parked();
+        for id in ["ugn-online-home-play", "ugn-online-home-join"] {
+            let bounds = window.debug_bounds(id).unwrap();
+            window.simulate_click(bounds.center(), Default::default());
+            window.run_until_parked();
+        }
+        view.read_with(window, |state, _| {
+            assert!(state.targets_requested.is_empty())
+        });
+        view.update(window, |state, cx| {
+            state.state.local_game_active = false;
+            cx.notify();
+        });
+        window.run_until_parked();
+        let bounds = window.debug_bounds("ugn-online-home-play").unwrap();
+        window.simulate_click(bounds.center(), Default::default());
+        window.run_until_parked();
+        view.read_with(window, |state, _| {
+            assert_eq!(state.targets_requested, [Target::Play])
+        });
+    }
+
+    #[gpui::test]
+    async fn first_run_play_opens_provider_sign_in_and_cannot_join_before_setup(
+        cx: &mut TestAppContext,
+    ) {
+        let (view, window) = cx.add_window_view(|_, _| Fixture {
+            state: OnlineProviderUi {
+                configuration: Some(ConfigurationStatus::NotConfigured),
+                setup_available: true,
+                ..Default::default()
+            },
+            targets_requested: Vec::new(),
+            width: 420.,
+        });
+        window.run_until_parked();
+        let join = window.debug_bounds("ugn-online-home-join").unwrap();
+        window.simulate_click(join.center(), Default::default());
+        window.run_until_parked();
+        view.read_with(window, |state, _| {
+            assert!(state.targets_requested.is_empty())
+        });
+        let play = window.debug_bounds("ugn-online-home-play").unwrap();
+        window.simulate_click(play.center(), Default::default());
+        window.run_until_parked();
+        view.read_with(window, |state, _| {
+            assert_eq!(state.targets_requested, [Target::SetupAccount])
+        });
+    }
+
+    #[test]
+    fn nonzero_exit_reports_only_the_code_without_claiming_an_authentication_failure() {
+        assert!(completion_error(Some((true, Some(0)))).is_none());
+        let failure = completion_error(Some((false, Some(101)))).unwrap();
+        assert!(failure.contains("101"));
+        assert!(!failure.contains("renew sign-in"));
+        assert!(completion_error(None).is_some());
     }
 
     #[gpui::test]
@@ -442,10 +733,7 @@ mod tests {
         }
         window.run_until_parked();
         view.read_with(window, |state, _| {
-            assert_eq!(
-                state.targets_requested,
-                [Target::Server(horizon_addresses::UGN_SERVER)]
-            );
+            assert_eq!(state.targets_requested, [Target::Play]);
         });
     }
 

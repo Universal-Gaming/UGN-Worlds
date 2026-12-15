@@ -25,6 +25,8 @@ pub mod i18n;
 pub mod import;
 #[cfg(windows)]
 pub mod installer;
+#[cfg(windows)]
+pub mod installer_payload;
 pub mod instances;
 pub mod instances_mrpack;
 pub mod java;
@@ -44,6 +46,7 @@ pub mod native_mods;
 pub mod native_status;
 pub mod nightly;
 pub mod online_provider;
+pub mod online_setup;
 pub mod other_launchers;
 pub mod packs;
 pub mod pictures;

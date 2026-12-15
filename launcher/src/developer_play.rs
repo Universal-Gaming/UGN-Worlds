@@ -33,11 +33,27 @@ impl Launcher {
                 .is_some_and(|tag| horizon_launcher::preview_play::available(tag))
     }
 
-    /// Only the explicitly labelled local-preview button enables this process's test mode.
-    pub(super) fn play_from_primary_button(&mut self) {
+    /// Normal Play enters the approved authenticated game, with its title menu.
+    /// Local preview capability never silently changes this primary action.
+    pub(super) fn play_from_primary_button(&mut self, cx: &mut Context<Self>) {
         if self.local_preview_selected() {
-            horizon_launcher::preview_play::enable();
+            self.play_online(cx);
+        } else {
+            self.play();
         }
+    }
+
+    /// This explicit secondary action is the only GUI action enabling local test mode.
+    pub(super) fn play_local_preview(&mut self) {
+        if !self.local_preview_selected()
+            || self.online_provider_active()
+            || self.client.is_some()
+            || self.starting_client.is_some()
+            || self.preparing
+        {
+            return;
+        }
+        horizon_launcher::preview_play::enable();
         self.play();
     }
 
