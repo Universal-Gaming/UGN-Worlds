@@ -27,6 +27,7 @@ mod draw;
 mod edit_world;
 mod experiments;
 mod flat;
+mod home;
 mod missing_biome_regions;
 mod missing_mods;
 mod onboarding;
@@ -437,6 +438,7 @@ pub enum Action {
     None,
     Quit,
     Options,
+    ResourcePacks,
     Accessibility,
     Language,
     /// The Mods screen.
@@ -507,6 +509,10 @@ pub struct Title {
     warning_check: Cell<[f32; 4]>,
     /// The bottom notice's `PlainTextButton` as last drawn: x, y, width, height.
     credits_button: Cell<[f32; 4]>,
+    home_hover: Cell<[f32; 256]>,
+    home_frame: Cell<std::time::Instant>,
+    /// This run's launcher-enforced restriction; an account never overrides it.
+    local_single_player: bool,
     /// `Minecraft.allowsMultiplayer()` once the account's attributes are known.
     pub allows_multiplayer: bool,
     /// `TitleScreen.getMultiplayerDisabledReason` (a key), read with
@@ -578,6 +584,7 @@ pub(crate) struct Button {
     x: f32,
     y: f32,
     w: f32,
+    h: f32,
     label: String,
     enabled: bool,
     id: u8,
@@ -636,7 +643,7 @@ impl Button {
             self.x + 2.0 + room,
             right,
             self.y,
-            self.y + 20.0,
+            self.y + self.h,
             self.y + 6.0,
             now_ms,
             color,
@@ -1032,6 +1039,9 @@ impl Title {
             message_lines: Cell::new(1),
             warning_check: Cell::new([0.0; 4]),
             credits_button: Cell::new([0.0; 4]),
+            home_hover: Cell::new([0.0; 256]),
+            home_frame: Cell::new(now),
+            local_single_player: false,
             allows_multiplayer: true,
             multiplayer_disabled: "title.multiplayer.disabled",
             ban_queue: Default::default(),
@@ -1117,8 +1127,16 @@ impl Title {
             }
         });
     }
+    /// Mirrors the actual game's launch restriction without granting online access.
+    pub fn set_local_single_player(&mut self, restricted: bool) {
+        self.local_single_player = restricted;
+    }
+
     /// Multiplayer: TitleScreen.init opens SafetyScreen first, unless it was turned off.
     pub fn open_server_list(&mut self) {
+        if self.local_single_player {
+            return;
+        }
         self.set_mode(if self.skip_multiplayer_warning {
             Mode::Multiplayer(crate::multiplayer::Screen::list(&self.saves))
         } else {
@@ -1550,7 +1568,7 @@ impl Title {
                     && cursor.0 >= b.x
                     && cursor.0 < b.x + b.w
                     && cursor.1 >= b.y
-                    && cursor.1 < b.y + 20.0
+                    && cursor.1 < b.y + b.h
             }) {
                 let step = if delta > 0.0 { -1 } else { 1 };
                 options.cycle(b.id, creative, step);
@@ -2393,7 +2411,7 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
     /// buttons' own message and tooltip, in the order the screen adds them.
     fn button_narration(&self, b: &Button) -> crate::widgets::Narratable {
         use crate::widgets::Narratable;
-        let rect = [b.x, b.y, b.w, 20.0];
+        let rect = [b.x, b.y, b.w, b.h];
         match &self.mode {
             Mode::Main => {}
             Mode::Create {
@@ -2441,6 +2459,9 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
     /// Realms while multiplayer is off (drawn on the disabled buttons too).
     fn button_tooltip(&self, id: u8) -> Option<&'static str> {
         match (&self.mode, id) {
+            (Mode::Main, 4 | 5 | 8) if self.local_single_player => {
+                Some("ugn.home.multiplayer.local.tooltip")
+            }
             (Mode::Main, 4 | 8) if !self.allows_multiplayer => Some(self.multiplayer_disabled),
             (Mode::Main, 5) => Some("gui.friends.open.tooltip"),
             (Mode::Main, 6) | (Mode::Onboarding(_), onboarding::LANGUAGE) => {
@@ -2500,7 +2521,7 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
         let hovered = self
             .buttons(size.0, size.1)
             .into_iter()
-            .find(|b| x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + 20.0);
+            .find(|b| x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h);
         let key = match hovered.map(|b| b.id) {
             Some(10) => "selectWorld.requiresFileFixingTooltip.play",
             Some(13) => "selectWorld.requiresFileFixingTooltip.edit",
@@ -2620,7 +2641,7 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
         let hit = self
             .buttons(w, h)
             .into_iter()
-            .find(|b| b.enabled && x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + 20.0)
+            .find(|b| b.enabled && x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h)
             .map(|b| b.id);
         // Buttons retain focus; clicking a multiplayer text field drops it.
         if hit.is_some() || matches!(&self.mode, Mode::Multiplayer(screen) if screen.has_fields()) {
@@ -2800,6 +2821,8 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
                 Action::None
             }
             (Mode::Main, Some(3)) => Action::Options,
+            (Mode::Main, Some(9)) => Action::ResourcePacks,
+            (Mode::Main, Some(10)) => Action::Credits,
             (Mode::Main, Some(7)) => Action::Accessibility,
             (Mode::Main, Some(6)) => Action::Language,
             (Mode::Main, Some(id)) if id >= ADDED_BUTTON_BASE => {
@@ -3655,13 +3678,13 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
             self.focused_button = Some(enabled[0].id);
             return;
         };
-        let (cx, cy) = (cur_b.x + cur_b.w / 2.0, cur_b.y + 10.0);
+        let (cx, cy) = (cur_b.x + cur_b.w / 2.0, cur_b.y + cur_b.h / 2.0);
         let mut best: Option<(u8, f32)> = None;
         for b in &enabled {
             if b.id == cur_id {
                 continue;
             }
-            let (bx, by) = (b.x + b.w / 2.0, b.y + 10.0);
+            let (bx, by) = (b.x + b.w / 2.0, b.y + b.h / 2.0);
             let (dx, dy) = (bx - cx, by - cy);
             let valid = match key {
                 KeyCode::ArrowUp => dy < -4.0,
@@ -3956,6 +3979,9 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
     /// `allowsMultiplayer` and queues `Gui.addInitialScreens`' ban notices, which open
     /// as soon as the title is showing.
     fn poll_account(&mut self) {
+        if self.local_single_player {
+            return;
+        }
         use crate::ban_notice::initial_notices;
         use std::sync::atomic::Ordering;
         let Some(session) = crate::auth::current() else {
@@ -4451,67 +4477,71 @@ mod classic_tests {
             title.click(310.0, 235.0, (427.0, 240.0)),
             (Action::Credits, true)
         );
-        assert_eq!(
-            title.click(310.0, 225.0, (427.0, 240.0)),
-            (Action::None, false)
-        );
+        assert_eq!(title.click(1.0, 1.0, (427.0, 240.0)), (Action::None, false));
     }
 
     #[test]
-    fn classic_main_menu_icons_route_friends_language_and_accessibility() {
+    fn branded_home_controls_keep_their_routes_and_fit_the_viewport() {
         crate::net::JOINS_FRIENDS_IN_TEST.set(true);
-        let mut title = Title::new(
-            PathBuf::new(),
-            Path::new("/nonexistent/horizon-test-resources"),
-            "",
-        );
-        for (w, h) in [(960.0, 523.0), (480.0, 320.0), (427.0, 240.0)] {
+        for (w, h) in [
+            (960.0, 523.0),
+            (427.0, 240.0),
+            (320.0, 240.0),
+            (860.0, 360.0),
+            (240.0, 427.0),
+        ] {
+            let mut title = Title::new(
+                PathBuf::new(),
+                Path::new("/nonexistent/horizon-test-resources"),
+                "",
+            );
             let buttons = title.buttons(w, h);
-            let cx = (w / 2.0).floor();
-            let y = (h / 4.0).floor() + 48.0;
-            for (id, x, enabled, icon) in [
-                (5, cx - 34.0, true, "friends/friends"),
-                (6, cx - 10.0, true, "icon/language"),
-                (7, cx + 14.0, true, "icon/accessibility"),
+            for b in &buttons {
+                assert!(
+                    b.x >= 0.0 && b.y >= 0.0 && b.x + b.w <= w && b.y + b.h <= h - 8.0,
+                    "button {} exceeds the content area at {w}x{h}",
+                    b.id
+                );
+                for other in buttons.iter().filter(|other| other.id != b.id) {
+                    assert!(
+                        b.x + b.w <= other.x
+                            || other.x + other.w <= b.x
+                            || b.y + b.h <= other.y
+                            || other.y + other.h <= b.y,
+                        "buttons {} and {} overlap at {w}x{h}",
+                        b.id,
+                        other.id
+                    );
+                }
+            }
+            for (id, expected) in [
+                (2, Action::Quit),
+                (3, Action::Options),
+                (6, Action::Language),
+                (7, Action::Accessibility),
+                (9, Action::ResourcePacks),
+                (10, Action::Credits),
             ] {
                 let b = buttons.iter().find(|b| b.id == id).unwrap();
                 assert_eq!(
-                    (b.x, b.y, b.w, b.enabled, b.icon),
-                    (x, y + 72.0, 20.0, enabled, Some((icon, 15.0)))
+                    title.click(b.x + b.w / 2.0, b.y + b.h / 2.0, (w, h)),
+                    (expected, true)
                 );
-                assert_eq!(
-                    title.click(x + 10.0, y + 82.0, (w, h)),
-                    match id {
-                        6 => (Action::Language, true),
-                        7 => (Action::Accessibility, true),
-                        _ => (Action::None, true),
-                    }
-                );
-                if id == 5 {
-                    assert!(matches!(
-                        title.mode,
-                        Mode::Multiplayer(crate::multiplayer::Screen::Friend { .. })
-                    ));
-                    title.mode = Mode::Main;
-                }
             }
-            for id in [2, 3] {
-                assert_eq!(buttons.iter().find(|b| b.id == id).unwrap().y, y + 96.0);
-            }
-            // The four-pixel gaps around icons must not activate a button.
+            let friend = buttons.iter().find(|b| b.id == 5).unwrap();
             assert_eq!(
-                title.click(cx + 12.0, y + 82.0, (w, h)),
-                (Action::None, false)
+                title.click(friend.x + friend.w / 2.0, friend.y + friend.h / 2.0, (w, h)),
+                (Action::None, true)
             );
-            assert_eq!(
-                title.click(cx + 24.0, y + 92.0, (w, h)),
-                (Action::None, false)
-            );
+            assert!(matches!(
+                title.mode,
+                Mode::Multiplayer(crate::multiplayer::Screen::Friend { .. })
+            ));
         }
     }
 
     #[test]
-    fn an_added_button_takes_a_full_row_below_realms_only_while_it_shows() {
+    fn branded_home_shows_and_routes_only_supported_registered_buttons() {
         struct WhenMods;
         impl horizon_hooks::title::Button for WhenMods {
             fn label(&self) -> &'static str {
@@ -4534,41 +4564,15 @@ mod classic_tests {
         );
         title.added_buttons_override = Some(&REGISTERED);
 
-        // With 0 mods, the button is hidden and vanilla's exact layout is preserved.
-        let (w, h): (f32, f32) = (427.0, 240.0);
-        let cx = (w / 2.0).floor();
-        let vanilla_y = (h / 4.0).floor() + 48.0;
-        let buttons = title.buttons(w, h);
-        assert!(buttons.iter().all(|b| b.id < ADDED_BUTTON_BASE));
-        assert_eq!(
-            buttons.iter().find(|b| b.id == 8).unwrap().y,
-            vanilla_y + 48.0
-        );
-        assert_eq!(
-            buttons.iter().find(|b| b.id == 6).unwrap().y,
-            vanilla_y + 72.0
-        );
-        assert_eq!(
-            buttons.iter().find(|b| b.id == 3).unwrap().y,
-            vanilla_y + 96.0
-        );
-
-        // With 1 mod installed, the added button takes a full-width row below Realms,
-        // lifting on the short 427x240 screen so Options/Quit stay clear of the copyright line.
+        let (w, h) = (427.0, 240.0);
+        assert!(title.buttons(w, h).iter().all(|b| b.id < ADDED_BUTTON_BASE));
         title.mods = 1;
         let buttons = title.buttons(w, h);
-        let realms = buttons.iter().find(|b| b.id == 8).unwrap();
         let added = buttons.iter().find(|b| b.id == ADDED_BUTTON_BASE).unwrap();
-        let icon = buttons.iter().find(|b| b.id == 6).unwrap();
-        let options = buttons.iter().find(|b| b.id == 3).unwrap();
-        assert_eq!((added.x, added.w, added.enabled), (cx - 100.0, 200.0, true));
-        assert_eq!(added.y, realms.y + 24.0);
-        assert_eq!(added.y, 160.0);
-        assert_eq!(icon.y, added.y + 24.0);
-        assert_eq!(options.y, added.y + 48.0);
-        assert!(options.y + 20.0 <= h - 10.0);
+        assert!(added.enabled);
+        assert!(added.y + added.h < buttons.iter().find(|b| b.id == 2).unwrap().y);
         assert_eq!(
-            title.click(added.x + 100.0, added.y + 10.0, (w, h)),
+            title.click(added.x + added.w / 2.0, added.y + added.h / 2.0, (w, h)),
             (Action::Mods, true)
         );
     }

@@ -13,6 +13,7 @@ use winit::{event::KeyEvent, keyboard::ModifiersState};
 #[derive(Default)]
 pub(super) struct StartupMenu {
     title: Option<Title>,
+    local_single_player: bool,
     options: OptionsUi,
     options_open: bool,
     /// The credits from Credits & Attribution, and their last frame.
@@ -97,6 +98,7 @@ impl StartupMenu {
             ..Default::default()
         };
         menu.root = options.resources.clone();
+        menu.local_single_player = options.developer_single_player;
         if let Some(error) = pack_error {
             menu.options.open_at(false, Page::Packs);
             menu.options.resource_error = Some(error.to_owned());
@@ -128,6 +130,7 @@ impl StartupMenu {
                 &self.root,
                 splashes,
             );
+            title.set_local_single_player(self.local_single_player);
             title.last_server = settings.file.string("lastServer");
             title.skip_multiplayer_warning = settings.file.bool("skipMultiplayerWarning");
             // Gui.addInitialScreens: the accessibility onboarding comes first.
@@ -863,6 +866,7 @@ impl Loading {
         match action {
             Action::Quit => event_loop.exit(),
             Action::Options => self.open_menu_options(Page::Main),
+            Action::ResourcePacks => self.open_menu_options(Page::Packs),
             Action::Accessibility => self.open_menu_options(Page::Accessibility),
             Action::Language => self.open_menu_options(Page::Language),
             Action::Sounds => self.open_menu_options(Page::Sound),

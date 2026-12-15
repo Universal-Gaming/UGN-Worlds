@@ -31,6 +31,9 @@ impl Game<'_> {
                 event_loop.set_control_flow(ControlFlow::Poll);
             }
             Action::Options => self.open_options(true),
+            Action::ResourcePacks => {
+                self.open_options_at(true, horizon_client::options_ui::Page::Packs)
+            }
             Action::Accessibility => {
                 self.open_options_at(true, horizon_client::options_ui::Page::Accessibility)
             }

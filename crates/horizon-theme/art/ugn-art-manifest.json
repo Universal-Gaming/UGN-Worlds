@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "reference": {
+    "path": "crates/horizon-theme/art/ugn-worlds-source.png",
+    "sha256": "3aa53f8d4df54291cb95a7f3380a4da5e9145ecfd065fd1d37d5bc3abad81688",
+    "width": 1254,
+    "height": 1254
+  },
+  "provenance_document": "docs/ugn-visual-assets.md",
+  "assets": [
+    {
+      "path": "crates/horizon-theme/art/ugn-worlds-hero-ui.png",
+      "sha256": "1b8d496f8c6b2d9d9f7e96dc36549662b83a77b1222a0af8cf692f8a75a196c1",
+      "width": 1024,
+      "height": 683,
+      "sprite": "ugn/home-hero",
+      "source": {
+        "path": "crates/horizon-theme/art/ugn-worlds-hero.png",
+        "sha256": "5ec9b793b37818a020d8b8421c059d527a9dc31a9f5caf8b68e160f32c509320",
+        "width": 1536,
+        "height": 1024
+      },
+      "provenance": "Generated supporting artwork using the owner-supplied UGN Worlds reference."
+    },
+    {
+      "path": "crates/horizon-theme/art/ugn-worlds-wordmark-ui.png",
+      "sha256": "058de6a6b35a2207a90e30975fbb8b87f6a9fc9381ca432048f888460a4266c5",
+      "width": 768,
+      "height": 349,
+      "sprite": "ugn/home-wordmark",
+      "source": {
+        "path": "crates/horizon-theme/art/ugn-worlds-wordmark.png",
+        "sha256": "a5e44846a4775f8a7a8f59324fdb833b822c42e4cb55bc39a96e80ed6cb144fb",
+        "width": 1860,
+        "height": 846
+      },
+      "provenance": "Generated wordmark extraction using the owner-supplied UGN Worlds reference."
+    },
+    {
+      "path": "crates/horizon-theme/art/ugn-worlds-emblem.png",
+      "sha256": "fbfbda1dcc59bde7537a9d76579ef588440ffa2bd27d8d73d4d2b7777b7283fe",
+      "width": 256,
+      "height": 256,
+      "sprite": "ugn/home-logo",
+      "source": {
+        "path": "crates/horizon-theme/art/ugn-worlds-source.png",
+        "sha256": "3aa53f8d4df54291cb95a7f3380a4da5e9145ecfd065fd1d37d5bc3abad81688",
+        "width": 1254,
+        "height": 1254
+      },
+      "provenance": "Deterministic resize of the owner-supplied UGN Worlds artwork."
+    }
+  ]
+}

@@ -10,6 +10,7 @@ impl Title {
             x,
             y,
             w,
+            h: 20.0,
             label: label.into(),
             enabled,
             id,
@@ -19,123 +20,7 @@ impl Title {
             action: None,
         };
         match &self.mode {
-            Mode::Main => {
-                let cx = (w / 2.0).floor();
-                let added = self.added_buttons();
-                let extra = added.len() as f32;
-                let mut y = (h / 4.0).floor() + 48.0;
-                if !added.is_empty() {
-                    // Lift on short screens so Options/Quit stay clear of the copyright line.
-                    y = y.min(h - 128.0 - extra * 24.0);
-                }
-                let shift = extra * 24.0;
-                let mut buttons = vec![
-                    b(
-                        cx - 100.0,
-                        y,
-                        200.0,
-                        &lang::get_or("menu.singleplayer", "Singleplayer"),
-                        true,
-                        1,
-                    )
-                    .identified("singleplayer"),
-                    b(
-                        cx - 100.0,
-                        y + 24.0,
-                        200.0,
-                        &lang::get_or("menu.multiplayer", "Multiplayer"),
-                        self.allows_multiplayer,
-                        4,
-                    )
-                    .identified("multiplayer"),
-                    b(
-                        cx - 100.0,
-                        y + 48.0,
-                        200.0,
-                        &lang::get_or("menu.online", "Minecraft Realms"),
-                        // TitleScreen.createNormalMenuOptions: Realms is off when
-                        // multiplayer is.
-                        self.allows_multiplayer,
-                        8,
-                    )
-                    .identified("minecraft-realms"),
-                ];
-                for (i, (id, button)) in added.into_iter().enumerate() {
-                    buttons.push(b(
-                        cx - 100.0,
-                        y + 72.0 + i as f32 * 24.0,
-                        200.0,
-                        &lang::get(button.label()),
-                        true,
-                        id,
-                    ));
-                }
-                buttons.push(
-                    b(
-                        cx - 100.0,
-                        y + 96.0 + shift,
-                        98.0,
-                        &lang::get_or("menu.options", "Options..."),
-                        true,
-                        3,
-                    )
-                    .identified("options")
-                    .does(crate::widgets::Action::Options),
-                );
-                buttons.push(
-                    b(
-                        cx + 2.0,
-                        y + 96.0 + shift,
-                        98.0,
-                        &lang::get_or("menu.quit", "Quit Game"),
-                        true,
-                        2,
-                    )
-                    .identified("quit-game")
-                    .does(crate::widgets::Action::Exit),
-                );
-                // CommonButtons' icon buttons; Horizon's Join a Friend (an
-                // invite code) sits behind vanilla's Friends button.
-                for (i, (key, plain, agent_id, id, icon)) in [
-                    (
-                        "gui.friends.open",
-                        "Friends",
-                        "friends",
-                        5,
-                        "friends/friends",
-                    ),
-                    (
-                        "options.language",
-                        "Language...",
-                        "language",
-                        6,
-                        "icon/language",
-                    ),
-                    (
-                        "options.accessibility",
-                        "Accessibility Settings...",
-                        "accessibility-settings",
-                        7,
-                        "icon/accessibility",
-                    ),
-                ]
-                .into_iter()
-                .enumerate()
-                {
-                    let mut button = b(
-                        cx - 34.0 + i as f32 * 24.0,
-                        y + 72.0 + shift,
-                        20.0,
-                        &lang::get_or(key, plain),
-                        id != 5 || crate::net::joins_friends(),
-                        id,
-                    )
-                    .identified(agent_id);
-                    button.icon = Some((icon, 15.0));
-                    buttons.push(button);
-                }
-                buttons
-            }
+            Mode::Main => home::buttons(self, w, h),
             Mode::Select { worlds, selected } => {
                 let world = selected.and_then(|i| worlds.get(i));
                 // SelectWorldScreen.updateButtonStatus: primaryActionMessage, canEdit, canRecreate.

@@ -286,7 +286,10 @@ impl Launcher {
         self.ping_servers(cx);
         let list = self.multiplayer.list.clone();
         let adding = self.multiplayer.adding;
-        let mut body = div().flex().flex_col();
+        let mut body = div().flex().flex_col().child(
+            self.online_provider_card(online_provider_ui::Placement::Multiplayer, cx)
+                .mb(px(16.)),
+        );
         if list.is_empty() && !adding {
             return Some(
                 body.child(

@@ -120,3 +120,5 @@ pub const UGN_LAUNCHER_README: &str =
     "https://github.com/Universal-Gaming/UGN-Worlds/tree/development/preview-1/launcher";
 pub const UGN_AGENT_DOCS: &str = "https://github.com/Universal-Gaming/UGN-Worlds/blob/development/preview-1/docs/agent-control.md";
 pub const UGN_COMMUNITY_DISCORD: &str = "https://discord.gg/t5j7dQwhzg";
+/// UGN's online compatibility server; DNS/SRV selects its current endpoint.
+pub const UGN_SERVER: &str = "play.universalgaming.us";

@@ -124,53 +124,17 @@ impl Title {
         {
             crate::widgets::begin_screen(|| info);
         }
-        match &self.mode {
-            Mode::Main => {
-                phases(crate::screen_draw::RenderPhase::Background, batch);
-                draw_logo(atlas, batch, w);
-                let version = lang::tr("ugn.title.minecraft", &[&horizon_core::VANILLA_VERSION]);
-                batch.text(atlas, &version, 2.0, h - 10.0, u32::MAX, true);
-                let legal =
-                    lang::get_or("ugn.title.legal", "Not affiliated with Mojang or Microsoft");
-                let legal_width = HudBatch::text_width(atlas, &legal);
-                batch.text(
-                    atlas,
-                    &legal,
-                    w - legal_width - 2.0,
-                    h - 22.0,
-                    rgba(195, 205, 222, 255),
-                    true,
-                );
-                // A nightly names its build in the top-left corner, the one spot no button reaches at any GUI
-                // scale, so screenshots and reports say which build they come from.
-                if let Some(nightly) = horizon_core::release::nightly_label() {
-                    batch.text(atlas, &nightly, 2.0, 2.0, u32::MAX, true);
-                }
-                let notice = &lang::get_or("ugn.title.about", "About & Credits");
-                // TitleScreen.init's `PlainTextButton`: the text's width wide, 10
-                // high at `height - 10`; `extractContents` underlines it while
-                // hovered or focused, and its press opens the credits.
-                let tw = HudBatch::text_width(atlas, notice).ceil();
-                let rect = [w - tw - 2.0, h - 10.0, tw, 10.0];
-                self.credits_button.set(rect);
-                crate::widgets::record_with_id(
-                    Some("not-affiliated-with-mojang-or-microsoft"),
-                    notice,
-                    rect,
-                    true,
-                    crate::widgets::Kind::Button,
-                );
-                let inside = cursor.0 >= rect[0]
-                    && cursor.0 < rect[0] + rect[2]
-                    && cursor.1 >= rect[1]
-                    && cursor.1 < rect[1] + rect[3];
-                crate::widgets::widget_cursor(inside, true);
-                let mut text = Text::literal(notice);
-                if inside {
-                    text = text.underlined();
-                }
-                batch.text_styled(atlas, &text, rect[0], rect[1], u32::MAX, true);
+        if matches!(self.mode, Mode::Main) {
+            phases(crate::screen_draw::RenderPhase::Background, batch);
+            home::draw(self, atlas, batch, cursor);
+            phases(crate::screen_draw::RenderPhase::Foreground, batch);
+            if let Some(toast) = &self.toast {
+                toast.draw(atlas, batch, 0.0);
             }
+            return;
+        }
+        match &self.mode {
+            Mode::Main => unreachable!("the branded home draws before vanilla screens"),
             Mode::Select { worlds, selected } => {
                 crate::ui::menu_background(batch, atlas, 0.0, 0.0, w, h, false);
                 phases(crate::screen_draw::RenderPhase::Background, batch);

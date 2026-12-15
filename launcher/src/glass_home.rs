@@ -125,6 +125,10 @@ impl Launcher {
                 3,
                 actions,
             ))
+            .child(
+                self.online_provider_card(online_provider_ui::Placement::Home, cx)
+                    .mt(px(16.)),
+            )
             .children(self.prepare_notice(cx).map(|notice| notice.mt(px(12.))))
             .children(
                 self.client_error

@@ -1767,6 +1767,34 @@ impl HudAtlas {
             edition.3 = pixels;
         }
         images.push(("horizon/white".into(), 4, 4, vec![255; 64]));
+        // Product artwork is embedded so the home screen also works before a
+        // Minecraft resource directory has been prepared.
+        for (name, png) in [
+            (
+                "ugn/home-hero",
+                include_bytes!("../../horizon-theme/art/ugn-worlds-hero-ui.png").as_slice(),
+            ),
+            (
+                "ugn/home-wordmark",
+                include_bytes!("../../horizon-theme/art/ugn-worlds-wordmark-ui.png").as_slice(),
+            ),
+            (
+                "ugn/home-logo",
+                include_bytes!("../../horizon-theme/art/ugn-worlds-emblem.png").as_slice(),
+            ),
+        ] {
+            let (width, height, pixels) = decode_bytes(png)?;
+            images.retain(|image| image.0 != name);
+            images.push((name.into(), width, height, pixels));
+            flags.insert(
+                name.into(),
+                TextureFlags {
+                    blur: true,
+                    clamp: true,
+                },
+            );
+            gui_sizes.insert(name.into(), (width, height));
+        }
         // The controller's art, unless a pack brought its own (walked above, as a mod's GUI
         // textures are).
         for image in crate::pad_glyph::images().chain(crate::mark_sprite::image()) {

@@ -1,0 +1,526 @@
+//! An approved online provider is separate from UGN identity and local preview.
+//! Only public configuration/status reaches the view; credentials stay in that provider.
+use super::*;
+use horizon_launcher::online_provider::{self, ConfigurationStatus};
+use std::process::Stdio;
+
+#[derive(Clone, Copy)]
+pub(super) enum Placement {
+    Home,
+    Multiplayer,
+}
+
+impl Placement {
+    fn ids(self) -> (&'static str, &'static str, &'static str, &'static str) {
+        match self {
+            Self::Home => (
+                "ugn-online-home",
+                "ugn-online-home-join",
+                "ugn-online-home-refresh",
+                "ugn-online-home-account",
+            ),
+            Self::Multiplayer => (
+                "ugn-online-multiplayer",
+                "ugn-online-multiplayer-join",
+                "ugn-online-multiplayer-refresh",
+                "ugn-online-multiplayer-account",
+            ),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Action {
+    Join,
+    Account,
+    Refresh,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Target {
+    Server(&'static str),
+    Account,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Reach {
+    #[default]
+    Unchecked,
+    Checking,
+    Online {
+        players: u64,
+        max: u64,
+    },
+    Unreachable,
+}
+
+#[derive(Clone, Default)]
+pub(super) struct OnlineProviderUi {
+    configuration: Option<ConfigurationStatus>,
+    checking: bool,
+    reach: Reach,
+    opening: bool,
+    running: bool,
+    launch_id: u64,
+    outcome: Option<Result<(), String>>,
+}
+
+impl OnlineProviderUi {
+    fn can_join(&self) -> bool {
+        !self.opening
+            && !self.running
+            && !self.checking
+            && matches!(self.configuration, Some(ConfigurationStatus::Available))
+    }
+
+    /// A click can only request the approved provider, never the native local-play pipeline.
+    fn begin(&mut self, action: Action) -> Option<Target> {
+        if !self.can_join() {
+            return None;
+        }
+        let target = match action {
+            Action::Join => Target::Server(horizon_addresses::UGN_SERVER),
+            Action::Account => Target::Account,
+            Action::Refresh => return None,
+        };
+        self.opening = true;
+        self.launch_id = self.launch_id.wrapping_add(1);
+        self.outcome = None;
+        Some(target)
+    }
+}
+
+impl Launcher {
+    pub(super) fn online_provider_card(
+        &mut self,
+        placement: Placement,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let isolated = cfg!(test) || specimen::wanted();
+        if self.online_provider.configuration.is_none()
+            && !self.online_provider.checking
+            && !isolated
+        {
+            self.refresh_online_provider(cx);
+        }
+        let controls = controls(&self.online_provider, placement, &self.theme, isolated)
+            .into_iter()
+            .map(|(action, control, enabled)| {
+                if enabled {
+                    control
+                        .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                            match action {
+                                Action::Join | Action::Account => {
+                                    this.open_online_provider(action, cx)
+                                }
+                                Action::Refresh => this.refresh_online_provider(cx),
+                            }
+                            cx.notify();
+                        }))
+                        .into_any_element()
+                } else {
+                    disabled(control).into_any_element()
+                }
+            })
+            .collect();
+        card(
+            &self.online_provider,
+            placement,
+            &self.theme,
+            controls,
+            isolated,
+        )
+    }
+
+    fn refresh_online_provider(&mut self, cx: &mut Context<Self>) {
+        if self.online_provider.checking || cfg!(test) || specimen::wanted() {
+            return;
+        }
+        self.online_provider.checking = true;
+        self.online_provider.reach = Reach::Checking;
+        let task = cx.background_executor().spawn(async move {
+            // Pin verification may hash files. Both it and the public ping belong off the UI thread.
+            let configuration = online_provider::configuration_status();
+            let reach = match telemetry::server_players(horizon_addresses::UGN_SERVER) {
+                Some(players) => Reach::Online {
+                    players: players.online,
+                    max: players.max,
+                },
+                None => Reach::Unreachable,
+            };
+            (configuration, reach)
+        });
+        cx.spawn(async move |this, cx| {
+            let (configuration, reach) = task.await;
+            let _ = this.update(cx, |this, cx| {
+                this.online_provider.configuration = Some(configuration);
+                this.online_provider.reach = reach;
+                this.online_provider.checking = false;
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn open_online_provider(&mut self, action: Action, cx: &mut Context<Self>) {
+        if cfg!(test) || specimen::wanted() {
+            return;
+        }
+        let Some(target) = self.online_provider.begin(action) else {
+            return;
+        };
+        let launch_id = self.online_provider.launch_id;
+        let task = cx.background_executor().spawn(async move {
+            // The backend rechecks the approved executable/import pins for every launch.
+            // Never forward identity tokens, legacy sessions, local-preview flags or our logs.
+            let mut command = match target {
+                Target::Server(server) => online_provider::command(server)?,
+                Target::Account => online_provider::account_command()?,
+            };
+            command.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+            command.spawn().map_err(|_| tr("The approved online provider could not be opened. Check its installation and try again.").to_string())
+        });
+        cx.spawn(async move |this, cx| {
+            let result = task.await;
+            let mut child = match result {
+                Ok(child) => child,
+                Err(error) => {
+                    let _ = this.update(cx, |this, cx| {
+                        if this.online_provider.launch_id == launch_id {
+                            this.online_provider.opening = false;
+                            this.online_provider.running = false;
+                            this.online_provider.outcome = Some(Err(error));
+                            cx.notify();
+                        }
+                    });
+                    return;
+                }
+            };
+            let _ = this.update(cx, |this, cx| {
+                if this.online_provider.launch_id == launch_id {
+                    this.online_provider.opening = false;
+                    this.online_provider.running = true;
+                    this.online_provider.outcome = Some(Ok(()));
+                    cx.notify();
+                }
+            });
+            // A dedicated waiter keeps a long-lived external provider off GPUI's worker pool.
+            // Only success/failure crosses the channel; provider output may contain credentials.
+            let (send, receive) = async_channel::bounded(1);
+            let monitor = std::thread::Builder::new().name("ugn-online-provider-exit".into()).spawn(move || {
+                let success = child.wait().is_ok_and(|status| status.success());
+                let _ = send.send_blocking(success);
+            });
+            let completed = if monitor.is_err() { None } else { receive.recv().await.ok() };
+            let error = match completed {
+                Some(true) => None,
+                Some(false) => Some(tr("The approved online provider closed with an error. Choose Manage online account to renew sign-in, then try again.").to_string()),
+                None => Some(tr("The online provider opened, but its exit status could not be monitored.").to_string()),
+            };
+            let _ = this.update(cx, |this, cx| {
+                if this.online_provider.launch_id == launch_id {
+                    if completed.is_some() {
+                        this.online_provider.running = false;
+                    }
+                    if let Some(error) = error {
+                        this.online_provider.outcome = Some(Err(error));
+                    }
+                    cx.notify();
+                }
+            });
+        }).detach();
+    }
+}
+
+fn controls(
+    state: &OnlineProviderUi,
+    placement: Placement,
+    theme: &Theme,
+    isolated: bool,
+) -> Vec<(Action, Stateful<Div>, bool)> {
+    let (_, join_id, refresh_id, account_id) = placement.ids();
+    vec![
+        (
+            Action::Join,
+            button(
+                join_id,
+                if state.opening {
+                    "Opening online provider…"
+                } else {
+                    "Join UGN server"
+                },
+                Kind::Secondary,
+                theme,
+            )
+            .debug_selector(move || join_id.into()),
+            state.can_join() && !isolated,
+        ),
+        (
+            Action::Account,
+            button(account_id, "Manage online account", Kind::Secondary, theme)
+                .debug_selector(move || account_id.into()),
+            state.can_join() && !isolated,
+        ),
+        (
+            Action::Refresh,
+            button(refresh_id, "Refresh online status", Kind::Ghost, theme)
+                .debug_selector(move || refresh_id.into()),
+            !state.checking && !isolated,
+        ),
+    ]
+}
+
+fn configuration_line(state: &OnlineProviderUi) -> String {
+    if state.running {
+        return tr("The approved online provider is running. Continue in its window.").into();
+    }
+    match (&state.configuration, state.checking) {
+        (None, _) => tr("Checking the approved online provider…").into(),
+        (_, true) => tr("Rechecking the approved online provider…").into(),
+        (Some(ConfigurationStatus::NotConfigured), false) => tr("The approved online provider is not configured. Complete its setup to play online.").into(),
+        (Some(ConfigurationStatus::Available), false) => tr("The unchanged Horizon provider is configured. It handles Minecraft: Java Edition sign-in and the server connection.").into(),
+        (Some(ConfigurationStatus::Invalid(error)), false) => error.clone(),
+    }
+}
+
+fn card(
+    state: &OnlineProviderUi,
+    placement: Placement,
+    theme: &Theme,
+    controls: Vec<AnyElement>,
+    isolated: bool,
+) -> Div {
+    let (id, _, _, _) = placement.ids();
+    let result_id = match placement {
+        Placement::Home => "ugn-online-home-result",
+        Placement::Multiplayer => "ugn-online-multiplayer-result",
+    };
+    let reach = match state.reach {
+        Reach::Unchecked => tr("Server status has not been checked.").to_string(),
+        Reach::Checking => tr("Checking the UGN server…").to_string(),
+        Reach::Online { players, max } => trf(
+            "UGN server reachable: {players} of {max} players",
+            &[("players", &players.to_string()), ("max", &max.to_string())],
+        ),
+        Reach::Unreachable => tr(
+            "The UGN server did not answer its status ping. You can retry or open the provider.",
+        )
+        .to_string(),
+    };
+    let outcome = state.outcome.as_ref().map(|result| match result {
+        Ok(()) => div()
+            .debug_selector(move || result_id.into())
+            .text_color(theme.success)
+            .child(tr(
+                "Approved provider opened. Complete game sign-in and the server connection there.",
+            )),
+        Err(error) => div()
+            .debug_selector(move || result_id.into())
+            .text_color(theme.danger)
+            .child(error.clone()),
+    });
+    div().debug_selector(move || id.into())
+        .flex().flex_col().w_full().min_w_0().gap(px(8.)).p(px(16.))
+        .rounded(px(12.)).bg(theme.surface).border_1().border_color(theme.rule)
+        .font_family(horizon_theme::glass::FONT).text_size(px(13.)).line_height(px(19.)).text_color(theme.ink_soft)
+        .child(div().font_weight(FontWeight::SEMIBOLD).text_color(theme.accent).child(tr("UGN server — online compatibility")))
+        .child(div().font_weight(FontWeight::MEDIUM).text_color(theme.ink).child(horizon_addresses::UGN_SERVER))
+        .child(configuration_line(state))
+        .child(reach)
+        .child(div().text_size(px(12.)).text_color(theme.muted).child(tr("Online compatibility uses the unchanged Horizon provider and its Minecraft: Java Edition account. UGN Microsoft identity and local preview do not grant online access.")))
+        .child(div().flex().flex_wrap().items_center().gap(px(8.)).children(controls))
+        .children(outcome)
+        .when(isolated, |card| card.child(tr("Online provider actions are disabled in this isolated preview.")))
+}
+
+#[cfg(all(test, debug_assertions))]
+mod tests {
+    use super::*;
+    use gpui::{Render, TestAppContext, WindowAppearance};
+
+    struct Fixture {
+        state: OnlineProviderUi,
+        targets_requested: Vec<Target>,
+        width: f32,
+    }
+
+    impl Render for Fixture {
+        fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let theme = theme::from_settings(&Settings::default(), WindowAppearance::Dark);
+            let controls = controls(&self.state, Placement::Home, &theme, false)
+                .into_iter()
+                .map(|(action, control, enabled)| {
+                    if !enabled {
+                        return disabled(control).into_any_element();
+                    }
+                    control
+                        .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                            match action {
+                                Action::Join | Action::Account => {
+                                    if let Some(target) = this.state.begin(action) {
+                                        this.targets_requested.push(target);
+                                    }
+                                }
+                                Action::Refresh => this.state.checking = true,
+                            }
+                            cx.notify();
+                        }))
+                        .into_any_element()
+                })
+                .collect();
+            div().w(px(self.width)).child(card(
+                &self.state,
+                Placement::Home,
+                &theme,
+                controls,
+                false,
+            ))
+        }
+    }
+
+    #[gpui::test]
+    async fn join_button_uses_approved_provider_route_and_blocks_duplicate_launches(
+        cx: &mut TestAppContext,
+    ) {
+        let (view, window) = cx.add_window_view(|_, _| Fixture {
+            state: OnlineProviderUi {
+                configuration: Some(ConfigurationStatus::Available),
+                ..Default::default()
+            },
+            targets_requested: Vec::new(),
+            width: 360.,
+        });
+        window.run_until_parked();
+        let bounds = window.debug_bounds("ugn-online-home-join").unwrap();
+        window.simulate_click(bounds.center(), Default::default());
+        window.run_until_parked();
+        window.simulate_click(bounds.center(), Default::default());
+        window.run_until_parked();
+        view.read_with(window, |state, _| {
+            assert_eq!(
+                state.targets_requested,
+                [Target::Server(horizon_addresses::UGN_SERVER)]
+            );
+            assert!(state.state.opening);
+        });
+    }
+
+    #[gpui::test]
+    async fn controller_activation_reaches_the_same_approved_provider_button(
+        cx: &mut TestAppContext,
+    ) {
+        let (view, window) = cx.add_window_view(|_, _| Fixture {
+            state: OnlineProviderUi {
+                configuration: Some(ConfigurationStatus::Available),
+                ..Default::default()
+            },
+            targets_requested: Vec::new(),
+            width: 420.,
+        });
+        window.update(|window, _| window.activate_window());
+        window.run_until_parked();
+        // A controller first focuses the nearest reachable control, then activates it.
+        window.update(|window, _| pad_nav::ask(pad_nav::Want::Activate, window));
+        // GPUI's test platform has no automatic frame loop. The D-pad captures
+        // controls during one drawn frame and answers on the following frame.
+        for _ in 0..2 {
+            window.update(|window, cx| {
+                window.simulate_next_frame(cx);
+                window.draw(cx).clear(cx);
+            });
+            window.run_until_parked();
+        }
+        window.update(|window, cx| assert!(window.focused(cx).is_some()));
+        window.run_until_parked();
+        window.update(|window, _| pad_nav::ask(pad_nav::Want::Activate, window));
+        for _ in 0..2 {
+            window.update(|window, cx| {
+                window.simulate_next_frame(cx);
+                window.draw(cx).clear(cx);
+            });
+            window.run_until_parked();
+        }
+        window.run_until_parked();
+        view.read_with(window, |state, _| {
+            assert_eq!(
+                state.targets_requested,
+                [Target::Server(horizon_addresses::UGN_SERVER)]
+            );
+        });
+    }
+
+    #[gpui::test]
+    async fn missing_provider_cannot_launch_and_error_controls_fit_narrow_card(
+        cx: &mut TestAppContext,
+    ) {
+        let (view, window) = cx.add_window_view(|_, _| Fixture {
+            state: OnlineProviderUi {
+                configuration: Some(ConfigurationStatus::NotConfigured),
+                ..Default::default()
+            },
+            targets_requested: Vec::new(),
+            width: 320.,
+        });
+        window.run_until_parked();
+        let bounds = window.debug_bounds("ugn-online-home-join").unwrap();
+        window.simulate_click(bounds.center(), Default::default());
+        window.run_until_parked();
+        view.read_with(window, |state, _| {
+            assert!(state.targets_requested.is_empty())
+        });
+        view.update(window, |state, cx| {
+            state.state.configuration = Some(ConfigurationStatus::Invalid(
+                "Isolated provider pin validation failed".into(),
+            ));
+            state.state.outcome = Some(Err("Isolated provider process failed to open".into()));
+            cx.notify();
+        });
+        window.run_until_parked();
+        assert!(window.debug_bounds("ugn-online-home-result").is_some());
+        let panel = window.debug_bounds("ugn-online-home").unwrap();
+        for id in [
+            "ugn-online-home-join",
+            "ugn-online-home-account",
+            "ugn-online-home-refresh",
+        ] {
+            let control = window.debug_bounds(id).unwrap();
+            assert!(control.left() >= panel.left() && control.right() <= panel.right());
+        }
+        assert_eq!(panel.size.width, px(320.));
+    }
+
+    #[gpui::test]
+    async fn manage_account_is_separate_and_running_provider_blocks_both_actions(
+        cx: &mut TestAppContext,
+    ) {
+        let (view, window) = cx.add_window_view(|_, _| Fixture {
+            state: OnlineProviderUi {
+                configuration: Some(ConfigurationStatus::Available),
+                running: true,
+                ..Default::default()
+            },
+            targets_requested: Vec::new(),
+            width: 420.,
+        });
+        window.run_until_parked();
+        for id in ["ugn-online-home-join", "ugn-online-home-account"] {
+            let bounds = window.debug_bounds(id).unwrap();
+            window.simulate_click(bounds.center(), Default::default());
+            window.run_until_parked();
+        }
+        view.read_with(window, |state, _| {
+            assert!(state.targets_requested.is_empty())
+        });
+        view.update(window, |state, cx| {
+            state.state.running = false;
+            cx.notify();
+        });
+        window.run_until_parked();
+        let account = window.debug_bounds("ugn-online-home-account").unwrap();
+        window.simulate_click(account.center(), Default::default());
+        window.run_until_parked();
+        view.read_with(window, |state, _| {
+            assert_eq!(state.targets_requested, [Target::Account])
+        });
+    }
+}

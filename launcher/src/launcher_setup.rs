@@ -225,6 +225,7 @@ impl Launcher {
             root_focus: cx.focus_handle(),
             microsoft_identity: IdentityManager::new(),
             microsoft_identity_status: IdentityStatus::SignedOut,
+            online_provider: Default::default(),
             legacy_accounts_expanded: false,
             palette: None,
             toast_seen: None,

@@ -15,6 +15,7 @@ from check_pe_arch import pe_machine
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "UGN-Worlds-Launcher-Microsoft-Auth-Windows-x64"
 LOCAL_PREVIEW_NAME = "UGN-Worlds-Local-Preview-Windows-x64"
+ONLINE_PREVIEW_NAME = "UGN-Worlds-Online-Preview-Windows-x64"
 SUPPLEMENTS = ROOT / "packaging/ugn-auth-licenses"
 NOTICE_PREFIXES = ("license", "licence", "copying", "copyright", "notice", "authors")
 SOURCE_SUFFIXES = {".rs", ".py", ".js", ".toml", ".c", ".h", ".cpp", ".sh", ".json", ".yml", ".yaml"}
@@ -81,9 +82,9 @@ def supplemental_files(package, directory, provenance):
     return files
 
 
-def package(binary, metadata, output, local_preview=False):
+def package(binary, metadata, output, local_preview=False, online_preview=False):
     binary, output = physical(binary), physical(output)
-    package_name = LOCAL_PREVIEW_NAME if local_preview else NAME
+    package_name = ONLINE_PREVIEW_NAME if online_preview else LOCAL_PREVIEW_NAME if local_preview else NAME
     data = binary.read_bytes()
     if pe_machine(data) != 0x8664:
         raise ValueError("The launcher must be an actual Windows x64 executable")
@@ -99,6 +100,8 @@ def package(binary, metadata, output, local_preview=False):
     documents = ["LICENSE", "THIRD_PARTY_NOTICES.md", "docs/ugn-microsoft-auth.md"]
     if local_preview:
         documents.append("docs/ugn-local-preview.md")
+    if online_preview:
+        documents.extend(["docs/ugn-local-preview.md", "docs/ugn-online-preview.md", "docs/ugn-visual-assets.md"])
     for name in documents:
         target = stage / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -188,6 +191,23 @@ def package(binary, metadata, output, local_preview=False):
             "configuration. No machine-specific shortcut is supplied in this ZIP.\n\n"
             f"Exact source: https://github.com/Universal-Gaming/UGN-Worlds/tree/{revision}\n"
             "Retain LICENSE, LICENSES, THIRD_PARTY_NOTICES and DEPENDENCY-LICENSES when distributing.\n")
+    if online_preview:
+        readme = (
+            "UGN Worlds - Online preview launcher\nUGN Studios\n\n"
+            "Keep this entire folder inside your complete UGN Worlds Preview installation.\n"
+            "Open UGN-Worlds-Launcher.exe, then use Join UGN server on Home or Multiplayer.\n"
+            "Online play uses the user-approved unchanged official compatibility provider,\n"
+            "its legitimate account/ownership checks and a pinned imported UGN game build.\n"
+            "Manage online account opens that provider with its separate isolated profile.\n"
+            "Microsoft identity in UGN does not grant game ownership or server access.\n\n"
+            "This ZIP contains the launcher and public license notices only. It does not\n"
+            "contain the game, private provider configuration, licensed prepared resources,\n"
+            "worlds, accounts or credentials. Read docs/ugn-online-preview.md to configure\n"
+            "the verified provider and exact UGN game import on another computer.\n"
+            "Play local preview remains an explicit single-player test action.\n\n"
+            "This executable is an unsigned development build. Production downloads and\n"
+            "signed automatic updates remain unconfigured. Keep all supplied notices.\n\n"
+            f"Exact source: https://github.com/Universal-Gaming/UGN-Worlds/tree/{revision}\n")
     (stage / "README.txt").write_text(readme, encoding="utf-8")
     inventory = {path.relative_to(stage).as_posix(): sha256(path) for path in sorted(stage.rglob("*")) if path.is_file()}
     (stage / "SHA256SUMS.txt").write_text("".join(f"{digest}  {name}\n" for name, digest in inventory.items()), encoding="utf-8")
@@ -212,6 +232,8 @@ if __name__ == "__main__":
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--metadata", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--local-preview", action="store_true", help="package the explicit local-preview launcher with its setup guide")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--local-preview", action="store_true", help="package the explicit local-preview launcher with its setup guide")
+    mode.add_argument("--online-preview", action="store_true", help="package the explicit approved-provider integration with its setup guide")
     args = parser.parse_args()
-    package(args.binary, args.metadata, args.out, local_preview=args.local_preview)
+    package(args.binary, args.metadata, args.out, local_preview=args.local_preview, online_preview=args.online_preview)

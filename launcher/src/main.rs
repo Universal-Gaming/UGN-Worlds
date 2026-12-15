@@ -77,6 +77,7 @@ mod native_registry_consent;
 mod nav_strip;
 mod new_instance;
 mod notes_cache;
+mod online_provider_ui;
 mod owner_page;
 mod packs_page;
 mod pad_nav;
@@ -505,6 +506,8 @@ struct Launcher {
     /// UGN's Microsoft identity is separate from the inherited game accounts and ownership.
     microsoft_identity: IdentityManager,
     microsoft_identity_status: IdentityStatus,
+    /// Approved online compatibility provider, independently of local preview and UGN identity.
+    online_provider: online_provider_ui::OnlineProviderUi,
     legacy_accounts_expanded: bool,
     /// Microsoft accounts (accounts.json), the sign-in under way and what it last showed.
     accounts: Accounts,

@@ -189,6 +189,7 @@ impl Title {
                 x,
                 y,
                 w: 150.0,
+                h: 20.0,
                 label,
                 enabled,
                 id,

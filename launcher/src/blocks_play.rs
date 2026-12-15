@@ -119,6 +119,7 @@ impl Launcher {
                 // A version deleted while the window was open leaves none selected: why, here too.
                 .children(self.prepare_notice(cx))
                 .child(middle)
+                .child(self.online_provider_card(online_provider_ui::Placement::Home, cx))
                 .children(memory);
         };
         let prepared = backend::is_prepared(&tag);
@@ -347,95 +348,100 @@ impl Launcher {
 
         // The glass look's head (the mockup's `HomeView`) replaces the banner; the preparation's
         // steps stay right under it, where the player looks after pressing Play.
-        let banner = if t.glass {
-            div()
-                .flex()
-                .flex_col()
-                .gap(px(24.))
-                .child(self.glass_home_head(&tag, prepared, cx))
-                .children(steps)
-                .children(self.glass_build_notice(cx))
-        } else {
-            let hero = match &java {
-                // Its own game: the Minecraft version and the loader, never Horizon's.
-                Some(j) => {
-                    let game = match &j.loader {
-                        Some(l) => format!("{version} · {} {}", l.kind.name(), l.version),
-                        None => version.clone(),
-                    };
-                    self.hero("", &game, true, cx)
-                }
-                None => self.hero(&tag, &version, prepared, cx),
-            };
-            let actions = self.home_actions(prepared || java.is_some(), java.is_some(), cx);
-            // The banner: the hero and the Play row over the sky (`sky.rs`), or over the player's
-            // own picture under a veil of the page colour. It reaches the content's edges and the top
-            // bar.
-            let veil = |angle: f32, from: f32, to: f32, at: f32| {
+        let banner =
+            if t.glass {
                 div()
-                    .absolute()
-                    .top_0()
-                    .left_0()
-                    .size_full()
-                    .bg(gpui::linear_gradient(
-                        angle,
-                        gpui::linear_color_stop(t.page.opacity(from), 0.),
-                        gpui::linear_color_stop(t.page.opacity(to), at),
-                    ))
-            };
-            // At the window's size (`picture_cache`): a chosen picture may be far bigger.
-            let side = picture_cache::Look::Fit(self.window_side());
-            let picture = self
-                .home_background()
-                .and_then(|path| self.picture(&path, side, cx))
-                .map(|image| {
-                    [
-                        gpui::img(image)
-                            .absolute()
-                            .top_0()
-                            .left_0()
-                            .size_full()
-                            .object_fit(gpui::ObjectFit::Cover)
-                            .into_any_element(),
-                        veil(90., 0.82, 0., 0.62).into_any_element(),
-                        veil(180., 0., 0.75, 1.).into_any_element(),
-                    ]
-                });
-            div()
-                .relative()
-                .flex()
-                .flex_col()
-                .justify_end()
-                .min_h(px(340.))
-                .mx(px(-theme::PAGE_GUTTER))
-                .px(px(theme::PAGE_GUTTER))
-                .pb(px(28.))
-                .gap(px(24.))
-                .overflow_hidden()
-                .children(picture.into_iter().flatten())
-                .child(
+                    .flex()
+                    .flex_col()
+                    .gap(px(24.))
+                    .child(self.glass_home_head(&tag, prepared, cx))
+                    .children(steps)
+                    .children(self.glass_build_notice(cx))
+            } else {
+                let hero = match &java {
+                    // Its own game: the Minecraft version and the loader, never Horizon's.
+                    Some(j) => {
+                        let game = match &j.loader {
+                            Some(l) => format!("{version} · {} {}", l.kind.name(), l.version),
+                            None => version.clone(),
+                        };
+                        self.hero("", &game, true, cx)
+                    }
+                    None => self.hero(&tag, &version, prepared, cx),
+                };
+                let actions = self.home_actions(prepared || java.is_some(), java.is_some(), cx);
+                // The banner: the hero and the Play row over the sky (`sky.rs`), or over the player's
+                // own picture under a veil of the page colour. It reaches the content's edges and the top
+                // bar.
+                let veil = |angle: f32, from: f32, to: f32, at: f32| {
                     div()
-                        .relative()
-                        .flex()
-                        .items_end()
-                        .gap(px(32.))
-                        .child(
-                            div()
-                                .flex_1()
-                                .min_w_0()
-                                .flex()
-                                .flex_col()
-                                .gap(px(28.))
-                                .child(hero)
-                                .child(actions)
-                                // The preparation's steps right under Play, where the player looks
-                                // after pressing it, not below the fold (arismoko/horizon#666).
-                                .children(steps),
-                        )
-                        // Notes and friends are Horizon's.
-                        .children(java.is_none().then(|| self.home_card(&tag, cx))),
-                )
-        };
+                        .absolute()
+                        .top_0()
+                        .left_0()
+                        .size_full()
+                        .bg(gpui::linear_gradient(
+                            angle,
+                            gpui::linear_color_stop(t.page.opacity(from), 0.),
+                            gpui::linear_color_stop(t.page.opacity(to), at),
+                        ))
+                };
+                // At the window's size (`picture_cache`): a chosen picture may be far bigger.
+                let side = picture_cache::Look::Fit(self.window_side());
+                let picture = self
+                    .home_background()
+                    .and_then(|path| self.picture(&path, side, cx))
+                    .map(|image| {
+                        [
+                            gpui::img(image)
+                                .absolute()
+                                .top_0()
+                                .left_0()
+                                .size_full()
+                                .object_fit(gpui::ObjectFit::Cover)
+                                .into_any_element(),
+                            veil(90., 0.82, 0., 0.62).into_any_element(),
+                            veil(180., 0., 0.75, 1.).into_any_element(),
+                        ]
+                    });
+                div()
+                    .relative()
+                    .flex()
+                    .flex_col()
+                    .justify_end()
+                    .min_h(px(340.))
+                    .mx(px(-theme::PAGE_GUTTER))
+                    .px(px(theme::PAGE_GUTTER))
+                    .pb(px(28.))
+                    .gap(px(24.))
+                    .overflow_hidden()
+                    .children(picture.into_iter().flatten())
+                    .child(
+                        div()
+                            .relative()
+                            .flex()
+                            .items_end()
+                            .gap(px(32.))
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .flex()
+                                    .flex_col()
+                                    .gap(px(28.))
+                                    .child(hero)
+                                    .child(actions)
+                                    .child(self.online_provider_card(
+                                        online_provider_ui::Placement::Home,
+                                        cx,
+                                    ))
+                                    // The preparation's steps right under Play, where the player looks
+                                    // after pressing it, not below the fold (arismoko/horizon#666).
+                                    .children(steps),
+                            )
+                            // Notes and friends are Horizon's.
+                            .children(java.is_none().then(|| self.home_card(&tag, cx))),
+                    )
+            };
         let mut page = div()
             .flex()
             .flex_col()

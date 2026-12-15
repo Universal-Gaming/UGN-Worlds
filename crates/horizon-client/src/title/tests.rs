@@ -61,8 +61,11 @@ impl Fixture {
             .into_iter()
             .find(|b| b.label == label)
             .unwrap();
-        self.title
-            .click(button.x + button.w / 2.0, button.y + 10.0, (480.0, 262.0))
+        self.title.click(
+            button.x + button.w / 2.0,
+            button.y + button.h / 2.0,
+            (480.0, 262.0),
+        )
     }
     fn select(&mut self) {
         self.title.enter_singleplayer();
@@ -967,8 +970,9 @@ fn classic_navigation_buttons_sound_even_without_a_game_action() {
         f.title.click(0.0, 0.0, (480.0, 262.0)),
         (Action::None, false)
     );
-    assert_eq!(f.click_with_sound("Minecraft Realms"), (Action::None, true));
-    // The Realms screen's Back, as the loaded language names it.
+    f.title.skip_multiplayer_warning = true;
+    assert_eq!(f.click_with_sound("Multiplayer"), (Action::None, true));
+    // The server list's Back, as the loaded language names it.
     assert_eq!(
         f.click_with_sound(&crate::lang::get("gui.back")),
         (Action::None, true)
@@ -1001,7 +1005,10 @@ fn classic_navigation_buttons_sound_even_without_a_game_action() {
     );
     assert_eq!(f.click_with_sound("Cancel"), (Action::None, true));
     assert_eq!(f.click_with_sound("Back"), (Action::None, true));
-    assert_eq!(f.click_with_sound("Options..."), (Action::Options, true));
+    assert_eq!(
+        f.click_with_sound(&crate::lang::get("ugn.home.settings")),
+        (Action::Options, true)
+    );
 }
 
 /// A feature pack the resources root ships (`PackSource.FEATURE`).
@@ -1340,7 +1347,7 @@ fn draw_hovered(
 fn button_middle(title: &Title, id: u8) -> (f32, f32) {
     let buttons = title.buttons(480.0, 262.0);
     let b = buttons.iter().find(|b| b.id == id).unwrap();
-    (b.x + b.w / 2.0, b.y + 10.0)
+    (b.x + b.w / 2.0, b.y + b.h / 2.0)
 }
 
 /// The icon row's buttons carry vanilla's tooltips (`CommonButtons.language`,
@@ -1348,6 +1355,7 @@ fn button_middle(title: &Title, id: u8) -> (f32, f32) {
 /// it as `MenuTooltipPositioner` puts them (#12067).
 #[test]
 fn icon_buttons_show_their_tooltip_while_hovered() {
+    crate::net::JOINS_FRIENDS_IN_TEST.set(true);
     let f = Fixture::new();
     let atlas =
         crate::hud::HudAtlas::build(&horizon_assets::resource_source::ResourceSource::directory(
@@ -1356,29 +1364,26 @@ fn icon_buttons_show_their_tooltip_while_hovered() {
         .unwrap();
     crate::widgets::set_narrating(true);
     let mut frame = 12_067_000;
-    let (none, plain) = draw_hovered(&f.title, &atlas, (0.0, 0.0), &mut frame);
+    let (none, _) = draw_hovered(&f.title, &atlas, (0.0, 0.0), &mut frame);
     assert_eq!(none, None);
-    // The icons sit at y 185, 20 high. Over the middle of one (y 195),
-    // MenuTooltipPositioner puts the text 12 right of the pointer and at
-    // 195 + 3 + round(lerp(13 / 20, 17, 5)) = 198 + 9 = 207.
-    for (id, text, top_left) in [
-        (5, "Friends", (228.0, 207.0)),
-        (6, "Change Language", (252.0, 207.0)),
-        (7, "Accessibility Settings", (276.0, 207.0)),
+    for (id, text) in [
+        (5, "Friends"),
+        (6, "Change Language"),
+        (7, "Accessibility Settings"),
     ] {
         let mouse = button_middle(&f.title, id);
         let (tooltip, drawn) = draw_hovered(&f.title, &atlas, mouse, &mut frame);
         assert_eq!(tooltip.as_deref(), Some(text), "icon button {id}");
-        // The test atlas has no widget or tooltip sprites, so everything past
-        // the plain frame's vertices is the tooltip's text.
+        // The tooltip is drawn after the home; its final glyph stays inside the viewport
+        // even though these utility controls are close to the reserved footer.
+        let last_glyph = drawn.iter().rev().take(6).collect::<Vec<_>>();
+        assert_eq!(last_glyph.len(), 6);
         assert!(
-            drawn.len() > plain.len(),
-            "icon button {id} drew no tooltip"
+            last_glyph.iter().all(|v| v.pos[0] >= 0.0
+                && v.pos[0] <= 480.0
+                && v.pos[1] >= 0.0
+                && v.pos[1] <= 262.0)
         );
-        let tail = &drawn[plain.len()..];
-        let min_x = tail.iter().map(|v| v.pos[0]).fold(f32::MAX, f32::min);
-        let min_y = tail.iter().map(|v| v.pos[1]).fold(f32::MAX, f32::min);
-        assert_eq!((min_x, min_y), top_left, "icon button {id}");
     }
     // A text button without a tooltip shows none.
     let singleplayer = button_middle(&f.title, 1);
@@ -2565,6 +2570,7 @@ fn a_button_label_wider_than_its_button_stays_inside_it() {
         x: 100.0,
         y: 40.0,
         w: 100.0,
+        h: 20.0,
         label: "Create Backup and Load the World Anyway".into(),
         enabled: true,
         id: 40,
@@ -2782,6 +2788,7 @@ mod text_and_icon {
             x: 30.0,
             y: 40.0,
             w: 150.0,
+            h: 20.0,
             label: label.into(),
             enabled: true,
             id: 0,
