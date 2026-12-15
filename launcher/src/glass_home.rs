@@ -299,11 +299,19 @@ impl Launcher {
     /// "You've played for 41 h 06 min! Last played today.", or how long it has run now; then
     /// the players counts the launcher knows (not in the mockup).
     fn played_text(&self, cx: &mut Context<Self>) -> Div {
+        let local_preview = self.local_preview_selected();
         let running_since = match self.selected_game_state() {
             SelectedGameState::SelectedRunning { since } => Some(since),
             _ => None,
         };
         let line = match (running_since, self.selected_instance()) {
+            (None, _) if local_preview => {
+                if self.selected().is_some_and(|tag| backend::is_prepared(tag)) {
+                    tr(developer_play::LOCAL_PREVIEW_TITLE).into()
+                } else {
+                    tr(horizon_launcher::preview_play::NEED_RESOURCES).into()
+                }
+            }
             (Some(since), _) => trf(
                 "Playing for {time} now. Have fun!",
                 &[("time", &instances::play_time(since.elapsed()))],
@@ -381,6 +389,11 @@ impl Launcher {
             .flex_wrap()
             .gap(px(4.))
             .child(line)
+            .children(local_preview.then(|| {
+                div()
+                    .w_full()
+                    .child(tr(developer_play::LOCAL_PREVIEW_NOTICE))
+            }))
             .children(playing)
             .children(official)
             .children(developer.map(|status| div().w_full().text_color(ui::warn()).child(status)))
@@ -713,6 +726,7 @@ impl Launcher {
                 )
             }
             None => {
+                let local_preview = self.local_preview_selected();
                 let owner = if horizon_launcher::developer_offline::selected() {
                     Some(true)
                 } else {
@@ -727,11 +741,19 @@ impl Launcher {
                 } else {
                     (ready, owner)
                 };
-                let press = play_press(ready, owner, self.pending_build_import.is_some());
-                let build_first =
-                    needs_build && update.is_none() && matches!(press, PlayPress::Play);
+                let press = developer_play::preview_play_press(
+                    local_preview,
+                    ready,
+                    owner,
+                    self.pending_build_import.is_some(),
+                );
+                let build_first = !local_preview
+                    && needs_build
+                    && update.is_none()
+                    && matches!(press, PlayPress::Play);
                 let (label, icon) = match &update {
                     Some(_) => (tr("Update"), "download-04"),
+                    None if local_preview => (tr("Play local preview"), "play"),
                     None if build_first => (tr("Build and play"), "hammer"),
                     None => (tr(play_label(press, owner)), "play"),
                 };
@@ -771,7 +793,7 @@ impl Launcher {
                     (None, PlayPress::Play) => {
                         main.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.picker.open = false;
-                            this.play();
+                            this.play_from_primary_button();
                             cx.notify();
                         }))
                     }
@@ -782,15 +804,13 @@ impl Launcher {
                             cx.notify();
                         }))
                     }
-                    // No account here owns the game: the button says "Sign in to play", so a
-                    // press signs in, as the top bar's Sign in with Microsoft does.
-                    (None, PlayPress::Nothing) if owner == Some(false) => {
-                        main.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                    // Normal compatibility play keeps its existing ownership prompt.
+                    (None, PlayPress::Nothing) if owner == Some(false) && !local_preview => main
+                        .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.picker.open = false;
                             this.sign_in_to_play();
                             cx.notify();
-                        }))
-                    }
+                        })),
                     (None, PlayPress::Nothing) => main.opacity(0.5).cursor_default(),
                 };
                 // The gradient's far end leans away from the label's ink (deeper under white
@@ -872,7 +892,10 @@ impl Launcher {
         if open {
             let locked = any_game_active || !busy_none || self.pending_build_import.is_some();
             let mut items: Vec<(&'static str, SharedString, String, bool, PlayItem)> = Vec::new();
-            if !tag.is_empty() {
+            if !tag.is_empty()
+                && !self.local_preview_selected()
+                && !horizon_launcher::preview_play::requested()
+            {
                 let version = backend::game_version(tag);
                 items.push((
                     "play-prepare",
@@ -1226,7 +1249,10 @@ impl Launcher {
             }));
         let field = line_edit::mouse(field, cx, |this| &mut this.friend_code);
         let valid = horizon_friends::invite::parse(self.friend_code.text()).is_some();
-        let can = valid && (tag.is_empty() || self.can_start(tag));
+        let can = valid
+            && (tag.is_empty() || self.can_start(tag))
+            && !horizon_launcher::preview_play::requested()
+            && !horizon_launcher::developer_offline::selected();
         let join = ui::quiet("join-friend", join_label, 40., &t);
         let join = if can {
             join.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

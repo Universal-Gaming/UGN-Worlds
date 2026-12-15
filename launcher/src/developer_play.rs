@@ -1,12 +1,53 @@
 //! Applying account or unsigned-developer sessions to GUI Play.
 use super::*;
 
+pub(super) const LOCAL_PREVIEW_TITLE: &str = "Local preview single-player testing";
+pub(super) const LOCAL_PREVIEW_NOTICE: &str =
+    "Single-player only using existing local resources. Online play is unavailable in this test mode.";
+pub(super) const LOCAL_PREVIEW_PREPARE: &str =
+    "Local preview uses existing prepared resources. Automatic preparation is disabled in this mode.";
+
+/// A local test never turns missing resources into an ownership or download action.
+pub(super) fn preview_play_press(
+    local: bool,
+    prepared: bool,
+    owner: Option<bool>,
+    busy: bool,
+) -> PlayPress {
+    if local {
+        if prepared && !busy {
+            PlayPress::Play
+        } else {
+            PlayPress::Nothing
+        }
+    } else {
+        play_press(prepared, owner, busy)
+    }
+}
+
 impl Launcher {
+    pub(super) fn local_preview_selected(&self) -> bool {
+        self.selected_instance().is_some_and(|i| i.java.is_none())
+            && self
+                .selected()
+                .is_some_and(|tag| horizon_launcher::preview_play::available(tag))
+    }
+
+    /// Only the explicitly labelled local-preview button enables this process's test mode.
+    pub(super) fn play_from_primary_button(&mut self) {
+        if self.local_preview_selected() {
+            horizon_launcher::preview_play::enable();
+        }
+        self.play();
+    }
+
     pub(super) fn handle_game_session(
         &mut self,
         session: std::result::Result<Option<account::GameSession>, account::NoOwner>,
     ) {
-        self.load_auth_statuses(false);
+        if !matches!(&session, Ok(None)) {
+            self.load_auth_statuses(false);
+        }
         if let Some(tag) = self.starting_client.take() {
             let instance_id = self.starting_instance.take();
             let mut cmd = backend::client_command(&tag);
@@ -46,7 +87,10 @@ impl Launcher {
                     return;
                 }
                 horizon_launcher::developer_offline::mark(&mut cmd);
-                self.client_error = Some(tr(horizon_launcher::developer_offline::NOTICE).into());
+                if !horizon_launcher::preview_play::enabled(&tag) {
+                    self.client_error =
+                        Some(tr(horizon_launcher::developer_offline::NOTICE).into());
+                }
             }
             self.accounts = Accounts::load();
             // A pack's Play button plays that pack; Play plays the selected instance.
@@ -111,5 +155,36 @@ impl Launcher {
             let stop = self.pre_launch_stop_for(&launch);
             jar_launch::client(cmd, profile, launch, stop, run, self.tx.clone());
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn local_preview_never_prepares_or_requests_ownership_for_missing_resources() {
+        for owner in [None, Some(false), Some(true)] {
+            assert_eq!(
+                preview_play_press(true, false, owner, false),
+                PlayPress::Nothing
+            );
+            assert_eq!(
+                preview_play_press(true, true, owner, false),
+                PlayPress::Play
+            );
+            assert_eq!(
+                preview_play_press(true, true, owner, true),
+                PlayPress::Nothing
+            );
+        }
+        assert_eq!(
+            preview_play_press(false, false, Some(true), false),
+            PlayPress::PrepareThenPlay
+        );
+        assert_eq!(
+            preview_play_press(false, false, Some(false), false),
+            PlayPress::Nothing
+        );
     }
 }

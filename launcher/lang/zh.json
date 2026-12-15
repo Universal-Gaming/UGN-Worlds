@@ -2008,5 +2008,15 @@
   "Microsoft returned a response that UGN Worlds couldn't verify. Start sign-in again.": "Microsoft 返回了 UGN Worlds 无法验证的响应。请重新开始登录。",
   "Sign-in timed out. Start again when you're ready.": "登录已超时。准备好后，请重新开始登录。",
   "Your default browser couldn't be opened. Check your browser settings, then try again.": "无法打开默认浏览器。请检查浏览器设置后重试。",
-  "Another account operation is running. Wait a moment, or cancel it before trying again.": "另一个账户操作正在进行。请稍候，或取消该操作后重试。"
+  "Another account operation is running. Wait a moment, or cancel it before trying again.": "另一个账户操作正在进行。请稍候，或取消该操作后重试。",
+  "Local preview single-player testing": "本地预览单人测试",
+  "Single-player only using existing local resources. Online play is unavailable in this test mode.": "仅使用现有本地资源进行单人游戏。此测试模式不提供在线游戏。",
+  "Local preview uses existing prepared resources. Automatic preparation is disabled in this mode.": "本地预览使用现有的已准备资源。此模式已禁用自动准备。",
+  "Play local preview": "游玩本地预览",
+  "Local prepared resources are ready.": "本地已准备资源已就绪。",
+  "Local preview testing is available only for the bundled UGN Worlds preview, not Java instances or other versions.": "本地预览测试仅适用于随附的 UGN Worlds 预览版，不适用于 Java 实例或其他版本。",
+  "Local preview needs existing prepared game resources. Restore this preview's locally prepared resources from your licensed installation, then try again. Local preview does not download or prepare Minecraft resources.": "本地预览需要现有的已准备游戏资源。请从您获得许可的安装中恢复此预览版已在本地准备的资源，然后重试。本地预览不会下载或准备 Minecraft 资源。",
+  "Local preview requires --local-preview and the bundled UGN preview with valid source provenance. Java instances and other releases are not eligible.": "本地预览需要使用 --local-preview，并使用具有有效源代码来源记录的随附 UGN 预览版。Java 实例和其他发布版不符合条件。",
+  "Local preview is single-player only and does not use compatibility accounts or download game resources. Remove --account, --join, --server and --allow-jar-downloads.": "本地预览仅限单人游戏，不使用兼容性账户，也不下载游戏资源。请移除 --account、--join、--server 和 --allow-jar-downloads。",
+  "Local preview only opens the launcher or runs Play. Start without --local-preview to use other commands.": "本地预览仅可打开启动器或运行 Play。若要使用其他命令，请在启动时不添加 --local-preview。"
 }

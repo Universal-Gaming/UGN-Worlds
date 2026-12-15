@@ -7,6 +7,13 @@ impl Launcher {
     /// Plays the selected instance straight into a world (`--world`) or a server (`--server`):
     /// flags every Horizon release takes.
     pub(crate) fn quick_play(&mut self, flag: &'static str, value: String) {
+        if flag != "--world"
+            && (horizon_launcher::preview_play::requested()
+                || horizon_launcher::developer_offline::selected())
+        {
+            self.client_error = Some(tr(horizon_launcher::developer_offline::NOTICE).into());
+            return;
+        }
         self.quick_play = Some((flag, value));
         self.play();
         if self.starting_client.is_none() {
@@ -15,6 +22,12 @@ impl Launcher {
     }
 
     pub(crate) fn join_friend(&mut self) {
+        if horizon_launcher::preview_play::requested()
+            || horizon_launcher::developer_offline::selected()
+        {
+            self.client_error = Some(tr(horizon_launcher::developer_offline::NOTICE).into());
+            return;
+        }
         if horizon_friends::invite::parse(self.friend_code.text()).is_none() {
             return;
         }

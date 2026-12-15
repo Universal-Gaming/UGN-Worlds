@@ -3446,6 +3446,9 @@ pub(crate) fn client_program(tag: &str) -> PathBuf {
 }
 
 pub fn server_command(tag: &str, folder: &Path) -> Result<Command, String> {
+    if crate::preview_play::requested() {
+        return Err(crate::i18n::tr(crate::developer_offline::NOTICE).into());
+    }
     let program = client_program(tag);
     let resources = resources(tag);
     // The program, its resources and the working folder must not be an instance's game
@@ -3763,6 +3766,9 @@ pub fn join_friend(cmd: &mut Command, code: &str) -> Result<(), String> {
 
 /// The dedicated server's command in `folder`, once prepared and the EULA is agreed to.
 pub fn server(tag: &str, folder: &Path, accept_eula: bool) -> Result<Command, String> {
+    if crate::preview_play::requested() {
+        return Err(crate::i18n::tr(crate::developer_offline::NOTICE).into());
+    }
     // Before the folder is made, the EULA written, or anything else touched.
     crate::instances::refuse_server_path_in(folder, &game_home(), &data_dir())?;
     if let Some(error) = game_architecture_launch_error(tag) {

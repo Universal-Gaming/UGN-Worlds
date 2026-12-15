@@ -10,6 +10,9 @@ pub const FLAG: &str = "--developer-single-player";
 pub const NOTICE: &str = "Offline developer session: single-player only; no account features.";
 
 pub fn enabled(tag: &str) -> bool {
+    if crate::preview_play::enabled(tag) {
+        return true;
+    }
     if std::env::var_os(ENV).as_deref() != Some(std::ffi::OsStr::new("1")) {
         return false;
     }

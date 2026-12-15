@@ -1,6 +1,6 @@
 # UGN Worlds — Preview 1
 
-Independent UGN Studios fork of Horizon; not affiliated with Mojang or Microsoft. Preserve LICENSE, upstream credits and third-party notices. Minecraft Java Edition 26.3 ownership and locally prepared assets remain required.
+Independent UGN Studios fork of Horizon; not affiliated with Mojang or Microsoft. Preserve LICENSE, upstream credits and third-party notices. Normal Java, upstream-release and online compatibility paths retain their Minecraft Java Edition ownership checks. The explicit [local preview testing mode](docs/ugn-local-preview.md) allows account-free single-player testing of the bundled native preview using already locally prepared, licensed resources; the game blocks external joins, LAN hosting and dedicated-server use in that mode. This exception does not supply independent game assets or grant online UGN access.
 
 ## Build and release gates
 - Establish baseline with Rust 1.95 or newer (workspace manifest), JDK 25 for local asset preparation, and Windows x64 MSVC tooling.

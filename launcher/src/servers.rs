@@ -42,6 +42,7 @@ pub struct Entry {
 impl Entry {
     /// `horizon-server --dir <dir> <args>`, here or over SSH on the entry's computer.
     pub fn command(&self, args: &[&str]) -> Result<Command, String> {
+        refuse_preview_hosting(args)?;
         match &self.host {
             Some(host) => remote::command(host, &self.dir.to_string_lossy(), args),
             None => command(&self.dir, args),
@@ -665,6 +666,7 @@ fn point(link: &Path, target: &Path) -> std::io::Result<()> {
 
 /// `horizon-server --dir <dir> <args>`.
 pub fn command(dir: &Path, args: &[&str]) -> Result<Command, String> {
+    refuse_preview_hosting(args)?;
     crate::instances::refuse_server_path_structural(dir)?;
     let program = program().ok_or(
         "The server programs aren't set up yet: create a server, or press Prepare on its page.",
@@ -672,6 +674,17 @@ pub fn command(dir: &Path, args: &[&str]) -> Result<Command, String> {
     let mut cmd = crate::process::command(program);
     cmd.arg("--dir").arg(dir).args(args);
     Ok(cmd)
+}
+
+fn refuse_preview_hosting(args: &[&str]) -> Result<(), String> {
+    if crate::preview_play::requested()
+        && args
+            .first()
+            .is_some_and(|arg| matches!(*arg, "start" | "restart"))
+    {
+        return Err(crate::i18n::tr(crate::developer_offline::NOTICE).into());
+    }
+    Ok(())
 }
 
 fn supervisor_log(dir: &Path) -> PathBuf {
@@ -712,6 +725,11 @@ pub fn run_managed(
     line: &dyn Fn(String),
     permission: crate::jars::Permission<'_>,
 ) -> Result<(), Problem> {
+    if crate::preview_play::requested() {
+        return Err(Problem::plain(crate::i18n::tr(
+            crate::developer_offline::NOTICE,
+        )));
+    }
     let supervisor = command(dir, args).map_err(Problem::plain)?;
     let mut engine =
         horizon_server_launch::engine_command(Path::new(supervisor.get_program()), dir).map_err(

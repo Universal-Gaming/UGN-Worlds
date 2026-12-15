@@ -175,9 +175,15 @@ The existing preview branch still contains legacy Horizon compatibility features
 whose game resources and ownership checks are independent. The new public client
 ID is not assigned to `HORIZON_MSA_CLIENT_ID`, and the new UGN identity path does
 not invoke the legacy device-code/Xbox/Minecraft chain or populate its account
-records. Existing compatibility ownership/resource gates are retained. This
-authentication change does not convert that underlying game/runtime dependency
-into a newly independent asset set.
+records. Normal Java, upstream-release and online compatibility paths retain
+their ownership/resource checks. The explicit [local preview testing
+mode](ugn-local-preview.md) separately permits account-free single-player
+testing of the bundled native preview with already locally prepared, licensed
+resources. It requests the game's single-player restriction, which blocks
+external joins, LAN hosting and dedicated-server use. Microsoft sign-in does not
+enable that mode or grant ownership. These changes do not convert the underlying
+game/runtime dependency into a newly independent asset set or provide a UGN
+online entitlement backend.
 
 The preview's local-only update policy and upstream-replacement guards also
 remain in force. UGN production download hosting, signed update metadata and

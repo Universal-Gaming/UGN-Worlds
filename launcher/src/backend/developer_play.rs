@@ -3,6 +3,12 @@ use super::*;
 
 /// [`client`], playing as `who` for this launch only (`play --account`).
 pub fn client_as(tag: &str, who: Option<&str>) -> Result<Command, String> {
+    if crate::preview_play::requested() {
+        crate::preview_play::require_prepared(tag)?;
+        if who.is_some() {
+            return Err(crate::i18n::tr(crate::preview_play::RESTRICTED_OPTIONS).into());
+        }
+    }
     if let Some(error) = game_architecture_launch_error(tag) {
         return Err(error);
     }

@@ -45,6 +45,9 @@ pub fn client(
 
 /// Used only from background jobs: the UI owns the one complete-set prompt.
 pub fn with_consent<T>(tx: &Sender<Msg>, prepare: impl FnOnce(Permission<'_>) -> T) -> T {
+    if horizon_launcher::preview_play::requested() {
+        return prepare(Permission::Refuse);
+    }
     let ask = |missing: &[&JarRef]| {
         let (reply, answer) = mpsc::channel();
         let jars = missing.iter().map(|jar| (*jar).clone()).collect();

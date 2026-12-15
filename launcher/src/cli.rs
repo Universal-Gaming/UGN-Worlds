@@ -44,6 +44,9 @@ struct Cli {
     /// Print JSON instead of text, where a command has something to report
     #[arg(long, global = true)]
     json: bool,
+    /// Test the bundled UGN preview in single-player using existing prepared resources only
+    #[arg(long)]
+    local_preview: bool,
     #[command(subcommand)]
     command: Option<Cmd>,
 }
@@ -1175,6 +1178,17 @@ pub fn run() -> Option<i32> {
         }
     }
     let cli = Cli::from_arg_matches(&definition.get_matches()).unwrap_or_else(|e| e.exit());
+    if cli.local_preview {
+        if cli
+            .command
+            .as_ref()
+            .is_some_and(|command| !matches!(command, Cmd::Play { .. }))
+        {
+            eprintln!("error: {}", tr("Local preview only opens the launcher or runs Play. Start without --local-preview to use other commands."));
+            return Some(1);
+        }
+        horizon_launcher::preview_play::enable();
+    }
     let command = cli.command?;
     // The one-time native-consent migration, before any command can install or build a
     // native mod: mods turned on now are grandfathered, later arrivals are not.
@@ -1532,6 +1546,16 @@ fn execute(command: Cmd, as_json: bool) -> Result<i32, String> {
             account,
         } => {
             let instance = instances::for_launch(instance.as_deref())?;
+            if horizon_launcher::preview_play::requested() {
+                if instance.java.is_some() {
+                    return Err(tr(horizon_launcher::preview_play::UNAVAILABLE).into());
+                }
+                let tag = instance.resolve_version(version.as_deref())?;
+                horizon_launcher::preview_play::require_prepared(&tag)?;
+                if account.is_some() || join.is_some() || server.is_some() || allow_jar_downloads {
+                    return Err(tr(horizon_launcher::preview_play::RESTRICTED_OPTIONS).into());
+                }
+            }
             if instance.java.is_some() {
                 if version.is_some()
                     || world.is_some()
@@ -3744,6 +3768,25 @@ mod storage_tests;
 mod tests {
     use super::*;
     use clap::Parser;
+
+    #[test]
+    fn local_preview_requires_an_explicit_top_level_flag() {
+        assert!(
+            !Cli::try_parse_from(["horizon-launcher"])
+                .unwrap()
+                .local_preview
+        );
+        let gui = Cli::try_parse_from(["horizon-launcher", "--local-preview"]).unwrap();
+        assert!(gui.local_preview && gui.command.is_none());
+        let play = Cli::try_parse_from(["horizon-launcher", "--local-preview", "play"]).unwrap();
+        assert!(play.local_preview && matches!(play.command, Some(Cmd::Play { .. })));
+        assert!(Cli::try_parse_from(["horizon-launcher", "play", "--local-preview"]).is_err());
+        for subcommand in command().get_subcommands() {
+            assert!(!subcommand
+                .get_arguments()
+                .any(|arg| arg.get_id() == "local_preview"));
+        }
+    }
 
     #[test]
     fn export_help_discloses_saved_server_addresses() {

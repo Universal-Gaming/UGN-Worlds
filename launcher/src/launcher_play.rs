@@ -450,6 +450,18 @@ impl Launcher {
         else {
             return;
         };
+        if horizon_launcher::preview_play::requested() {
+            self.play();
+            return;
+        }
+        if self.local_preview_selected() {
+            self.client_error = Some(
+                horizon_launcher::preview_play::require_prepared(&tag)
+                    .err()
+                    .unwrap_or_else(|| tr(developer_play::LOCAL_PREVIEW_PREPARE).into()),
+            );
+            return;
+        }
         self.client_error = None;
         if self.prepare_version(tag.clone(), backend::MinecraftFrom::Install) {
             self.play_when_prepared = Some((tag, instance));
@@ -463,6 +475,14 @@ impl Launcher {
     /// [`Self::prepare`] for `tag` rather than the selected version. False when it didn't start:
     /// another job owns the preparation or its files, or the version is gone.
     pub(crate) fn prepare_version(&mut self, tag: String, from: backend::MinecraftFrom) -> bool {
+        if horizon_launcher::preview_play::requested() {
+            self.prepare_error = Some(
+                horizon_launcher::preview_play::require_prepared(&tag)
+                    .err()
+                    .unwrap_or_else(|| tr(developer_play::LOCAL_PREVIEW_PREPARE).into()),
+            );
+            return false;
+        }
         if self.preparing
             || self.installing.as_ref().is_some_and(|(install, _)| {
                 prepare_overlaps_install(&tag, &backend::prepared_in(&tag), install)
@@ -538,6 +558,10 @@ impl Launcher {
             }
         };
         if instance.java.is_some() {
+            if horizon_launcher::preview_play::requested() {
+                self.client_error = Some(tr("Local preview testing is available only for the bundled UGN Worlds preview, not Java instances or other versions.").into());
+                return;
+            }
             // Mojang's game: no Horizon version or preparation, only no game already running.
             // It joins a server; a friend's code and opening a world are Horizon's.
             self.joining = None;
@@ -563,6 +587,12 @@ impl Launcher {
                 return;
             }
         };
+        if horizon_launcher::preview_play::requested() {
+            if let Err(error) = horizon_launcher::preview_play::require_prepared(&tag) {
+                self.client_error = Some(error);
+                return;
+            }
+        }
         if !self.version_still_installed(&tag) {
             return;
         }
@@ -711,7 +741,10 @@ impl Launcher {
     /// Whether a server's Join starts the selected instance now: a Java instance too, as Play
     /// would (no game running or starting).
     pub(crate) fn can_join_selected(&self) -> bool {
-        if self.pending_build_import.is_some() {
+        if self.pending_build_import.is_some()
+            || horizon_launcher::preview_play::requested()
+            || horizon_launcher::developer_offline::selected()
+        {
             return false;
         }
         match self.selected_instance() {
@@ -734,6 +767,29 @@ impl Launcher {
     /// Starts the game: the session first (a network round trip when the token needs
     /// renewing), then `drain` starts the process when it arrives.
     pub(crate) fn start_client(&mut self, tag: String, instance_id: Option<String>) {
+        if (horizon_launcher::preview_play::requested()
+            || horizon_launcher::developer_offline::enabled(&tag))
+            && (self.joining.is_some()
+                || self
+                    .quick_play
+                    .as_ref()
+                    .is_some_and(|(flag, _)| *flag != "--world"))
+        {
+            self.client_error = Some(tr(horizon_launcher::developer_offline::NOTICE).into());
+            self.starting_pack = None;
+            self.joining = None;
+            self.quick_play = None;
+            return;
+        }
+        if horizon_launcher::preview_play::requested() {
+            if let Err(error) = horizon_launcher::preview_play::require_prepared(&tag) {
+                self.client_error = Some(error);
+                self.starting_pack = None;
+                self.joining = None;
+                self.quick_play = None;
+                return;
+            }
+        }
         if self.pending_build_import.is_some()
             || self.play_blocked_by_migration()
             || !self.version_still_installed(&tag)
@@ -783,6 +839,7 @@ impl Launcher {
                 instance: i.clone(),
             });
         let mods_tx = self.mods.tx.clone();
+        let local_preview = horizon_launcher::preview_play::enabled(&tag);
         let auto_enabled = self.settings.auto_updates_mods();
         let pack = self.starting_pack.clone();
         let launched = instance_id.clone();
@@ -805,7 +862,7 @@ impl Launcher {
             if let Some(home) = home {
                 horizon_launcher::browser::horizon::sync_copy(&home);
             }
-            if let Some(auto) = auto {
+            if let Some(auto) = auto.filter(|_| !local_preview) {
                 say("updating registry mods", tr("Updating registry mods…"));
                 // The project downloading now, once per project.
                 let last = std::cell::RefCell::new(String::new());

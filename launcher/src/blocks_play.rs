@@ -109,7 +109,11 @@ impl Launcher {
                 .pt(px(28.))
                 .child(page_header(
                     "Play",
-                    "Start the game, or run a server for others to join.",
+                    if horizon_launcher::preview_play::requested() {
+                        developer_play::LOCAL_PREVIEW_NOTICE
+                    } else {
+                        "Start the game, or run a server for others to join."
+                    },
                     &t,
                 ))
                 // A version deleted while the window was open leaves none selected: why, here too.
@@ -118,6 +122,7 @@ impl Launcher {
                 .children(memory);
         };
         let prepared = backend::is_prepared(&tag);
+        let local_preview = java.is_none() && horizon_launcher::preview_play::available(&tag);
         // Prepared without sounds (arismoko/horizon#1035): Prepare again is the fix, so it stands out.
         let silent = prepared && !backend::has_sounds(&tag);
         let version = java
@@ -134,6 +139,11 @@ impl Launcher {
         // No launcher folder with Minecraft on this computer: an owner needs none.
         let no_install = self.settings.minecraft_dir.is_none();
         let resources_value = match first {
+            _ if local_preview => if prepared {
+                tr("Local prepared resources are ready.").into()
+            } else {
+                tr(horizon_launcher::preview_play::NEED_RESOURCES).into()
+            },
             _ if self.preparing => tr("Preparing…").to_string(),
             Some(true) if no_install => trf(
                 "Not prepared. Play downloads Minecraft {version} from Mojang for your account and prepares it.",
@@ -159,7 +169,7 @@ impl Launcher {
             },
             &t,
         );
-        if self.preparing {
+        if self.preparing || local_preview {
             prepare = disabled(prepare);
         } else {
             prepare = prepare.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -168,6 +178,7 @@ impl Launcher {
             }));
         }
         let prepare = match first {
+            _ if local_preview => div(),
             Some(true) if no_install => div().child(
                 button(
                     "prepare-download",
@@ -262,7 +273,7 @@ impl Launcher {
                     2,
                     tr("Resources"),
                     Some(div().child(resources_value).into_any_element()),
-                    Some(prepare.into_any_element()),
+                    (!local_preview).then(|| prepare.into_any_element()),
                     &t,
                 ))
                 .child(index_row(
@@ -281,7 +292,19 @@ impl Launcher {
         // account that owns the game (Play needs one), or offline. The glass look's top bar has
         // Sign in with Microsoft and says Offline itself.
         if !t.glass {
-            if self.owner == Some(false) {
+            if local_preview {
+                rows = rows.child(index_row(
+                    5,
+                    tr(developer_play::LOCAL_PREVIEW_TITLE),
+                    Some(
+                        div()
+                            .child(tr(developer_play::LOCAL_PREVIEW_NOTICE))
+                            .into_any_element(),
+                    ),
+                    None,
+                    &t,
+                ));
+            } else if self.owner == Some(false) {
                 rows = rows.child(index_row(
                     5,
                     tr("Microsoft account"),

@@ -33,6 +33,10 @@ impl Launcher {
             |i| i.name.as_str(),
         );
         let mut what = vec![format!("Minecraft: Java Edition {game}")];
+        let local_preview = self.local_preview_selected();
+        if local_preview {
+            what.push(tr(developer_play::LOCAL_PREVIEW_TITLE).into());
+        }
         if !tag.is_empty() {
             what.push(format!(
                 "UGN Worlds {}",
@@ -105,6 +109,13 @@ impl Launcher {
             .flex_col()
             .gap(px(10.))
             .child(state)
+            .children(local_preview.then(|| {
+                shell::text(night::UI, c(n.ink_soft)).child(if prepared {
+                    tr(developer_play::LOCAL_PREVIEW_NOTICE)
+                } else {
+                    tr(horizon_launcher::preview_play::NEED_RESOURCES)
+                })
+            }))
             .child(
                 div()
                     .flex()
@@ -217,6 +228,7 @@ impl Launcher {
     /// `ready`: prepared, or a Java instance (its game comes with Play).
     pub(super) fn home_actions(&self, ready: bool, java: bool, cx: &mut Context<Self>) -> Div {
         let t = self.theme;
+        let local_preview = !java && self.local_preview_selected();
         let state = self.selected_game_state();
         let any_game_active = !matches!(state, SelectedGameState::Idle);
         let is_selected_starting = matches!(state, SelectedGameState::SelectedStarting);
@@ -297,10 +309,12 @@ impl Launcher {
                         self.play_step.now().unwrap_or(tr("Starting")).to_owned()
                     }
                     SelectedGameState::SelectedRunning { .. } => tr("Running").to_string(),
+                    _ if local_preview => tr("Play local preview").to_string(),
                     _ => tr("Play").to_string(),
                 }))
         };
-        match play_press(
+        match developer_play::preview_play_press(
+            local_preview,
             ready,
             if horizon_launcher::developer_offline::selected() {
                 Some(true)
@@ -313,7 +327,7 @@ impl Launcher {
             PlayPress::Play => {
                 play = play.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     this.picker.open = false;
-                    this.play();
+                    this.play_from_primary_button();
                     cx.notify();
                 }))
             }
@@ -475,7 +489,11 @@ impl Launcher {
         let valid = horizon_friends::invite::parse(self.friend_code.text()).is_some();
         let mut join =
             action("join-friend", Action::Raised, &t).child(label(tr("Join").to_string()));
-        if can_play && valid {
+        if can_play
+            && valid
+            && !horizon_launcher::preview_play::requested()
+            && !horizon_launcher::developer_offline::selected()
+        {
             join = join.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.join_friend();
                 cx.notify();

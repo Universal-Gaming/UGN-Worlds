@@ -14,6 +14,7 @@ from check_pe_arch import pe_machine
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "UGN-Worlds-Launcher-Microsoft-Auth-Windows-x64"
+LOCAL_PREVIEW_NAME = "UGN-Worlds-Local-Preview-Windows-x64"
 SUPPLEMENTS = ROOT / "packaging/ugn-auth-licenses"
 NOTICE_PREFIXES = ("license", "licence", "copying", "copyright", "notice", "authors")
 SOURCE_SUFFIXES = {".rs", ".py", ".js", ".toml", ".c", ".h", ".cpp", ".sh", ".json", ".yml", ".yaml"}
@@ -80,8 +81,9 @@ def supplemental_files(package, directory, provenance):
     return files
 
 
-def package(binary, metadata, output):
+def package(binary, metadata, output, local_preview=False):
     binary, output = physical(binary), physical(output)
+    package_name = LOCAL_PREVIEW_NAME if local_preview else NAME
     data = binary.read_bytes()
     if pe_machine(data) != 0x8664:
         raise ValueError("The launcher must be an actual Windows x64 executable")
@@ -89,12 +91,15 @@ def package(binary, metadata, output):
     missing = [name for name in imports if not windows_allowed(name)]
     if missing:
         raise ValueError("Unpackaged runtime dependencies: " + ", ".join(missing))
-    stage = output / NAME
+    stage = output / package_name
     if stage.exists():
         raise ValueError("Choose a fresh output folder; existing packages are never merged or overwritten")
     stage.mkdir(parents=True)
     shutil.copyfile(binary, stage / "UGN-Worlds-Launcher.exe")
-    for name in ["LICENSE", "THIRD_PARTY_NOTICES.md", "docs/ugn-microsoft-auth.md"]:
+    documents = ["LICENSE", "THIRD_PARTY_NOTICES.md", "docs/ugn-microsoft-auth.md"]
+    if local_preview:
+        documents.append("docs/ugn-local-preview.md")
+    for name in documents:
         target = stage / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
@@ -139,7 +144,7 @@ def package(binary, metadata, output):
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT))
     (stage / "SOURCE-REVISION.txt").write_text(revision + (" (working tree changes)" if dirty else "") + "\n", encoding="utf-8")
-    (stage / "README.txt").write_text(
+    readme = (
         "UGN Worlds Launcher - Microsoft identity integration\nUGN Studios\n\n"
         "This ZIP updates the launcher only. It does not contain game files, prepared\n"
         "resources, worlds, credentials, or a new game-service entitlement backend.\n"
@@ -154,20 +159,48 @@ def package(binary, metadata, output):
         "This development executable is unsigned; Windows code signing requires the owner's\n"
         "signing configuration. Live user login/consent/MFA requires manual verification.\n"
         f"Exact source: https://github.com/Universal-Gaming/UGN-Worlds/tree/{revision}\n"
-        "Retain LICENSE, LICENSES, THIRD_PARTY_NOTICES and DEPENDENCY-LICENSES when distributing.\n",
-        encoding="utf-8")
+        "Retain LICENSE, LICENSES, THIRD_PARTY_NOTICES and DEPENDENCY-LICENSES when distributing.\n")
+    if local_preview:
+        readme = (
+            "UGN Worlds - Local preview launcher\nUGN Studios\n\n"
+            "Extract the ENTIRE UGN-Worlds-Local-Preview-Windows-x64 folder INSIDE your\n"
+            "complete UGN Worlds Preview 1 installation. Keep its executable, documents\n"
+            "and license notices together. Open UGN-Worlds-Launcher.exe in that child\n"
+            "folder, go to Home, and press Play local preview for the bundled native\n"
+            "UGN Worlds Preview 1. That explicit click enables local testing. Merely\n"
+            "opening the launcher or signing in does not opt in.\n\n"
+            "This ZIP contains the launcher only: no game files, prepared resources,\n"
+            "worlds, credentials, or game-service entitlement backend. The complete\n"
+            "installation must retain its native game, research-lock.json, valid\n"
+            "SOURCE-REVISION.txt and already prepared resources. See\n"
+            "docs/ugn-local-preview.md for setup and optional --local-preview use.\n"
+            "UGN_WORLDS_ROOT can locate a complete installation kept elsewhere.\n\n"
+            "Local preview is single-player only. It does not prepare or download\n"
+            "game resources or assert account ownership. The core game blocks online\n"
+            "joins, LAN hosting, dedicated-server and account/session features. Native\n"
+            "mods, hooks and wrappers still run with your rights and are not sandboxed.\n"
+            "Normal compatibility-account and ownership checks remain separate.\n\n"
+            "Microsoft sign-in uses a public client ID with PKCE and Windows Credential\n"
+            "Manager. It does not grant game ownership or UGN service access. Read\n"
+            "docs/ugn-microsoft-auth.md for its configuration and acceptance checks.\n"
+            "Automatic production downloads and signed updates remain unconfigured.\n"
+            "This development executable is unsigned; Windows signing needs the owner's\n"
+            "configuration. No machine-specific shortcut is supplied in this ZIP.\n\n"
+            f"Exact source: https://github.com/Universal-Gaming/UGN-Worlds/tree/{revision}\n"
+            "Retain LICENSE, LICENSES, THIRD_PARTY_NOTICES and DEPENDENCY-LICENSES when distributing.\n")
+    (stage / "README.txt").write_text(readme, encoding="utf-8")
     inventory = {path.relative_to(stage).as_posix(): sha256(path) for path in sorted(stage.rglob("*")) if path.is_file()}
     (stage / "SHA256SUMS.txt").write_text("".join(f"{digest}  {name}\n" for name, digest in inventory.items()), encoding="utf-8")
-    archive = output / f"{NAME}.zip"
+    archive = output / f"{package_name}.zip"
     with ZipFile(archive, "x", ZIP_DEFLATED, compresslevel=6) as target:
         for path in sorted(stage.rglob("*")):
             if path.is_file():
-                target.write(path, f"{NAME}/{path.relative_to(stage).as_posix()}")
+                target.write(path, f"{package_name}/{path.relative_to(stage).as_posix()}")
     with ZipFile(archive) as check:
         if check.testzip() is not None:
             raise ValueError("ZIP integrity validation failed")
         for name, digest in inventory.items():
-            if hashlib.sha256(check.read(f"{NAME}/{name}")).hexdigest() != digest:
+            if hashlib.sha256(check.read(f"{package_name}/{name}")).hexdigest() != digest:
                 raise ValueError(f"Packaged file checksum mismatch: {name}")
     result = {"archive": str(archive), "sha256": sha256(archive), "executable_sha256": sha256(stage / "UGN-Worlds-Launcher.exe"), "file_count": len(inventory) + 1, "dependency_notices": len(notices), "windows_system_imports": imports, "source_revision": revision, "working_tree_changes": dirty}
     (output / "launcher-package-report.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
@@ -179,5 +212,6 @@ if __name__ == "__main__":
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--metadata", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--local-preview", action="store_true", help="package the explicit local-preview launcher with its setup guide")
     args = parser.parse_args()
-    package(args.binary, args.metadata, args.out)
+    package(args.binary, args.metadata, args.out, local_preview=args.local_preview)

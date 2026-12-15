@@ -444,6 +444,11 @@ impl Launcher {
 
     /// `horizon-server <args>` on the open server, as a job.
     fn server_command(&mut self, label: &str, args: Vec<String>) {
+        if matches!(args.first().map(String::as_str), Some("start" | "restart"))
+            && self.local_preview_blocks_server()
+        {
+            return;
+        }
         let Some(dir) = self.servers.open.clone() else {
             return;
         };
@@ -768,7 +773,20 @@ impl Launcher {
         });
     }
 
+    fn local_preview_blocks_server(&mut self) -> bool {
+        if horizon_launcher::preview_play::requested() {
+            self.servers.set_problem(Problem::plain(tr(
+                horizon_launcher::developer_offline::NOTICE,
+            )));
+            return true;
+        }
+        false
+    }
+
     fn start_server(&mut self) {
+        if self.local_preview_blocks_server() {
+            return;
+        }
         let Some(dir) = self.servers.open.clone() else {
             return;
         };
@@ -810,6 +828,9 @@ impl Launcher {
     }
 
     fn restart_server(&mut self) {
+        if self.local_preview_blocks_server() {
+            return;
+        }
         let Some(dir) = self.servers.open.clone() else {
             return;
         };
@@ -829,6 +850,7 @@ impl Launcher {
     fn fix(&mut self, fix: Fix, cx: &mut Context<Self>) {
         self.servers.problem = None;
         match fix {
+            Fix::Prepare if self.local_preview_blocks_server() => {}
             Fix::UsePort(port) => {
                 self.set_setting("server.port", port.to_string());
                 self.servers.texts.remove(&Field::Port);
@@ -875,6 +897,9 @@ impl Launcher {
     // ----- Creating -------------------------------------------------------------------------
 
     fn open_create(&mut self, cx: &mut Context<Self>) {
+        if self.local_preview_blocks_server() {
+            return;
+        }
         self.focus_handle(Field::Name, cx);
         self.servers.focus_soon = Some(Field::Name);
         let worlds = servers::player_worlds();
@@ -960,6 +985,9 @@ impl Launcher {
     }
 
     fn create_server(&mut self) {
+        if self.local_preview_blocks_server() {
+            return;
+        }
         if self.servers.creating {
             return;
         }
