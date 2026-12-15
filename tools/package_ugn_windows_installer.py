@@ -147,8 +147,12 @@ def main():
                         for part in PurePosixPath(name).parts), 'Private data refused from public installer')
         if file.suffix.lower() in {'.exe', '.dll'}:
             data = file.read_bytes()
-            require(pe_machine(data) == 0x8664, 'Non-x64 binary: ' + name)
-            require(all(windows_allowed(dep) or dep.lower() in {'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll'}
+            # Microsoft's signed x64 redistributable uses an x86 bootstrapper;
+            # its exact publisher/version was checked above. UGN programs stay x64.
+            machines = {0x14c, 0x8664} if name == 'prerequisites/VC_redist.x64.exe' else {0x8664}
+            require(pe_machine(data) in machines, 'Unexpected binary architecture: ' + name)
+            vendor_system = {'rpcrt4.dll', 'cabinet.dll', 'msi.dll', 'wininet.dll', 'wintrust.dll'} if name == 'prerequisites/VC_redist.x64.exe' else set()
+            require(all(windows_allowed(dep) or dep.lower() in vendor_system | {'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll'}
                         for dep in pe_imports(data)), 'Unpackaged binary dependency: ' + name)
         files[name] = digest(file)
     manifest = output / 'stage/UGN-Public-Payload.json'
